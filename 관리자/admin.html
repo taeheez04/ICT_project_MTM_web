@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTM · hideonweb</title>
+  <link rel="stylesheet" href="../그 외/common.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- 비밀번호 인증 -->
+  <div class="login-wrap" id="loginWrap">
+    <form class="pixel-box login-box" id="loginForm">
+      <h2>🔒 ADMIN LOGIN</h2>
+      <p class="muted" id="loginTarget"></p>
+      <input type="password" id="pwInput" placeholder="비밀번호">
+      <p class="warn" id="loginWarn"></p>
+      <button class="pixel-btn" type="submit">ENTER</button>
+    </form>
+  </div>
+
+  <!-- 관리자 패널 -->
+  <div class="container hidden" id="panel">
+    <div class="admin-top">
+      <h1 class="section-title">ADMIN · <span id="adminName"></span></h1>
+      <select id="memberSelect" class="hidden"></select>
+    </div>
+
+    <section class="pixel-box admin-sec">
+      <h3>한 줄 소개 수정 (PUT)</h3>
+      <div class="row">
+        <input type="text" id="introInput">
+        <button class="pixel-btn" id="introSave">저장</button>
+      </div>
+    </section>
+
+    <section class="pixel-box admin-sec">
+      <h3>목표 체크리스트 (POST / DELETE)</h3>
+      <ul id="goalAdminList" class="admin-list"></ul>
+      <div class="row">
+        <select id="goalTerm"><option>단기</option><option>중기</option><option>장기</option></select>
+        <input type="text" id="goalText" placeholder="목표 내용">
+        <input type="date" id="goalDate">
+        <button class="pixel-btn" id="goalAdd">추가</button>
+      </div>
+    </section>
+
+    <section class="pixel-box admin-sec">
+      <h3>방명록 관리 (대댓글 POST / 삭제 DELETE)</h3>
+      <ul id="commentAdminList" class="admin-list"></ul>
+    </section>
+
+    <section class="admin-sec">
+      <button class="pixel-btn danger" id="resetBtn">⟲ Reset Data</button>
+      <a class="pixel-btn" href="../메인/index.html?skip=1">메인으로</a>
+    </section>
+  </div>
+
+  <script src="../그 외/data.js"></script>
+  <script src="../그 외/common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

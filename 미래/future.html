@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTM · Future</title>
+  <link rel="stylesheet" href="../그 외/common.css">
+  <link rel="stylesheet" href="future.css">
+</head>
+<body>
+  <header id="gnb"></header>
+
+  <div class="container">
+    <!-- 섹션 1: 목표 체크리스트 -->
+    <section class="section" id="quest">
+      <h2 class="section-title">FUTURE QUEST · 목표 체크리스트</h2>
+      <div class="pixel-box quest-box">
+        <p>EXP: <span id="expText">0</span>%</p>
+        <div class="exp-bar"><div class="exp-fill" id="expFill"></div></div>
+        <ul class="goal-list" id="goalList"></ul>
+      </div>
+    </section>
+
+    <!-- 섹션 2: 10년 후 -->
+    <section class="section" id="vision">
+      <h2 class="section-title">10-YEAR VISION · 10년 후 나의 미래</h2>
+      <div class="pixel-box slider-box">
+        <label for="yearSlider">YEAR: <strong id="yearText">2026</strong></label>
+        <input type="range" id="yearSlider" min="2026" max="2036" value="2026">
+        <p id="milestoneText" class="milestone"></p>
+      </div>
+
+      <div class="card-wrap">
+        <div class="biz-card" id="bizCard">
+          <p class="watermark">▲ MTM</p>
+          <p class="biz-year" id="bizYear">2036</p>
+          <h3 id="bizName"></h3>
+          <p id="bizJob"></p>
+          <p class="muted" id="bizLocation"></p>
+          <p class="muted" id="bizRoutine"></p>
+        </div>
+      </div>
+      <div class="pixel-box letter">
+        <h3>미래의 나에게 보내는 편지</h3>
+        <p id="letterText"></p>
+      </div>
+      <button class="pixel-btn" id="printBtn">🖨 10년 후 명함 인쇄하기</button>
+    </section>
+  </div>
+
+  <footer id="footer"></footer>
+
+  <script src="../그 외/data.js"></script>
+  <script src="../그 외/common.js"></script>
+  <script src="future.js"></script>
+</body>
+</html>

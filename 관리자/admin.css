@@ -1,0 +1,15 @@
+/* ===== 관리자 ===== */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.login-box { padding: 28px; display: flex; flex-direction: column; gap: 12px; width: min(340px, 100%); }
+.warn { color: var(--danger); font-size: 0.85rem; min-height: 1.2em; }
+
+input, select { background: #000; color: var(--text); border: 3px solid var(--line); padding: 6px 8px; }
+.admin-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.admin-sec { padding: 16px; margin-bottom: 20px; }
+.admin-sec h3 { color: var(--member); margin-bottom: 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row input[type="text"] { flex: 1; min-width: 160px; }
+.admin-list { list-style: none; margin-bottom: 12px; }
+.admin-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 2px dashed var(--panel-2); }
+.admin-list li span { flex: 1; }
+.danger { border-color: var(--danger); }

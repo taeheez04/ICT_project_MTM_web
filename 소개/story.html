@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTM · Story</title>
+  <link rel="stylesheet" href="../그 외/common.css">
+  <link rel="stylesheet" href="story.css">
+</head>
+<body>
+  <header id="gnb"></header>
+
+  <div class="container">
+    <!-- 서브 섹션 1: 스토리 -->
+    <section class="section" id="story">
+      <h2 class="section-title">STORY · 생애 타임라인</h2>
+      <ol class="timeline" id="timeline"></ol>
+    </section>
+
+    <!-- 서브 섹션 2: 좋아하는 것 -->
+    <section class="section" id="favorites">
+      <h2 class="section-title">FAVORITES · 좋아하는 것</h2>
+      <div class="fav-tabs">
+        <button class="pixel-btn fav-tab active" data-cat="food">🍔 음식</button>
+        <button class="pixel-btn fav-tab" data-cat="music">🎵 음악</button>
+        <button class="pixel-btn fav-tab" data-cat="hobby">🎮 취미</button>
+      </div>
+      <div class="carousel">
+        <button class="pixel-btn" id="prevBtn">&lt;</button>
+        <div class="pixel-box fav-card" id="favCard"></div>
+        <button class="pixel-btn" id="nextBtn">&gt;</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </section>
+
+    <!-- 서브 섹션 3: Deep 한 나 -->
+    <section class="section" id="deep">
+      <h2 class="section-title">DEEP · 카드를 눌러 뒤집기</h2>
+      <div class="deep-grid" id="deepGrid"></div>
+    </section>
+  </div>
+
+  <footer id="footer"></footer>
+
+  <script src="../그 외/data.js"></script>
+  <script src="../그 외/common.js"></script>
+  <script src="story.js"></script>
+</body>
+</html>

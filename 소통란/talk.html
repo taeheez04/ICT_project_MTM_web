@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTM · Talk</title>
+  <link rel="stylesheet" href="../그 외/common.css">
+  <link rel="stylesheet" href="talk.css">
+</head>
+<body>
+  <header id="gnb"></header>
+
+  <div class="container">
+    <section class="section">
+      <h2 class="section-title">TALK · 방명록 &amp; 질문</h2>
+
+      <form id="talkForm" class="pixel-box talk-form" novalidate>
+        <input type="text" id="nickname" placeholder="닉네임" maxlength="12">
+        <p class="warn" id="nickWarn"></p>
+        <textarea id="content" rows="3" placeholder="응원이나 질문을 남겨주세요 (Enter: 등록 / Shift+Enter: 줄바꿈)" maxlength="200"></textarea>
+        <div class="form-row">
+          <span class="muted" id="cooldownText"></span>
+          <button type="submit" class="pixel-btn">등록 ▶</button>
+        </div>
+      </form>
+
+      <ul class="comment-list" id="commentList"></ul>
+    </section>
+  </div>
+
+  <footer id="footer"></footer>
+
+  <script src="../그 외/data.js"></script>
+  <script src="../그 외/common.js"></script>
+  <script src="talk.js"></script>
+</body>
+</html>
