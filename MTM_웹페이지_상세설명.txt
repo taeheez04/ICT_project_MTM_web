@@ -1,0 +1,410 @@
+==============================================================================
+ MTM (Member Team Introduction) 동적 웹페이지 상세 설명서
+ - 사용자가 보는 기능 기준 / 기능별 사용 코드 정리
+ - 팀: 김태희 · 최민준 · 최명준   (ICT융합공학 기말 팀 과제)
+ - 기준 브랜치: claude/checklist-fixes  (작성일 2026-12-01)
+==============================================================================
+
+[표기 규칙]
+  - 사용 코드 앞의 분류: [DOM] [이벤트] [BOM] [jQuery] [서버] [저장]
+  - "파일 > 함수"는 실제 구현 위치
+  - (AI) 표시는 AI 가 추가·보완한 부분 (코드에는 // [AI] 주석)
+
+
+------------------------------------------------------------------------------
+ 1. 프로젝트 개요
+------------------------------------------------------------------------------
+1.1 기획 의도
+  - 정적인 자기소개 페이지 대신, 방문자가 캐릭터를 고르듯 팀원을 선택해
+    과거(스토리) · 현재(취향·Deep) · 미래(목표·10년 후)를 탐색하는
+    레트로 RPG 게임 인터페이스의 팀 소개 웹.
+
+1.2 UI/UX 컨셉 (Retro Pixel Game)
+  - 픽셀 폰트(Galmuri, 폴더 내 포함), 픽셀 테두리, EXP 게이지,
+    캐릭터 선택 화면, 로딩 화면.
+  - 멤버마다 대표 색(color)을 정해 서브 페이지 전체 강조색으로 사용.
+
+1.3 실행 방법
+  - 최상위 index.html 을 브라우저로 열면 main/index.html 로 이동.
+  - 서버 없이 동작 (데이터는 common/data.js + 브라우저 localStorage).
+  - 실시간 채팅(chat 폴더)만 별도 실행:  cd chat → npm install → npm start
+    → http://localhost:5000
+
+
+------------------------------------------------------------------------------
+ 2. 페이지 구성 및 URL
+------------------------------------------------------------------------------
+  | 페이지          | 파일                         | 비고                    |
+  |-----------------|------------------------------|-------------------------|
+  | 인트로 / 메인   | main/index.html              | 로딩 후 캐릭터 선택     |
+  | 소개            | story/story.html?id=1~3      | 스토리·좋아하는 것·Deep |
+  | 미래 설계       | future/future.html?id=1~3    | 목표·10년 후 명함       |
+  | 소통란(방명록)  | talk/talk.html?id=1~3        | 방명록 + 4대 방어       |
+  | 관리자(숨김)    | admin/hideonweb.html?id=1~3  | 비밀번호 인증 후 수정   |
+  | 발표 대시보드   | dashboard/dashboard.html     | 통계·시스템 정보        |
+  | 실시간 채팅     | chat/ (localhost:5000/?id=)  | Express + socket.io     |
+
+  - id 는 멤버 번호(1 김태희, 2 최민준, 3 최명준). 없거나 잘못되면 1.
+  - 사용 코드: [BOM] location.search + URLSearchParams
+               (common/common.js > getMemberId)
+
+
+------------------------------------------------------------------------------
+ 3. 공통 UI (소개 · 미래 · 소통란 페이지)
+------------------------------------------------------------------------------
+3.1 상단 메뉴(GNB)
+  - 보이는 것: 왼쪽 "▲ MTM · 이름" 로고, Introduce | Future | Talk 메뉴.
+    현재 페이지 메뉴는 강조 표시.
+  - 동작: 로고 클릭 → 멤버 선택 화면(메인, 로딩 생략)으로 이동.
+  - 사용 코드:
+    [DOM]  innerHTML 로 메뉴 생성, 현재 메뉴에 class="active"
+    [BOM]  window.location.href = "../main/index.html?skip=1"
+    파일: common/common.js > renderHeader
+
+3.2 하단 푸터
+  - 보이는 것: 전화번호, 이메일, GitHub / Instagram 버튼.
+  - 동작: GitHub·Instagram 버튼 → 새 창으로 열림.
+          "▲ MTM" 로고 더블클릭 → 숨은 관리자 페이지로 이동.
+  - 사용 코드:
+    [BOM]   window.open(url, "_blank")
+    [이벤트] dblclick → location.href = "../admin/hideonweb.html?id="
+    [DOM]   data-url 속성(this.dataset.url)으로 주소 전달
+    파일: common/common.js > renderFooter
+
+3.3 맨 위로(Top) 버튼
+  - 동작: 300px 이상 스크롤하면 버튼 등장, 누르면 부드럽게 맨 위로.
+  - 사용 코드:
+    [BOM]   window.scrollTo({ top: 0, behavior: "smooth" }), window.scrollY
+    [이벤트] window "scroll" 이벤트
+    파일: common/common.js > setupTopButton
+
+3.4 보안(출력)
+  - 사용자가 입력한 글은 화면에 넣기 전 특수문자를 바꿔 XSS 방지.
+  - 사용 코드: escapeHTML()  (& < > " ' 치환)   파일: common/common.js
+
+
+------------------------------------------------------------------------------
+ 4. 페이지별 상세
+------------------------------------------------------------------------------
+
+4.0 인트로 로딩 화면  (main/index.html, main/main.js)
+  ----------------------------------------------------------------------------
+  - 구성: MTM 로고, 픽셀 로딩 바(0% → 100%), INSERT COIN 문구,
+          "Skip to Main ▶" 버튼.
+  - 동작:
+    1) 페이지가 다 읽히면 로딩 시작, 0.1초마다 5%씩 채워짐.
+    2) 100% 가 되면 자동으로 메인 화면 표시.
+    3) Skip 버튼을 누르면 즉시 메인으로.
+    4) 다른 페이지에서 로고로 돌아오면(?skip=1) 로딩 생략.
+  - 사용 코드:
+    [이벤트] window.onload
+    [BOM]   setInterval() / clearInterval()
+    [DOM]   style.width 로 게이지 길이, innerHTML 로 퍼센트 숫자,
+            classList.add/remove("hidden") 로 화면 전환
+    함수: startLoading, showMain
+
+4.1 메인 - 캐릭터 선택  (main/index.html, main/main.js)
+  ----------------------------------------------------------------------------
+  - 구성: "CHOOSE YOUR HERO" 제목 아래 팀원 카드 3장
+          (대표 사진 또는 이름 첫 글자, Player 닉네임, 이름, 한 줄 소개).
+  - 동작:
+    1) 마우스를 올린 카드는 커지고 나머지 카드는 흐려짐 + 퀵 메뉴 표시
+       (Introduce / Future / Talk 바로가기).
+    2) 카드 클릭으로도 같은 효과 (휴대폰처럼 마우스가 없을 때 대비). (AI)
+    3) 키보드 1·2·3 으로 카드 선택, Esc 로 해제. (AI)
+    4) 빈 곳 클릭 시 선택 해제.
+    5) 관리자에서 대표 사진을 올리면 이름 첫 글자 대신 사진 표시. (AI)
+  - 사용 코드:
+    [DOM]   createElement("div") + appendChild 로 카드 3장 생성,
+            style.setProperty("--card-color") 로 멤버 색 적용
+    [이벤트] mouseenter / mouseleave, click + e.stopPropagation()
+            (카드 클릭이 document 클릭으로 번져 바로 해제되는 것 방지),
+            document.onkeydown + e.key
+    [저장]  loadData() 로 멤버 데이터 읽기
+    함수: renderCards, focusCard, clearFocus
+
+4.2 소개 페이지  (story/story.html, story/story.js)
+  ----------------------------------------------------------------------------
+  - 공통: 상단 GNB 아래 하위 메뉴(Story / Favorites / Deep)가 붙어 있음.
+    누르면 해당 섹션으로 부드럽게 이동. (AI)
+    사용 코드: [BOM] window.scrollTo + getBoundingClientRect (setupSubNav)
+
+  [서브 섹션 1] 스토리 (Story)
+    - 내용: 초등학교 → 중학교 → 고등학교 → 입대 전 → 현재(LV UP!)
+            시기·연도·제목·내용으로 된 타임라인.
+    - 동작:
+      1) 스크롤해서 화면 가운데에 온 시기까지 노드가 차례로 켜짐.
+      2) "다음 시기 ▼" 버튼으로 다음 노드까지 한 칸씩 내려감. (AI)
+    - 사용 코드:
+      [BOM]   window.scrollY, window.innerHeight, window.scrollBy()
+      [이벤트] window "scroll" 이벤트
+      [DOM]   classList.toggle("active", 조건)
+      함수: renderTimeline, updateTimeline, setupNextStage
+
+  [서브 섹션 2] 좋아하는 것 (Favorites)
+    - 내용: 음식 / 음악 / 취미 탭, 각 탭마다 카드(이름·설명·사진).
+    - 동작:
+      1) 탭을 누르면 해당 분류로 바뀌고 누른 탭이 강조됨.
+      2) ◀ ▶ 버튼과 아래 점(dot)으로 카드 넘기기(캐러셀).
+      3) 사진은 미리 받아 두었다가(프리로딩) 다 받아지면 표시,
+         실패하면 아이콘으로 대체. (AI)
+      4) 사진에서 우클릭하면 저장이 막히고 안내 문구가 2초 뒤 사라짐. (AI)
+    - 사용 코드:
+      [이벤트] new Image() 프리로딩, img.onload / img.onerror,
+              oncontextmenu + return false
+      [DOM]   this 로 클릭한 탭 활성화, innerHTML 로 카드 내용 교체
+      [BOM]   setTimeout() 으로 안내 문구 지우기
+      함수: preloadImages, renderFav, setupFavorites, loadFavImage,
+            blockRightClick
+
+  [서브 섹션 3] Deep한 나 (Deep)
+    - 내용: MBTI↔혈액형, 강점↔단점, 고난↔행복한 기억,
+            내가 보는 나↔남이 보는 나  (앞/뒷면 카드 4장)
+    - 동작: 카드를 누르면 3D 로 뒤집히며 뒷면 내용 표시, 다시 누르면 원래대로.
+    - 사용 코드:
+      [이벤트] onclick + this
+      [DOM]   this.classList.toggle("flipped")  (CSS transform: rotateY)
+      함수: renderDeep
+
+4.3 미래 설계 페이지  (future/future.html, future/future.js)
+  ----------------------------------------------------------------------------
+  [섹션 1] 목표 체크리스트 (FUTURE QUEST)
+    - 내용: 단기 / 중기 / 장기 목표, 목표 날짜, D-Day.
+    - 동작:
+      1) 체크하면 달성 표시(줄긋기) + 위쪽 EXP 게이지가 즉시 다시 계산됨.
+      2) 체크 상태는 저장되어 새로고침해도 유지.
+      3) 목표마다 D-12 / D-DAY / D+3 처럼 남은 날 표시.
+      4) 라디오 버튼(전체/단기/중기/장기)으로 원하는 기간만 보기.
+         EXP 는 필터와 관계없이 전체 기준. (AI)
+    - 사용 코드:
+      [이벤트] 체크박스 onchange + this.checked, 라디오 onchange
+      [DOM]   getElementsByTagName("input") 로 체크박스 세기,
+              style.width 로 EXP 게이지, this.parentElement
+      [저장]  saveData()
+      Date 객체로 날짜 차이 계산
+      함수: renderGoals, updateExp, calcDday, setupTermFilter,
+            applyTermFilter
+
+  [섹션 2] 10년 후 나의 미래 (Future Vision)
+    - 내용: 2026~2036 연도 슬라이더, 연도별 계획 문구,
+            10년 후 명함(이름·직업·사는 곳·하루 일과), 미래의 나에게 편지.
+    - 동작:
+      1) 슬라이더를 움직이면 연도·계획 문구·명함 직업이 바로 바뀜. (명함 AI)
+      2) "명함 인쇄" 버튼 → 인쇄 창. 인쇄할 때만 MTM 워터마크가 보임.
+      3) "팝업으로 보기" 버튼 → 작은 새 창에 명함 표시,
+         창 안의 닫기 버튼으로 닫힘. (AI)
+    - 사용 코드:
+      [이벤트] 슬라이더 oninput
+      [BOM]   window.print(), window.onbeforeprint / onafterprint,
+              window.open("", 이름, "width=440,height=320"), window.close()
+      [DOM]   document.write() 로 팝업 내용 작성, innerHTML + escapeHTML
+      함수: getMilestone, setupSlider, updateCardForYear, renderCard
+
+4.4 소통란 - 방명록  (talk/talk.html, talk/talk.js)
+  ----------------------------------------------------------------------------
+  - 내용: 방문자가 해당 멤버에게 응원·질문을 남기고, 당사자 답글이 달리는
+          방명록.
+  - 동작:
+    1) 닉네임·내용을 쓰고 등록 버튼 또는 Enter 로 등록
+       (Shift+Enter 는 줄바꿈).
+    2) 닉네임 칸에 들어가면 안내 문구, 비워 두고 나가면 경고. (onfocus AI)
+    3) 입력하는 동안 "글자 수 / 200" 표시. (AI)
+    4) 댓글을 누르면 답글이 접히고 펼쳐짐. (AI)
+    5) 숨기기 버튼 → "숨겨진 메시지입니다."로 가림, 다시 누르면 보이기.
+       숨기기 버튼을 눌러도 답글이 접히지 않도록 버블링 차단.
+    6) "실시간 채팅 버전" 링크 → 같은 멤버의 채팅방으로 이동. (AI)
+  - 4대 방어 기능 (등록 시 검사):
+    ① 닉네임 필수  : 비어 있으면 경고 + 닉네임 칸으로 포커스 이동
+    ② 빈 글 금지   : 공백만 있으면 등록 안 됨
+    ③ 도배 방지    : 등록 후 10초 쿨타임, 남은 초를 버튼에 표시.
+                     새로고침해도 쿨타임 유지 (AI)
+    ④ 금칙어 필터  : 금칙어를 ** 로 바꿔 저장
+  - 사용 코드:
+    [이벤트] onsubmit + e.preventDefault(), onkeydown(Enter·Shift),
+            onkeyup, onfocus / onblur, click + e.stopPropagation()
+    [DOM]   createElement / appendChild 로 댓글·답글 생성,
+            textContent(사용자 글은 태그로 해석되지 않게), focus()
+    [BOM]   setInterval / clearInterval 로 쿨타임 카운트다운
+    [저장]  saveData(), localStorage 에 마지막 작성 시각 보관
+            저장 공간이 가득 차면 안내 후 글·입력 내용 유지 (AI)
+    정규식(RegExp)으로 금칙어 치환
+    함수: renderComments, filterBadWords, startCooldown, form.onsubmit
+
+4.5 관리자 페이지 - 숨김 수정 모드  (admin/hideonweb.html,
+                                     admin/admin.js, admin/admin-more.js)
+  ----------------------------------------------------------------------------
+  - 접근: 메뉴에 없음. 서브 페이지 하단 "▲ MTM" 더블클릭 또는 주소 직접 입력.
+  - 인증:
+    1) 멤버 비밀번호(1111/2222/3333) → 그 멤버만 수정.
+       마스터 비밀번호(0000) → 위쪽 선택창으로 3명 모두 전환하며 수정.
+    2) 3번 틀리면 30초 동안 로그인 잠금. (AI)
+    사용 코드: [이벤트] onsubmit + preventDefault, select onchange
+               [BOM] setTimeout()
+
+  - 수정 기능 (GET 조회 / POST 추가 / PUT 수정 / DELETE 삭제 개념):
+    | 구역                    | 할 수 있는 것                                  |
+    |-------------------------|-----------------------------------------------|
+    | 기본 정보·대표 사진 (AI)| 이름·닉네임·대표 색·전화·이메일·GitHub·       |
+    |                         | Instagram 수정, 대표 사진 올리기/지우기        |
+    | 한 줄 소개              | 수정 (PUT)                                    |
+    | 소개·미래 내용 (AI)     | 스토리 / 음식 / 음악 / 취미 / Deep 카드 /      |
+    |                         | 10년 후 명함·편지 수정, 항목 추가·삭제,       |
+    |                         | 취향 사진 올리기                               |
+    | 미래 연도별 문구 (AI)   | 2026~2036 문구 추가·수정·삭제                  |
+    | 목표 체크리스트         | 추가(POST), 달성 체크·내용 수정(PUT, AI),      |
+    |                         | 삭제(DELETE, 확인창)                           |
+    | 방명록 관리             | 답글 달기(POST), 숨기기/보이기(AI),           |
+    |                         | 답글 개별 삭제(AI), 댓글 영구 삭제(DELETE)     |
+    | 내보내기·가져오기 (AI)  | 내 내용을 JSON 파일로 저장 / 불러오기          |
+    |                         | (방명록·비밀번호 제외)                         |
+    | Reset Data              | 전체 초기화 (아래 참고)                        |
+
+  - 보안 처리:
+    1) 입력값에서 <태그> 형태 제거(sanitize), 출력 시 escapeHTML 이중 방어.
+    2) 이메일 형식 검사, 링크는 http(s):// 로 시작하는 것만 허용
+       (javascript: 주소 차단). (AI)
+    3) 가져오기 파일은 형식 검사 후 모든 문자열을 다시 정리. (AI)
+  - 사진 올리기 (AI):
+    파일 → 작은 JPEG 로 줄여(대표 320px, 취향 480px) 저장, 미리보기 표시.
+    저장 공간(약 5MB)이 부족하면 안내.
+  - Reset 실수 방지 (AI):
+    1단계 "⚠ 위험" 경고 창(지워지는 내용 안내, 기본 선택은 취소)
+    → 2단계 로그인한 비밀번호 입력 → 초기화.
+    3번 틀리면 취소, Esc·바깥 클릭도 취소.
+  - 사용 코드:
+    [DOM]   createElement / appendChild / removeChild + parentElement,
+            querySelectorAll, dataset, classList
+    [이벤트] click, onchange, oninput, onsubmit + preventDefault,
+            keydown(Esc), 바깥 클릭 판별(e.target)
+    [BOM]   prompt() / confirm() / alert(), setTimeout()
+    파일 API: FileReader, canvas.toDataURL (사진 축소),
+              Blob + URL.createObjectURL (파일 내보내기)
+    정규식: 이메일·색상·날짜·주소 형식 검사
+    [저장]  saveData() / resetData()
+    함수: sanitize, lockLogin, renderGoals, renderComments,
+          renderEditIndex, renderEditFields, readPhoto, addPhotoTools,
+          renderInfo, renderMilestones, openResetModal 등
+
+4.6 발표 대시보드  (dashboard/dashboard.html, dashboard/dashboard.js)
+  ----------------------------------------------------------------------------
+  - 내용 및 동작:
+    1) 멤버별 목표 달성률 막대(EXP).
+    2) 소통란 통계: 방명록 수, 답글률, 숨김 수.
+    3) System Info: 브라우저 정보, 언어, 온라인 여부, 화면 해상도,
+       현재 주소(location), 방문 기록 수(history). 1초마다·창 크기를
+       바꿀 때마다 갱신. (location·history AI)
+    4) 강의 핵심 기술 적용 현황판: 기술별로 어느 페이지에 썼는지 표.
+       DOM / 이벤트 / BOM / jQuery 버튼으로 걸러 보기. (AI)
+    5) "◀ 이전 페이지" 버튼. (AI)
+  - 사용 코드:
+    [BOM]   navigator.userAgent / language / onLine,
+            screen.width / height / colorDepth, location, history.length,
+            setInterval(renderSysInfo, 1000), history.back()
+    [이벤트] window "resize"
+    [jQuery] $(document).ready, $("#techFilter").on("click", "button", …),
+            $(this).data(), .show() / .hide(), addClass / removeClass
+    배열 filter() 로 통계 계산
+    함수: renderStats, renderSysInfo, renderTechBoard
+
+4.7 실시간 채팅 소통란 (선택 구현, AI)  (chat/)
+  ----------------------------------------------------------------------------
+  - 내용: 기존 방명록과 별도로, 수업 socket.io 실습 구조로 만든 채팅.
+  - 동작:
+    1) 멤버별 방(탭)으로 나뉨, 들어가면 이전 대화 불러오기.
+    2) 보낸 메시지가 같은 방의 모든 접속자 화면에 즉시 표시.
+    3) 당사자 비밀번호로 "당사자 모드" → 답글·숨기기 가능.
+    4) 4대 방어(닉네임 필수, 빈 글, 10초 도배 방지, 금칙어)를
+       서버에서 검사 → 개발자 도구로도 우회 불가.
+    5) 대화는 data/messages.json 에 저장되어 서버를 껐다 켜도 유지.
+  - 사용 코드:
+    [서버]  Express (express.static 으로 화면 제공), socket.io
+            io.on("connection"), socket.join(room), io.to(room).emit(),
+            socket.emit(), ack 콜백(당사자 로그인 결과), fs 파일 저장
+    [클라이언트] socket.emit("join" / "chatting" / "toggle-hidden"),
+            socket.on("history" / "chatting" / "updated" / "chat-error"),
+            onkeydown(Enter), onkeyup, onblur, onsubmit + preventDefault
+    파일: chat/app.js, chat/chat-store.js, chat/config.js,
+          chat/src/js/chat.js
+
+
+------------------------------------------------------------------------------
+ 5. 데이터 구조 및 저장 방식
+------------------------------------------------------------------------------
+5.1 저장 방식 (No-DB, LocalStorage)
+  - 처음 접속: common/data.js 의 초기 데이터를 localStorage("mtmData")에
+    저장 → 이후 모든 페이지가 여기서 읽고 씀.
+  - 관리자에서 고친 내용은 그 브라우저에만 반영됨.
+  - 모두에게 보이게 하려면: 관리자 "내보내기" JSON 을 data.js 의
+    MEMBER_CONTENT 내 번호 칸에 붙여 넣고 커밋.
+  - 사용 코드: localStorage.getItem / setItem / removeItem,
+               JSON.stringify / JSON.parse
+    함수: loadData, saveData, resetData  (common/data.js)
+
+5.2 멤버 데이터 항목
+  id, name, nickname, oneLineIntro, color, avatar, password,
+  contact { phone, email, github, instagram },
+  story [ { stage, year, title, desc } ],
+  favorites { food / music / hobby: [ { title, desc, img } ] },
+  deep [ { frontTitle, frontText, backTitle, backText } ],
+  goals [ { id, term, text, targetDate, checked } ],
+  futureVision { milestones { 연도: 문구 },
+                 businessCard { job, location, routine, letterToSelf } },
+  guestbook [ { id, nickname, content, createdAt, isHidden,
+                replies [ { author, content, createdAt } ] } ]
+
+
+------------------------------------------------------------------------------
+ 6. 강의 기술 적용 요약 (어디에 썼는지)
+------------------------------------------------------------------------------
+  | 분류   | 기술                              | 사용 페이지              |
+  |--------|-----------------------------------|--------------------------|
+  | DOM    | getElementById, getElementsBy-    | 전체                     |
+  |        | TagName, innerHTML, style, this   |                          |
+  | DOM    | createElement, appendChild,       | 메인, 소통란, 관리자     |
+  |        | removeChild, parentElement        |                          |
+  | 이벤트 | onload, new Image, img.onload     | 메인, 소개               |
+  | 이벤트 | mouseenter / mouseleave           | 메인                     |
+  | 이벤트 | onclick + this (카드 뒤집기)      | 소개(Deep)               |
+  | 이벤트 | onchange, checked, oninput        | 미래, 관리자             |
+  | 이벤트 | onfocus / onblur, onkeydown/keyup | 소통란, 메인, 채팅       |
+  | 이벤트 | onsubmit, preventDefault,         | 소통란, 관리자, 메인     |
+  |        | stopPropagation                   |                          |
+  | 이벤트 | oncontextmenu                     | 소개                     |
+  | BOM    | setInterval / clearInterval       | 메인, 소통란, 대시보드   |
+  | BOM    | setTimeout                        | 소개, 관리자             |
+  | BOM    | location (href, search)           | 전체                     |
+  | BOM    | window.open / close               | 공통 푸터, 미래          |
+  | BOM    | scrollTo / scrollBy               | 공통, 소개               |
+  | BOM    | print, onbeforeprint/onafterprint | 미래                     |
+  | BOM    | navigator, screen, history        | 대시보드                 |
+  | BOM    | alert / confirm / prompt          | 소통란, 관리자           |
+  | jQuery | ready, .on(), .show/.hide, .data  | 대시보드                 |
+  | 서버   | Express, socket.io                | 채팅(chat 폴더, 선택)    |
+
+
+------------------------------------------------------------------------------
+ 7. 폴더 구조
+------------------------------------------------------------------------------
+  index.html            → main 으로 이동
+  main/                 인트로 로딩 + 캐릭터 선택
+  story/                소개 (스토리 · 좋아하는 것 · Deep)
+  future/               미래 설계 (목표 · 10년 후)
+  talk/                 소통란 방명록
+  admin/                숨은 관리자 (hideonweb.html, admin.js, admin-more.js)
+  dashboard/            발표 대시보드
+  chat/                 실시간 채팅 (Express + socket.io, 선택)
+  common/               data.js(데이터), common.js/css(공통),
+                        fonts(Galmuri), lib(jQuery), README.md, mtm.md(기획)
+
+
+------------------------------------------------------------------------------
+ 8. 한계 및 참고
+------------------------------------------------------------------------------
+  - 정적 사이트라 방명록·관리자 수정은 각 브라우저에만 저장됨
+    (다른 PC 에는 보이지 않음). 공용 반영은 data.js 커밋으로.
+  - 비밀번호가 data.js 에 그대로 있어 실제 서비스 수준 보안은 아님
+    (교육용 접근 제어 개념 시연).
+  - 실시간 공유가 필요한 소통은 chat 폴더(서버)로 보완.
+  - 사진은 common/img/ 폴더에 넣고 경로를 적는 방식을 권장
+    (업로드 방식은 브라우저 저장 공간 약 5MB 제한).
+==============================================================================
