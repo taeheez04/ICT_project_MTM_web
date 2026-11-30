@@ -21,9 +21,7 @@ function escapeHTML(str) {
 function renderHeader(member, current) {
   const id = member.id;
   const menus = [
-    { key: "story", label: "Story", href: "../소개/story.html?id=" + id + "#story" },
-    { key: "favorites", label: "Favorites", href: "../소개/story.html?id=" + id + "#favorites" },
-    { key: "deep", label: "Deep", href: "../소개/story.html?id=" + id + "#deep" },
+    { key: "story", label: "Introduce", href: "../소개/story.html?id=" + id },
     { key: "future", label: "Future", href: "../미래/future.html?id=" + id },
     { key: "talk", label: "Talk", href: "../소통란/talk.html?id=" + id }
   ];
@@ -35,15 +33,13 @@ function renderHeader(member, current) {
   header.className = "gnb";
   header.innerHTML =
     '<div class="gnb-inner">' +
-    '<span class="logo" id="gnbLogo">▲ MTM · ' + escapeHTML(member.name) + "</span>" +
+    '<span class="logo" id="gnbLogo" title="멤버 선택으로 돌아가기">▲ MTM · ' + escapeHTML(member.name) + "</span>" +
     links +
-    '<button class="pixel-btn" id="backBtn">◀ BACK TO MEMBER SELECT</button>' +
     "</div>";
 
-  // [BOM] history.back() — 이전 화면이 없으면 메인으로 이동
-  document.getElementById("backBtn").addEventListener("click", function () {
-    if (history.length > 1 && document.referrer) history.back();
-    else window.location.href = "../메인/index.html?skip=1";
+  // [BOM] location.href: 왼쪽 위 로고 클릭 시 멤버 선택 화면으로 이동 (홈 버튼)
+  document.getElementById("gnbLogo").addEventListener("click", function () {
+    window.location.href = "../메인/index.html?skip=1";
   });
 }
 
