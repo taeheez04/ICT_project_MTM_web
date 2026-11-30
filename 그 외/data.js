@@ -116,6 +116,7 @@ function normalizeMember(m, id) {
   });
   out.guestbook.forEach(function (c) { c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : []; });
   out.avatar = m.avatar || "";
+  out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
   out.futureVision = m.futureVision || base.futureVision;
   return out;
 }
@@ -133,6 +134,13 @@ function loadData() {
   return fresh;
 }
 
+// 서버로 보낼 때 비밀번호는 제외
+function withoutSecrets(member) {
+  const copy = Object.assign({}, member);
+  delete copy.password;
+  return copy;
+}
+
 // 변경된 멤버만 서버에 PUT. 반환: Promise (로컬 모드면 즉시 완료)
 function saveData(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -145,7 +153,7 @@ function saveData(data) {
       fetch(REMOTE_BASE + "/mtmData/" + id + ".json", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data[id])
+        body: JSON.stringify(withoutSecrets(data[id]))
       }).then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
         syncedSnapshot[id] = snap;
