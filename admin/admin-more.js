@@ -4,7 +4,7 @@
 // - 기본 정보(이름·닉네임·연락처) 수정
 // - 미래 계획(연도별 문구 · 10년 후 명함 · 편지) 수정
 // - 방명록 답글 개별 삭제
-// - Reset 실수 방지(경고 → 비밀번호), 백업 내보내기·가져오기
+// - Reset 실수 방지(마스터 전용, 경고 → 비밀번호), 백업 내보내기·가져오기
 // admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
 // admin.js 와 같은 방식: 고치면 작업본만 바뀌고 "저장"을 눌러야 반영된다.
 
@@ -236,6 +236,8 @@ $("importFile").onchange = function () {
 let resetFail = 0;
 
 function openResetModal() {
+  // 버튼을 숨겨도 개발자 도구로 누를 수 있으니 한 번 더 확인
+  if (!isMaster) return alert("초기화는 마스터 계정에서만 할 수 있어요.");
   $("resetStep1").classList.remove("hidden");
   $("resetStep2").classList.add("hidden");
   $("resetPw").value = "";
@@ -249,10 +251,9 @@ function closeResetModal() {
   $("resetPw").value = "";
 }
 
-// 로그인할 때 쓴 비밀번호인지 (마스터면 마스터, 아니면 그 멤버)
+// [AI] Reset 은 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
 function isLoginPassword(pw) {
-  if (isMaster) return pw === MASTER_PASSWORD;
-  return pw === data[currentId].password;
+  return isMaster && pw === MASTER_PASSWORD;
 }
 
 $("resetCancel1").onclick = closeResetModal;
@@ -299,4 +300,6 @@ $("resetModal").addEventListener("click", function (e) {
 function renderMore() {
   renderInfo();
   renderVision();
+  // [AI] Reset 버튼은 마스터(0000)로 로그인했을 때만 보임
+  $("resetBtn").classList.toggle("hidden", !isMaster);
 }

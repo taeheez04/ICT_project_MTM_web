@@ -138,7 +138,8 @@
     </section>
 
     <section class="admin-sec savebar">
-      <button class="pixel-btn danger" id="resetBtn" type="button">
+      <!-- [AI] 마스터 로그인 때만 보임 (admin-more.js renderMore) -->
+      <button class="pixel-btn danger hidden" id="resetBtn" type="button">
         ⟲ Reset Data
       </button>
       <button class="pixel-btn save-btn" id="saveBtn" type="button">저장</button>
@@ -170,7 +171,7 @@
       </div>
       <form id="resetStep2" class="hidden">
         <h2 class="danger-title">🔒 비밀번호 확인</h2>
-        <p>정말 초기화하려면 지금 로그인한 비밀번호를 입력하세요.</p>
+        <p>정말 초기화하려면 마스터 비밀번호를 입력하세요.</p>
         <input type="password" id="resetPw" placeholder="비밀번호"
           autocomplete="off">
         <p class="warn" id="resetWarn"></p>
