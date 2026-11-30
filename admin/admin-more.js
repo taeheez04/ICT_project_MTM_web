@@ -349,6 +349,80 @@ document.getElementById("importFile").onchange = function () {
   this.value = ""; // 같은 파일을 다시 골라도 동작하도록
 };
 
+// ---------- 5. Reset 실수 방지 (경고 → 재확인 → 비밀번호) ----------
+// [AI] confirm/prompt 대신 직접 만든 창을 쓰는 이유:
+// prompt 는 비밀번호가 화면에 그대로 보이고, 경고 문구를 꾸밀 수 없음
+const resetModal = document.getElementById("resetModal");
+const resetStep1 = document.getElementById("resetStep1");
+const resetStep2 = document.getElementById("resetStep2");
+const resetPw = document.getElementById("resetPw");
+const resetWarn = document.getElementById("resetWarn");
+let resetFail = 0; // 초기화 창에서 틀린 횟수
+
+function openResetModal() {
+  resetStep1.classList.remove("hidden");
+  resetStep2.classList.add("hidden");
+  resetPw.value = "";
+  resetWarn.textContent = "";
+  resetModal.classList.remove("hidden");
+  document.getElementById("resetCancel1").focus(); // 기본 선택은 '취소'
+}
+
+function closeResetModal() {
+  resetModal.classList.add("hidden");
+  resetPw.value = "";
+}
+
+// 로그인할 때 쓴 비밀번호와 같은지 확인
+// 마스터로 들어왔으면 마스터 비밀번호, 아니면 그 멤버 비밀번호
+function isLoginPassword(pw) {
+  if (isMaster) return pw === MASTER_PASSWORD;
+  return pw === data[currentId].password;
+}
+
+document.getElementById("resetCancel1").onclick = closeResetModal;
+document.getElementById("resetCancel2").onclick = closeResetModal;
+
+// 1단계 → 2단계
+document.getElementById("resetNext").onclick = function () {
+  resetStep1.classList.add("hidden");
+  resetStep2.classList.remove("hidden");
+  resetPw.focus();
+};
+
+// [이벤트] onsubmit + preventDefault: Enter 로도 실행
+resetStep2.onsubmit = function (e) {
+  e.preventDefault();
+  if (!isLoginPassword(resetPw.value)) {
+    resetFail++;
+    resetPw.value = "";
+    // 3번 틀리면 창을 닫아 무작정 시도하는 것을 막음
+    if (resetFail >= 3) {
+      resetFail = 0;
+      closeResetModal();
+      alert("비밀번호를 3번 틀려 초기화를 취소했습니다.");
+      return;
+    }
+    resetWarn.textContent = "비밀번호가 틀렸습니다. (" + resetFail + "/3)";
+    return;
+  }
+  resetFail = 0;
+  data = resetData();
+  closeResetModal();
+  renderAll();
+  alert("초기화되었습니다.");
+};
+
+// [이벤트] Esc 키 또는 바깥 어두운 영역 클릭 → 취소
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !resetModal.classList.contains("hidden")) {
+    closeResetModal();
+  }
+});
+resetModal.addEventListener("click", function (e) {
+  if (e.target === resetModal) closeResetModal(); // 안쪽 상자 클릭은 무시
+});
+
 // ---------- renderAll 에서 호출 ----------
 // [AI] 멤버를 바꾸거나 저장할 때마다 다시 그리기
 function renderMore() {

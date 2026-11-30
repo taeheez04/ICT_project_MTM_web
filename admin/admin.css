@@ -116,3 +116,40 @@ select {
 .reply-admin .pixel-btn {
   padding: 0 6px;
 }
+
+/* [AI] Reset 확인 창 */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-back.hidden {
+  display: none;
+}
+.reset-box {
+  width: min(420px, 100%);
+  padding: 24px;
+  border-color: var(--danger);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.reset-box form,
+.reset-box > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.danger-title {
+  color: var(--danger);
+  font-size: 1.1rem;
+}
+.reset-list {
+  padding-left: 18px;
+  color: var(--danger);
+}

@@ -371,8 +371,7 @@ document.getElementById("editSave").addEventListener("click", function () {
 });
 
 // 데이터 초기화
+// [AI] confirm 한 번 대신: 위험 경고 → 재확인 → 비밀번호 입력 (admin-more.js)
 document.getElementById("resetBtn").addEventListener("click", function () {
-  if (!confirm("모든 데이터를 초기값으로 되돌릴까요?")) return;
-  data = resetData();
-  renderAll();
+  openResetModal();
 });

@@ -126,6 +126,42 @@
     </section>
   </div>
 
+  <!-- [AI] Reset 실수 방지 창: 1단계 경고 → 2단계 비밀번호 -->
+  <div class="modal-back hidden" id="resetModal">
+    <div class="pixel-box reset-box">
+      <div id="resetStep1">
+        <h2 class="danger-title">⚠ 위험: 데이터 초기화</h2>
+        <p>
+          되돌릴 수 없습니다. 아래 내용이 <b>모두 처음 값으로</b> 돌아갑니다.
+        </p>
+        <ul class="reset-list">
+          <li>3명 전원의 소개·사진·취향·Deep·미래 계획·목표</li>
+          <li>소통란 방명록과 답글 전체</li>
+        </ul>
+        <p class="muted">먼저 "내보내기"로 백업해 두는 것을 권장합니다.</p>
+        <div class="row">
+          <button class="pixel-btn" id="resetCancel1">취소</button>
+          <button class="pixel-btn danger" id="resetNext">
+            그래도 초기화할래요
+          </button>
+        </div>
+      </div>
+      <form id="resetStep2" class="hidden">
+        <h2 class="danger-title">🔒 비밀번호 확인</h2>
+        <p>정말 초기화하려면 지금 로그인한 비밀번호를 입력하세요.</p>
+        <input type="password" id="resetPw" placeholder="비밀번호"
+          autocomplete="off">
+        <p class="warn" id="resetWarn"></p>
+        <div class="row">
+          <button class="pixel-btn" type="button" id="resetCancel2">
+            취소
+          </button>
+          <button class="pixel-btn danger" type="submit">초기화 실행</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
   <script src="admin.js"></script>
