@@ -1,0 +1,78 @@
+# AI 수정 내역 (claude/checklist-fixes 브랜치)
+
+> 2026-12-01 새벽, 김태희 요청으로 AI(Claude)가 작업했습니다.
+> **main 브랜치는 건드리지 않았습니다.** 확인 후 PR 로 합쳐 주세요.
+> 기준: 수정 체크리스트 3판 (과제 PDF + 강의 PDF + 실습 폴더 + 기획 메모장)
+
+## 작업 전 질문에 대한 답 (반영함)
+- 폴더명: 영문으로 변경
+- 선택 항목: 배운 기술 선택 항목, 관리자 파일명 hideonweb, jQuery 한 곳
+  (숨기기 버튼 관리자 전용은 선택하지 않아 그대로 둠)
+- 채팅: socket.io + 대화 저장, 별도 폴더(`chat`)
+- AI 표기: 함수·블록마다 `[AI]`
+
+## 하지 않은 것 (요청대로)
+- 보고서·발표 ppt
+- 팀원이 채워야 할 내용: `common/data.js` 의 한 줄 소개, 스토리, 취향,
+  Deep, 목표, 10년 후, 연락처 (줄바꿈 정리만 하고 글자는 그대로)
+- `common/mtm.md`, `ict_김최최.txt`, `git 사용법.txt`, `figma-sheet.html`
+
+## 커밋별 내용
+1. **폴더명 영문화·폰트 로컬화**
+   - `메인 소개 미래 소통란 대시보드 관리자 그 외` →
+     `main story future talk dashboard admin common`, 모든 경로 수정
+   - `admin/admin.html` → `admin/hideonweb.html`
+   - Galmuri 폰트를 `common/fonts` 에 포함 (인터넷 없어도 동작)
+   - 최상위 `index.html` (main 으로 이동)
+2. **웹별 보완 + 배운 기술** (아래 표)
+3. **코드 줄 80자 이내 정리** (prettier, 내용 변경 없음)
+4. **소통란 실시간 채팅** (`chat` 폴더, `chat/README.md` 참고)
+5. **문서**: `common/README.md` 경로·출처·AI 표기 규칙, 이 파일
+
+## 웹별로 바꾼 것
+
+| 페이지 | 바꾼 것 | 배운 기술 |
+| --- | --- | --- |
+| 메인 | 카드 클릭으로도 퀵메뉴(터치 대응), 키보드 1·2·3 선택·Esc 해제, `escapeChar` → `escapeHTML` 통일 | click, onkeydown, e.key, stopPropagation |
+| 소개 | Story·Favorites·Deep 하위 메뉴, "다음 시기 ▼" 버튼, 이미지가 다 받아진 뒤 표시(경로 틀리면 안내), 사진 우클릭 방지 | scrollTo, scrollBy, img.onload/onerror, oncontextmenu, setTimeout |
+| 미래 | 기간 라디오 필터(전체·단기·중기·장기, EXP 는 전체 기준 유지), 연도 슬라이더에 따라 명함 직업 변경, 명함 팝업 + 닫기 | radio checked, onchange, window.open, document.write, window.close |
+| 소통란 | 도배 방지 쿨타임 새로고침해도 유지, 댓글 눌러 답글 접기/펼치기(숨기기 버튼의 stopPropagation 이 실제로 의미 있어짐), 글자 수, 닉네임 onfocus 안내, 채팅 버전 링크 | onkeyup, onfocus, 이벤트 버블링, localStorage |
+| 관리자 | `sanitize()` 가 따옴표·세미콜론을 지우던 문제 수정, 3회 틀리면 30초 잠금, 목표 수정(prompt)·달성 체크, 목표 삭제 확인, **소개·미래 내용 수정 화면**(스토리·취향·Deep·명함·편지) | setTimeout, prompt, confirm, select onchange |
+| 대시보드 | **강의 핵심 기술 적용 현황판**(기획서 7.2 ④, 분류 필터는 jQuery), 이전 페이지 버튼, 시스템 정보에 location·history | jQuery .on/.show/.hide, history.back, location |
+| 공통 | 폰트 로컬, README 출처·AI 표기 | — |
+
+## 확인한 방법
+- 모든 페이지(멤버 1~3 포함)를 Chrome 에서 파일로 열어 콘솔 오류 없음
+- 기능 26개 자동 클릭 시험 통과 (Deep 메뉴는 페이지 끝이라 더 못 내려가는
+  것이 정상)
+- 채팅: 실제 express·socket.io 는 설치가 막혀 있어, 같은 사용법의 간단한
+  대체 모듈로 두 창 실시간 채팅·당사자 답글·숨김·방 전환·기록 불러오기
+  시험 통과. `config.js` 가 브라우저로 안 보이는 것도 확인.
+  **팀에서 `npm install` 후 한 번 실행 확인 필요**
+
+## 팀에서 해야 할 것
+- [ ] `common/data.js` 내용 채우기 (3명) — 관리자 페이지의 새 "내용 수정"
+      화면으로도 입력 가능하지만, 브라우저에만 저장되므로 **최종본은
+      data.js 에 직접** 적어야 다른 PC 에서도 보임
+- [ ] 취향 이미지 파일을 넣고 `img` 경로 적기 (예: `../common/img/food1.png`)
+- [ ] 금칙어 목록 정하기: `talk/talk.js` 의 `badWords`, `chat/config.js` 의
+      `BAD_WORDS`
+- [ ] (선택) 연도별 명함을 따로 쓰고 싶으면 data.js 의 `futureVision` 에
+      `cardByYear: { "2030": { job: "...", location: "..." } }` 추가
+- [ ] `chat` 폴더 `npm install` → `npm start` 실행 확인
+- [ ] 제출 zip 만들고 **풀어서 다시 실행** (`chat/node_modules`,
+      `chat/data/messages.json`, `.git` 제외)
+- [ ] 보고서·ppt (외부 자료 출처는 `common/README.md` 표 사용)
+
+## 발표 때 질문 대비 메모
+- **mouseenter vs mouseover**: 강의 예제는 onmouseover/onmouseout.
+  메인 카드는 안쪽 요소(아바타, 버튼)로 마우스가 움직일 때마다 다시 실행되지
+  않도록 mouseenter/mouseleave 를 씀.
+- **stopPropagation**: 소통란 댓글을 누르면 답글이 접히는데, 숨기기 버튼을
+  눌렀을 때는 버블링을 막아 답글이 같이 접히지 않음 → 직접 시연 가능.
+- **잘못된 ?id**: `?id=4` 처럼 없는 멤버면 `getMemberId()` 가 1번으로 처리
+  (예외 처리).
+- **보안 한계**: 정적 페이지라 관리자 비밀번호가 data.js 에 보임 →
+  채팅 버전은 서버(config.js)에서만 확인하도록 개선.
+- **document.write**: 페이지 로딩이 끝난 뒤 현재 문서에 쓰면 내용이 지워지므로,
+  새로 연 팝업 창에만 사용.
