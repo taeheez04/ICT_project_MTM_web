@@ -42,15 +42,19 @@ function renderCards(data) {
     const card = document.createElement("div");
     card.className = "hero-card";
     card.style.setProperty("--card-color", m.color);
+    // [AI] escapeChar 대신 common.js 의 escapeHTML 로 통일
     card.innerHTML =
-      '<div class="avatar">' + escapeChar(m.name.charAt(0)) + "</div>" +
-      '<p class="p-label">' + escapeChar(m.nickname) + "</p>" +
-      "<h2>" + escapeChar(m.name) + "</h2>" +
-      '<p class="intro">' + escapeChar(m.oneLineIntro) + "</p>" +
+      '<div class="avatar">' + escapeHTML(m.name.charAt(0)) + "</div>" +
+      '<p class="p-label">' + escapeHTML(m.nickname) + "</p>" +
+      "<h2>" + escapeHTML(m.name) + "</h2>" +
+      '<p class="intro">' + escapeHTML(m.oneLineIntro) + "</p>" +
       '<div class="quick-menu">' +
-      '<a class="pixel-btn" href="../story/story.html?id=' + id + '">Intro</a>' +
-      '<a class="pixel-btn" href="../future/future.html?id=' + id + '">Future</a>' +
-      '<a class="pixel-btn" href="../talk/talk.html?id=' + id + '">Guestbook</a>' +
+      '<a class="pixel-btn" href="../story/story.html?id=' + id +
+      '">Intro</a>' +
+      '<a class="pixel-btn" href="../future/future.html?id=' + id +
+      '">Future</a>' +
+      '<a class="pixel-btn" href="../talk/talk.html?id=' + id +
+      '">Guestbook</a>' +
       "</div>";
     row.appendChild(card);
   }
@@ -59,32 +63,61 @@ function renderCards(data) {
   const cards = document.getElementsByClassName("hero-card");
   for (const card of cards) {
     card.addEventListener("mouseenter", function () {
-      for (const other of cards) {
-        if (other === this) {
-          other.style.transform = "scale(1.08)";
-          other.style.filter = "none";
-          other.style.opacity = "1";
-          other.querySelector(".quick-menu").style.visibility = "visible";
-        } else {
-          other.style.transform = "scale(0.95)";
-          other.style.filter = "blur(3px)";
-          other.style.opacity = "0.5";
-        }
-      }
+      focusCard(this);
     });
     card.addEventListener("mouseleave", function () {
-      for (const other of cards) {
-        other.style.transform = "";
-        other.style.filter = "";
-        other.style.opacity = "";
-        other.querySelector(".quick-menu").style.visibility = "hidden";
-      }
+      clearFocus();
     });
+    // [AI] 터치 화면에서도 쓸 수 있게 클릭으로도 퀵메뉴 열기
+    card.addEventListener("click", function (e) {
+      // 퀵메뉴 링크를 누른 경우는 그대로 이동
+      if (e.target.tagName === "A") return;
+      focusCard(this);
+      e.stopPropagation(); // 아래 document 클릭(해제)까지 전달 막기
+    });
+  }
+
+  // [AI] 카드 바깥을 누르면 선택 해제
+  document.addEventListener("click", clearFocus);
+
+  // [AI] [이벤트] onkeydown + e.key: 1·2·3 으로 카드 선택, Esc 해제
+  document.onkeydown = function (e) {
+    if (document.getElementById("main").classList.contains("hidden")) {
+      return; // 로딩 중에는 무시
+    }
+    if (e.key === "1" || e.key === "2" || e.key === "3") {
+      focusCard(cards[Number(e.key) - 1]);
+    } else if (e.key === "Escape") {
+      clearFocus();
+    }
+  };
+}
+
+// [AI] 호버·클릭·키보드가 같이 쓰도록 기존 호버 코드를 함수로 분리
+function focusCard(target) {
+  const cards = document.getElementsByClassName("hero-card");
+  for (const other of cards) {
+    const menu = other.querySelector(".quick-menu");
+    if (other === target) {
+      other.style.transform = "scale(1.08)";
+      other.style.filter = "none";
+      other.style.opacity = "1";
+      menu.style.visibility = "visible";
+    } else {
+      other.style.transform = "scale(0.95)";
+      other.style.filter = "blur(3px)";
+      other.style.opacity = "0.5";
+      menu.style.visibility = "hidden";
+    }
   }
 }
 
-function escapeChar(s) {
-  return String(s).replace(/[&<>"']/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-  });
+function clearFocus() {
+  const cards = document.getElementsByClassName("hero-card");
+  for (const other of cards) {
+    other.style.transform = "";
+    other.style.filter = "";
+    other.style.opacity = "";
+    other.querySelector(".quick-menu").style.visibility = "hidden";
+  }
 }

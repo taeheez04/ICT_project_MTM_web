@@ -17,3 +17,11 @@
 .replies { list-style: none; margin: 10px 0 0 20px; border-left: 3px solid var(--member); padding-left: 10px; }
 .replies li { font-size: 0.9rem; padding: 4px 0; }
 .replies .author { color: var(--member); }
+
+/* [AI] 채팅 링크, 안내 문구, 답글 접기 */
+.chat-link { margin-bottom: 12px; font-size: 0.85rem; }
+.list-hint { margin-top: 20px; font-size: 0.8rem; }
+.comment { cursor: pointer; }
+.comment .reply-count { color: var(--muted); font-size: 0.75rem; }
+.replies.closed { display: none; }
+#charCount { margin-left: auto; margin-right: 10px; }

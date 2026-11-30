@@ -11,10 +11,21 @@
   <header id="gnb"></header>
 
   <div class="container">
+    <!-- [AI] 소개 안 하위 메뉴: 메모장 "상단에 눌러서 옮길 수 있게" -->
+    <nav class="sub-nav" id="subNav">
+      <button class="pixel-btn" data-target="story">📜 Story</button>
+      <button class="pixel-btn" data-target="favorites">💖 Favorites</button>
+      <button class="pixel-btn" data-target="deep">🃏 Deep</button>
+    </nav>
+
     <!-- 서브 섹션 1: 스토리 -->
     <section class="section" id="story">
       <h2 class="section-title">STORY · 생애 타임라인</h2>
       <ol class="timeline" id="timeline"></ol>
+      <!-- [AI] 다음 시기로 한 칸씩 이동 (scrollBy) -->
+      <button class="pixel-btn next-btn" id="nextStageBtn">
+        다음 시기 ▼
+      </button>
     </section>
 
     <!-- 서브 섹션 2: 좋아하는 것 -->
@@ -31,6 +42,8 @@
         <button class="pixel-btn" id="nextBtn">&gt;</button>
       </div>
       <div class="dots" id="dots"></div>
+      <!-- [AI] 우클릭 금지 안내 문구 자리 -->
+      <p class="muted fav-msg" id="favMsg"></p>
     </section>
 
     <!-- 서브 섹션 3: Deep 한 나 -->

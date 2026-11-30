@@ -5,7 +5,9 @@ const member = page.member;
 
 const COOLDOWN_SEC = 10;
 const badWords = ["바보", "멍청이", "욕설"]; // 금칙어 예시
-let lastPostTime = 0;
+// [AI] 마지막 작성 시각을 localStorage 에도 보관 → 새로고침해도 쿨타임 유지
+const LAST_POST_KEY = "mtmLastPost";
+let lastPostTime = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
 let cooldownTimer = null;
 
 const form = document.getElementById("talkForm");
@@ -62,6 +64,12 @@ function renderComments() {
     li.appendChild(body);
 
     if (c.replies && c.replies.length && !c.isHidden) {
+      // [AI] 답글 개수 표시
+      const count = document.createElement("span");
+      count.className = "reply-count";
+      count.textContent = "💬 답글 " + c.replies.length;
+      head.insertBefore(count, hideBtn);
+
       const ul = document.createElement("ul");
       ul.className = "replies";
       c.replies.forEach(function (r) {
@@ -70,10 +78,29 @@ function renderComments() {
         ul.appendChild(rli);
       });
       li.appendChild(ul);
+
+      // [AI] [이벤트] 댓글(li) 클릭 시 답글 접기/펼치기
+      // 숨기기 버튼의 stopPropagation() 덕분에 버튼을 눌러도
+      // 이 리스너까지 이벤트가 올라오지 않음 (버블링 차단)
+      li.addEventListener("click", function () {
+        ul.classList.toggle("closed");
+      });
     }
     list.appendChild(li);
   });
 }
+
+// [AI] [이벤트] onfocus: 닉네임 칸에 들어가면 안내 (onblur 와 짝)
+nickInput.onfocus = function () {
+  nickWarn.textContent = "";
+  this.placeholder = "닉네임 (12자까지, 필수)";
+};
+
+// [AI] [이벤트] onkeyup: 입력할 때마다 글자 수 표시
+contentInput.onkeyup = function () {
+  document.getElementById("charCount").textContent =
+    this.value.length + " / " + this.maxLength;
+};
 
 // [이벤트] onblur: 닉네임 미입력 경고
 nickInput.onblur = function () {
@@ -136,9 +163,16 @@ form.onsubmit = function (e) {
   });
   saveData(data);
   lastPostTime = Date.now();
+  localStorage.setItem(LAST_POST_KEY, String(lastPostTime)); // [AI]
   startCooldown();
   contentInput.value = "";
+  contentInput.onkeyup(); // [AI] 글자 수 0 으로 갱신
   renderComments();
 };
 
 renderComments();
+// [AI] 새로고침 직후에도 남은 쿨타임이 있으면 이어서 표시
+if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
+// [AI] 채팅 링크에 현재 멤버 id 붙이기 ([BOM] location)
+document.getElementById("chatLink").href =
+  "http://localhost:5000/?id=" + member.id;

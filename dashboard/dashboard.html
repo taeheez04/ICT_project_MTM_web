@@ -24,11 +24,37 @@
         <div class="terminal" id="sysInfo"></div>
       </section>
     </div>
-    <p style="margin-top:24px"><a class="pixel-btn" href="../main/index.html?skip=1">◀ 메인으로</a></p>
+
+    <!-- [AI] 강의 핵심 기술 적용 현황판 (기획서 7.2 ④) -->
+    <section class="pixel-box dash-box tech-board">
+      <h3>강의 핵심 기술 적용 현황판</h3>
+      <div class="tech-filter" id="techFilter">
+        <button class="pixel-btn active" data-cat="all">전체</button>
+        <button class="pixel-btn" data-cat="DOM">DOM</button>
+        <button class="pixel-btn" data-cat="이벤트">이벤트</button>
+        <button class="pixel-btn" data-cat="BOM">BOM</button>
+        <button class="pixel-btn" data-cat="jQuery">jQuery</button>
+      </div>
+      <p class="muted" id="techCount"></p>
+      <table class="tech-table">
+        <thead>
+          <tr><th>분류</th><th>기술</th><th>쓰인 곳</th><th>바로가기</th></tr>
+        </thead>
+        <tbody id="techBody"></tbody>
+      </table>
+    </section>
+
+    <p style="margin-top:24px">
+      <a class="pixel-btn" href="../main/index.html?skip=1">◀ 메인으로</a>
+      <!-- [AI] [BOM] history.back(): 직전 페이지로 -->
+      <button class="pixel-btn" id="backBtn">↩ 이전 페이지</button>
+    </p>
   </div>
 
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
+  <!-- [AI] jQuery 4.1.0 (출처: jquery.com, MIT 라이선스) -->
+  <script src="../common/lib/jquery-4.1.0.min.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

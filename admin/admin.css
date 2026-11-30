@@ -13,3 +13,21 @@ input, select { background: #000; color: var(--text); border: 3px solid var(--li
 .admin-list li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-bottom: 2px dashed var(--panel-2); }
 .admin-list li span { flex: 1; }
 .danger { border-color: var(--danger); }
+
+/* [AI] 내용 수정 영역 */
+.edit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.edit-fields label { font-size: 0.85rem; color: var(--muted); }
+.edit-fields input,
+.edit-fields textarea {
+  width: 100%;
+  background: #000;
+  color: var(--text);
+  border: 3px solid var(--line);
+  padding: 6px 8px;
+}
+.admin-list input[type="checkbox"] { width: 18px; height: 18px; }

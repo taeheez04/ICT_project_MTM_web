@@ -14,16 +14,30 @@
     <section class="section">
       <h2 class="section-title">TALK · 방명록 &amp; 질문</h2>
 
+      <!-- [AI] 실시간 채팅 버전 안내 (chat 폴더 서버를 켰을 때만 동작) -->
+      <p class="muted chat-link">
+        💬 실시간 채팅 버전:
+        <a id="chatLink" href="http://localhost:5000/">localhost:5000</a>
+        (chat 폴더에서 서버 실행 필요)
+      </p>
+
       <form id="talkForm" class="pixel-box talk-form" novalidate>
-        <input type="text" id="nickname" placeholder="닉네임" maxlength="12">
+        <input type="text" id="nickname" placeholder="닉네임"
+          maxlength="12">
         <p class="warn" id="nickWarn"></p>
-        <textarea id="content" rows="3" placeholder="응원이나 질문을 남겨주세요 (Enter: 등록 / Shift+Enter: 줄바꿈)" maxlength="200"></textarea>
+        <textarea id="content" rows="3" maxlength="200"
+          placeholder="응원이나 질문을 남겨주세요
+(Enter: 등록 / Shift+Enter: 줄바꿈)"></textarea>
         <div class="form-row">
           <span class="muted" id="cooldownText"></span>
+          <!-- [AI] 글자 수 표시 (onkeyup) -->
+          <span class="muted" id="charCount">0 / 200</span>
           <button type="submit" class="pixel-btn">등록 ▶</button>
         </div>
       </form>
 
+      <!-- [AI] 답글 접기/펼치기 안내 -->
+      <p class="muted list-hint">댓글을 누르면 답글을 접거나 펼칠 수 있어요</p>
       <ul class="comment-list" id="commentList"></ul>
     </section>
   </div>

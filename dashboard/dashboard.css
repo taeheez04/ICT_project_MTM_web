@@ -5,3 +5,17 @@
 .bar-row { margin-bottom: 10px; }
 .bar-row .exp-bar { height: 18px; }
 .terminal { background: #000; color: var(--ok); padding: 12px; font-size: 0.85rem; white-space: pre-wrap; }
+
+/* [AI] 기술 현황판 */
+.tech-board { margin-top: 20px; }
+.tech-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.tech-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tech-table th,
+.tech-table td {
+  border-bottom: 2px dashed var(--panel-2);
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+.tech-table th { color: var(--accent); }
+.tech-table .cat { color: var(--ok); white-space: nowrap; }

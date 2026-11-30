@@ -34,6 +34,7 @@ function renderGoals() {
   member.goals.forEach(function (g) {
     const li = document.createElement("li");
     if (g.checked) li.className = "done";
+    li.dataset.term = g.term; // [AI] 기간 필터에서 사용
     li.innerHTML =
       '<input type="checkbox"' + (g.checked ? " checked" : "") + ">" +
       '<span class="term">[' + escapeHTML(g.term) + "]</span>" +
@@ -49,6 +50,28 @@ function renderGoals() {
     ul.appendChild(li);
   });
   updateExp();
+}
+
+// [AI] [이벤트] 라디오 버튼 onchange + checked: 선택한 기간만 보여주기
+// (목록에서 지우지 않고 숨기기만 해서 EXP 는 전체 기준으로 유지)
+function setupTermFilter() {
+  const radios = document.getElementsByName("term");
+  for (const r of radios) {
+    r.onchange = applyTermFilter;
+  }
+}
+
+function applyTermFilter() {
+  let selected = "전체";
+  const radios = document.getElementsByName("term");
+  for (const r of radios) {
+    if (r.checked) selected = r.value;
+  }
+  const items = document.getElementById("goalList").children;
+  for (const li of items) {
+    const show = selected === "전체" || li.dataset.term === selected;
+    li.style.display = show ? "" : "none";
+  }
 }
 
 // ---------- 2. 연도 슬라이더 ----------
@@ -69,8 +92,30 @@ function setupSlider() {
     document.getElementById("yearText").innerHTML = year;
     document.getElementById("milestoneText").innerHTML = "▶ " + escapeHTML(getMilestone(year));
     document.getElementById("bizYear").innerHTML = year;
+    updateCardForYear(year); // [AI]
   };
   slider.oninput();
+}
+
+// [AI] 슬라이더 연도에 따라 명함 내용도 변경
+// - data.js 에 futureVision.cardByYear["2030"] = { job, location }
+//   를 넣으면 그 값을 사용 (선택 사항)
+// - 없으면 마지막 해(2036)는 businessCard, 그 전은 마일스톤 문구
+function updateCardForYear(year) {
+  const fv = member.futureVision;
+  const max = Number(document.getElementById("yearSlider").max);
+  const card = fv.businessCard;
+  let job = card.job;
+  let location = card.location;
+  if (fv.cardByYear && fv.cardByYear[year]) {
+    job = fv.cardByYear[year].job || job;
+    location = fv.cardByYear[year].location || location;
+  } else if (year < max) {
+    job = getMilestone(year);
+  }
+  document.getElementById("bizJob").innerHTML = escapeHTML(job);
+  document.getElementById("bizLocation").innerHTML =
+    "📍 " + escapeHTML(location);
 }
 
 function renderCard() {
@@ -94,6 +139,41 @@ window.onafterprint = function () {
   document.querySelector(".watermark").style.display = "none";
 };
 
+// [AI] [BOM] window.open() 으로 명함 팝업 + 팝업 안 window.close()
+// 팝업 내용은 [DOM] document.write() 로 작성
+document.getElementById("popupBtn").addEventListener("click", function () {
+  const win = window.open("", "bizPopup", "width=440,height=320");
+  if (!win) {
+    document.getElementById("popupMsg").textContent =
+      "팝업이 차단되었어요. 브라우저에서 팝업을 허용해 주세요.";
+    return;
+  }
+  const c = member.futureVision.businessCard;
+  win.document.open();
+  win.document.write(
+    "<!DOCTYPE html><html><head><meta charset='UTF-8'>" +
+    "<title>" + escapeHTML(member.name) + " · 2036 명함</title>" +
+    "</head><body style='margin:0;padding:20px;font-family:monospace;" +
+    "background:#1a1c2c'>"
+  );
+  win.document.write(
+    "<div style='background:#f4f4f4;border:4px solid #000;" +
+    "box-shadow:6px 6px 0 " + member.color + ";padding:20px'>" +
+    "<p style='color:" + member.color + ";font-weight:bold'>2036</p>" +
+    "<h2>" + escapeHTML(member.name) + "</h2>" +
+    "<p>" + escapeHTML(c.job) + "</p>" +
+    "<p>📍 " + escapeHTML(c.location) + "</p>" +
+    "<p>⏰ " + escapeHTML(c.routine) + "</p></div>"
+  );
+  win.document.write(
+    "<p><button onclick='window.close()'>닫기</button></p>" +
+    "</body></html>"
+  );
+  win.document.close();
+});
+
 renderGoals();
-setupSlider();
+setupTermFilter(); // [AI]
+// [AI] 명함 기본값을 먼저 그린 뒤 슬라이더가 연도에 맞게 덮어쓰도록 순서 변경
 renderCard();
+setupSlider();

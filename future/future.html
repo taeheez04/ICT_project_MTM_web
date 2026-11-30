@@ -17,6 +17,14 @@
       <div class="pixel-box quest-box">
         <p>EXP: <span id="expText">0</span>%</p>
         <div class="exp-bar"><div class="exp-fill" id="expFill"></div></div>
+        <!-- [AI] 기간별 보기 (라디오 버튼) -->
+        <form class="term-filter" id="termFilter">
+          <label><input type="radio" name="term" value="전체" checked>
+            전체</label>
+          <label><input type="radio" name="term" value="단기"> 단기</label>
+          <label><input type="radio" name="term" value="중기"> 중기</label>
+          <label><input type="radio" name="term" value="장기"> 장기</label>
+        </form>
         <ul class="goal-list" id="goalList"></ul>
       </div>
     </section>
@@ -45,6 +53,9 @@
         <p id="letterText"></p>
       </div>
       <button class="pixel-btn" id="printBtn">🖨 10년 후 명함 인쇄하기</button>
+      <!-- [AI] 명함 팝업 미리보기 (window.open) -->
+      <button class="pixel-btn" id="popupBtn">🪪 명함 팝업으로 보기</button>
+      <p class="muted" id="popupMsg"></p>
     </section>
   </div>
 
