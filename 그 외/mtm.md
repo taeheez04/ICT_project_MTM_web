@@ -37,7 +37,7 @@
 | | `oncontextmenu` | (선택 적용) 멤버 프로필 이미지 우클릭 다운로드 방지 알림 |
 | **ch13_3.<br>BOM** | `setInterval()` / `clearInterval()`, `setTimeout()` | 게임 로딩 게이지 애니메이션, 방명록 도배 방지 쿨타임 타이머, D-Day 실시간 계산 |
 | | `window.location` (`href`, `search`, `hash`) | 멤버별 페이지 이동 및 URL 파라미터(`?id=1`) 파싱을 통한 데이터 바인딩 |
-| | `history.back()`, `history.forward()` | 상단 네비게이션의 `BACK TO MEMBER SELECT` 및 이전 화면 복귀 버튼 |
+| | `window.location.href` | 왼쪽 위 `▲ MTM` 로고(홈 버튼) 클릭 시 멤버 선택 화면으로 이동 |
 | | `window.open()` / `close()` | 하단 푸터의 GitHub/Instagram 외부 링크 및 10년 후 명함 팝업 미리보기 |
 | | `window.scrollTo()` / `scrollBy()` | 스토리 타임라인 섹션 이동 및 맨 위로 가기(Top) 버튼 |
 | | `window.print()`, `onbeforeprint`, `onafterprint` | **10년 후 미래 명함 인쇄하기** (인쇄 시에만 MTM 워터마크/로고 표시) |
@@ -60,7 +60,7 @@
 
 ### 3.2 소개 페이지 (`/MTM/story/:id`)
 - **공통 UI (모든 서브 페이지 적용):**
-  - **상단 헤더(GNB):** 학교 홈페이지 스타일의 상단 메뉴 바 (`Story` | `Favorites` | `Deep` | `Future` | `Talk` | `◀ BACK TO MEMBER SELECT`).
+  - **상단 헤더(GNB):** 학교 홈페이지 스타일의 상단 메뉴 바 (`Introduce` | `Future` | `Talk`). 왼쪽 위 `▲ MTM` 로고를 클릭하면 멤버 선택 화면으로 돌아가며, 별도의 Back 버튼은 두지 않는다. `Introduce` 안에서 Story · Favorites · Deep이 아래로 스크롤하며 이어진다.
   - **하단 푸터(Footer):** 선택된 멤버의 전화번호, 이메일, GitHub 계정, Instagram 계정 링크 및 숨겨진 관리자 진입 트리거(예: MTM 로고 더블클릭 또는 특정 키 조합).
 - **서브 섹션 1: 스토리 (Story)**
   - **내용:** 생애 타임라인 (`초등학교` → `중학교` → `고등학교` → `입대 전` → `현재 LV UP!`).
