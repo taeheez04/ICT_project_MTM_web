@@ -27,13 +27,22 @@ function renderHeader(member, current) {
   ];
   let links = "";
   for (const m of menus) {
-    links += '<a href="' + m.href + '"' + (m.key === current ? ' class="active"' : "") + ">" + m.label + "</a>";
+    links +=
+      '<a href="' +
+      m.href +
+      '"' +
+      (m.key === current ? ' class="active"' : "") +
+      ">" +
+      m.label +
+      "</a>";
   }
   const header = document.getElementById("gnb");
   header.className = "gnb";
   header.innerHTML =
     '<div class="gnb-inner">' +
-    '<span class="logo" id="gnbLogo" title="멤버 선택으로 돌아가기">▲ MTM · ' + escapeHTML(member.name) + "</span>" +
+    '<span class="logo" id="gnbLogo" title="멤버 선택으로 돌아가기">▲ MTM · ' +
+    escapeHTML(member.name) +
+    "</span>" +
     links +
     "</div>";
 
@@ -51,10 +60,18 @@ function renderFooter(member) {
   footer.innerHTML =
     '<div class="footer-inner">' +
     '<span class="footer-logo" id="footerLogo" title="">▲ MTM</span>' +
-    "<span>☎ " + escapeHTML(c.phone) + "</span>" +
-    "<span>✉ " + escapeHTML(c.email) + "</span>" +
-    '<button class="link" data-url="' + escapeHTML(c.github) + '">GitHub</button>' +
-    '<button class="link" data-url="' + escapeHTML(c.instagram) + '">Instagram</button>' +
+    "<span>☎ " +
+    escapeHTML(c.phone) +
+    "</span>" +
+    "<span>✉ " +
+    escapeHTML(c.email) +
+    "</span>" +
+    '<button class="link" data-url="' +
+    escapeHTML(c.github) +
+    '">GitHub</button>' +
+    '<button class="link" data-url="' +
+    escapeHTML(c.instagram) +
+    '">Instagram</button>' +
     "</div>";
 
   // [BOM] window.open() 으로 외부 링크 새 창 열기
@@ -66,9 +83,11 @@ function renderFooter(member) {
   }
 
   // 숨은 관리자 진입: 푸터 MTM 로고 더블클릭
-  document.getElementById("footerLogo").addEventListener("dblclick", function () {
-    window.location.href = "../admin/hideonweb.html?id=" + member.id;
-  });
+  document
+    .getElementById("footerLogo")
+    .addEventListener("dblclick", function () {
+      window.location.href = "../admin/hideonweb.html?id=" + member.id;
+    });
 }
 
 // [BOM] scrollTo() 맨 위로 버튼

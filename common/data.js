@@ -17,11 +17,36 @@ function makeMember(id, name, nickname, intro, color) {
       instagram: "https://instagram.com/"
     },
     story: [
-      { stage: "초등학교", year: "2010", title: "모험의 시작", desc: "초등학교 시절 이야기를 적어주세요." },
-      { stage: "중학교", year: "2016", title: "첫 번째 퀘스트", desc: "중학교 시절 이야기를 적어주세요." },
-      { stage: "고등학교", year: "2019", title: "레벨 업 준비", desc: "고등학교 시절 이야기를 적어주세요." },
-      { stage: "입대 전", year: "2022", title: "세이브 포인트", desc: "입대 전 이야기를 적어주세요." },
-      { stage: "현재 (LV UP!)", year: "2026", title: "지금의 나", desc: "현재 이야기를 적어주세요." }
+      {
+        stage: "초등학교",
+        year: "2010",
+        title: "모험의 시작",
+        desc: "초등학교 시절 이야기를 적어주세요."
+      },
+      {
+        stage: "중학교",
+        year: "2016",
+        title: "첫 번째 퀘스트",
+        desc: "중학교 시절 이야기를 적어주세요."
+      },
+      {
+        stage: "고등학교",
+        year: "2019",
+        title: "레벨 업 준비",
+        desc: "고등학교 시절 이야기를 적어주세요."
+      },
+      {
+        stage: "입대 전",
+        year: "2022",
+        title: "세이브 포인트",
+        desc: "입대 전 이야기를 적어주세요."
+      },
+      {
+        stage: "현재 (LV UP!)",
+        year: "2026",
+        title: "지금의 나",
+        desc: "현재 이야기를 적어주세요."
+      }
     ],
     favorites: {
       food: [
@@ -38,23 +63,61 @@ function makeMember(id, name, nickname, intro, color) {
       ]
     },
     deep: [
-      { frontTitle: "MBTI", frontText: "????", backTitle: "혈액형", backText: "?형" },
-      { frontTitle: "강점", frontText: "강점을 적어주세요", backTitle: "단점", backText: "단점을 적어주세요" },
-      { frontTitle: "고난", frontText: "힘들었던 기억", backTitle: "행복한 기억", backText: "행복했던 기억" },
-      { frontTitle: "내가 보는 나", frontText: "...", backTitle: "남이 보는 나", backText: "..." }
+      {
+        frontTitle: "MBTI",
+        frontText: "????",
+        backTitle: "혈액형",
+        backText: "?형"
+      },
+      {
+        frontTitle: "강점",
+        frontText: "강점을 적어주세요",
+        backTitle: "단점",
+        backText: "단점을 적어주세요"
+      },
+      {
+        frontTitle: "고난",
+        frontText: "힘들었던 기억",
+        backTitle: "행복한 기억",
+        backText: "행복했던 기억"
+      },
+      {
+        frontTitle: "내가 보는 나",
+        frontText: "...",
+        backTitle: "남이 보는 나",
+        backText: "..."
+      }
     ],
     goals: [
-      { id: "g1", term: "단기", text: "ICT 기말 과제 A+ 받기", targetDate: "2026-12-20", checked: true },
-      { id: "g2", term: "중기", text: "정보처리기사 취득", targetDate: "2027-06-01", checked: false },
-      { id: "g3", term: "장기", text: "원하는 IT 기업 취업", targetDate: "2028-12-31", checked: false }
+      {
+        id: "g1",
+        term: "단기",
+        text: "ICT 기말 과제 A+ 받기",
+        targetDate: "2026-12-20",
+        checked: true
+      },
+      {
+        id: "g2",
+        term: "중기",
+        text: "정보처리기사 취득",
+        targetDate: "2027-06-01",
+        checked: false
+      },
+      {
+        id: "g3",
+        term: "장기",
+        text: "원하는 IT 기업 취업",
+        targetDate: "2028-12-31",
+        checked: false
+      }
     ],
     futureVision: {
       milestones: {
-        "2026": "현재 대학생, 웹 개발 기초 다지기",
-        "2028": "졸업 및 첫 취업 준비",
-        "2030": "주니어 개발자로 첫 프로젝트 리딩",
-        "2033": "팀의 핵심 개발자로 성장",
-        "2036": "시니어 ICT 융합 엔지니어"
+        2026: "현재 대학생, 웹 개발 기초 다지기",
+        2028: "졸업 및 첫 취업 준비",
+        2030: "주니어 개발자로 첫 프로젝트 리딩",
+        2033: "팀의 핵심 개발자로 성장",
+        2036: "시니어 ICT 융합 엔지니어"
       },
       businessCard: {
         job: "Senior Software Engineer",
@@ -70,16 +133,40 @@ function makeMember(id, name, nickname, intro, color) {
         content: "웹사이트 게임 같아서 너무 재밌어요!",
         createdAt: "2026-11-29 12:00",
         isHidden: false,
-        replies: [{ author: name, content: "방문해 주셔서 감사합니다!", createdAt: "2026-11-29 12:05" }]
+        replies: [
+          {
+            author: name,
+            content: "방문해 주셔서 감사합니다!",
+            createdAt: "2026-11-29 12:05"
+          }
+        ]
       }
     ]
   };
 }
 
 const initialMembersData = {
-  "1": makeMember(1, "김태희", "Player 1", "한 줄 자기소개를 적어주세요.", "#ef7d57"),
-  "2": makeMember(2, "최민준", "Player 2", "한 줄 자기소개를 적어주세요.", "#41a6f6"),
-  "3": makeMember(3, "최명준", "Player 3", "한 줄 자기소개를 적어주세요.", "#a7f070")
+  1: makeMember(
+    1,
+    "김태희",
+    "Player 1",
+    "한 줄 자기소개를 적어주세요.",
+    "#ef7d57"
+  ),
+  2: makeMember(
+    2,
+    "최민준",
+    "Player 2",
+    "한 줄 자기소개를 적어주세요.",
+    "#41a6f6"
+  ),
+  3: makeMember(
+    3,
+    "최명준",
+    "Player 3",
+    "한 줄 자기소개를 적어주세요.",
+    "#a7f070"
+  )
 };
 
 const MASTER_PASSWORD = "0000";

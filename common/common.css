@@ -27,15 +27,21 @@
   --accent: #ffcd75;
   --danger: #ef7d57;
   --ok: #a7f070;
-  --m1: #ef7d57;   /* 멤버1 색 */
-  --m2: #41a6f6;   /* 멤버2 색 */
-  --m3: #a7f070;   /* 멤버3 색 */
+  --m1: #ef7d57; /* 멤버1 색 */
+  --m2: #41a6f6; /* 멤버2 색 */
+  --m3: #a7f070; /* 멤버3 색 */
   --member: var(--accent);
   --font: "Galmuri11", "Galmuri9", monospace;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
 body {
   font-family: var(--font);
   background: var(--bg);
@@ -43,8 +49,16 @@ body {
   line-height: 1.6;
   min-height: 100vh;
 }
-a { color: inherit; }
-button, input, textarea, select { font-family: inherit; font-size: inherit; }
+a {
+  color: inherit;
+}
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+}
 
 /* 픽셀 테두리 */
 .pixel-box {
@@ -60,12 +74,27 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
   padding: 8px 14px;
   cursor: pointer;
 }
-.pixel-btn:hover { background: var(--member); color: #000; }
-.pixel-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
-.pixel-btn.active { background: var(--member); color: #000; }
+.pixel-btn:hover {
+  background: var(--member);
+  color: #000;
+}
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+.pixel-btn.active {
+  background: var(--member);
+  color: #000;
+}
 
-.container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
-.section { margin: 48px 0; }
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.section {
+  margin: 48px 0;
+}
 .section-title {
   color: var(--member);
   font-size: 1.4rem;
@@ -76,17 +105,37 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
 
 /* 상단 GNB */
 .gnb {
-  position: sticky; top: 0; z-index: 50;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   background: #000;
   border-bottom: 4px solid var(--member);
 }
 .gnb-inner {
-  max-width: 960px; margin: 0 auto; padding: 10px 16px;
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.gnb .logo { font-weight: bold; color: var(--member); margin-right: auto; cursor: pointer; user-select: none; }
-.gnb a { text-decoration: none; padding: 4px 8px; }
-.gnb a:hover, .gnb a.active { background: var(--member); color: #000; }
+.gnb .logo {
+  font-weight: bold;
+  color: var(--member);
+  margin-right: auto;
+  cursor: pointer;
+  user-select: none;
+}
+.gnb a {
+  text-decoration: none;
+  padding: 4px 8px;
+}
+.gnb a:hover,
+.gnb a.active {
+  background: var(--member);
+  color: #000;
+}
 
 /* 하단 푸터 */
 .footer {
@@ -97,20 +146,59 @@ button, input, textarea, select { font-family: inherit; font-size: inherit; }
   font-size: 0.85rem;
   color: var(--muted);
 }
-.footer-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
-.footer .footer-logo { color: var(--member); font-weight: bold; cursor: pointer; user-select: none; }
-.footer button.link { background: none; border: none; color: var(--text); text-decoration: underline; cursor: pointer; }
+.footer-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+}
+.footer .footer-logo {
+  color: var(--member);
+  font-weight: bold;
+  cursor: pointer;
+  user-select: none;
+}
+.footer button.link {
+  background: none;
+  border: none;
+  color: var(--text);
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 /* 맨 위로 버튼 */
-.top-btn { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: none; }
+.top-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: none;
+}
 
 /* EXP 게이지 */
-.exp-bar { height: 22px; border: 3px solid var(--line); background: #000; }
-.exp-fill { height: 100%; width: 0; background: var(--ok); transition: width .3s steps(8); }
+.exp-bar {
+  height: 22px;
+  border: 3px solid var(--line);
+  background: #000;
+}
+.exp-fill {
+  height: 100%;
+  width: 0;
+  background: var(--ok);
+  transition: width 0.3s steps(8);
+}
 
-.muted { color: var(--muted); }
-.hidden { display: none !important; }
+.muted {
+  color: var(--muted);
+}
+.hidden {
+  display: none !important;
+}
 
 @media (max-width: 600px) {
-  .gnb-inner { font-size: 0.8rem; }
+  .gnb-inner {
+    font-size: 0.8rem;
+  }
 }

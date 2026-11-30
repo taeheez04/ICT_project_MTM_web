@@ -3,7 +3,8 @@ let data = loadData();
 let currentId = getMemberId();
 let isMaster = false;
 
-document.getElementById("loginTarget").textContent = "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
+document.getElementById("loginTarget").textContent =
+  "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
 
 // [AI] 입력값 정리: HTML 태그 형태(<...>)만 지우고 앞뒤 공백 제거
 // 예전에는 ' " ; 까지 지워 "I'm" 같은 정상 문장이 바뀌는 문제가 있었음.
@@ -80,7 +81,8 @@ function setupMemberSelect() {
 function renderAll() {
   const m = data[currentId];
   document.documentElement.style.setProperty("--member", m.color);
-  document.getElementById("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
+  document.getElementById("adminName").textContent =
+    m.name + (isMaster ? " (MASTER)" : "");
   document.getElementById("introInput").value = m.oneLineIntro; // GET
   renderGoals();
   renderComments();
@@ -116,8 +118,12 @@ function renderGoals() {
 
     const label = document.createElement("span");
     label.innerHTML =
-      "[" + escapeHTML(g.term) + "] " + escapeHTML(g.text) +
-      " · " + escapeHTML(g.targetDate);
+      "[" +
+      escapeHTML(g.term) +
+      "] " +
+      escapeHTML(g.text) +
+      " · " +
+      escapeHTML(g.targetDate);
     li.appendChild(label);
 
     // [AI] 목표 수정 (PUT): [BOM] prompt() 로 새 내용 입력
@@ -181,8 +187,14 @@ function renderComments() {
   const m = data[currentId];
   m.guestbook.forEach(function (c) {
     const li = document.createElement("li");
-    li.innerHTML = "<span><b>" + escapeHTML(c.nickname) + "</b>: " + escapeHTML(c.content) +
-      " <small class='muted'>(답글 " + c.replies.length + ")</small></span>";
+    li.innerHTML =
+      "<span><b>" +
+      escapeHTML(c.nickname) +
+      "</b>: " +
+      escapeHTML(c.content) +
+      " <small class='muted'>(답글 " +
+      c.replies.length +
+      ")</small></span>";
 
     const replyInput = document.createElement("input");
     replyInput.placeholder = "대댓글";
@@ -192,7 +204,11 @@ function renderComments() {
     replyBtn.onclick = function () {
       const v = sanitize(replyInput.value);
       if (!v) return;
-      c.replies.push({ author: m.name, content: v, createdAt: new Date().toLocaleString() });
+      c.replies.push({
+        author: m.name,
+        content: v,
+        createdAt: new Date().toLocaleString()
+      });
       saveData(data);
       renderComments();
     };
@@ -201,7 +217,9 @@ function renderComments() {
     del.textContent = "삭제";
     del.onclick = function () {
       if (!confirm("이 댓글을 영구 삭제할까요?")) return;
-      m.guestbook = m.guestbook.filter(function (x) { return x.id !== c.id; });
+      m.guestbook = m.guestbook.filter(function (x) {
+        return x.id !== c.id;
+      });
       saveData(data);
       ul.removeChild(this.parentElement);
     };
@@ -218,15 +236,39 @@ function renderComments() {
 
 // 대상별로 어떤 칸을 수정할지 정의 (배열 + 객체)
 const EDIT_FIELDS = {
-  story: [["stage", "시기"], ["year", "연도"], ["title", "제목"],
-    ["desc", "내용"]],
-  food: [["title", "이름"], ["desc", "설명"], ["img", "이미지 경로"]],
-  music: [["title", "이름"], ["desc", "설명"], ["img", "이미지 경로"]],
-  hobby: [["title", "이름"], ["desc", "설명"], ["img", "이미지 경로"]],
-  deep: [["frontTitle", "앞면 제목"], ["frontText", "앞면 내용"],
-    ["backTitle", "뒷면 제목"], ["backText", "뒷면 내용"]],
-  vision: [["job", "직업"], ["location", "사는 곳"],
-    ["routine", "하루 일과"], ["letterToSelf", "미래의 나에게 편지"]]
+  story: [
+    ["stage", "시기"],
+    ["year", "연도"],
+    ["title", "제목"],
+    ["desc", "내용"]
+  ],
+  food: [
+    ["title", "이름"],
+    ["desc", "설명"],
+    ["img", "이미지 경로"]
+  ],
+  music: [
+    ["title", "이름"],
+    ["desc", "설명"],
+    ["img", "이미지 경로"]
+  ],
+  hobby: [
+    ["title", "이름"],
+    ["desc", "설명"],
+    ["img", "이미지 경로"]
+  ],
+  deep: [
+    ["frontTitle", "앞면 제목"],
+    ["frontText", "앞면 내용"],
+    ["backTitle", "뒷면 제목"],
+    ["backText", "뒷면 내용"]
+  ],
+  vision: [
+    ["job", "직업"],
+    ["location", "사는 곳"],
+    ["routine", "하루 일과"],
+    ["letterToSelf", "미래의 나에게 편지"]
+  ]
 };
 
 // 선택한 대상의 실제 데이터 배열 찾기

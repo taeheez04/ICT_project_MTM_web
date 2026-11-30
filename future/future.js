@@ -16,8 +16,10 @@ function calcDday(dateStr) {
 }
 
 function updateExp() {
-  const boxes = document.getElementsByTagName("input"); // [DOM] getElementsByTagName
-  let total = 0, checked = 0;
+  // [DOM] getElementsByTagName
+  const boxes = document.getElementsByTagName("input");
+  let total = 0,
+    checked = 0;
   for (const b of boxes) {
     if (b.type !== "checkbox") continue;
     total++;
@@ -36,10 +38,18 @@ function renderGoals() {
     if (g.checked) li.className = "done";
     li.dataset.term = g.term; // [AI] 기간 필터에서 사용
     li.innerHTML =
-      '<input type="checkbox"' + (g.checked ? " checked" : "") + ">" +
-      '<span class="term">[' + escapeHTML(g.term) + "]</span>" +
-      '<span class="goal-text">' + escapeHTML(g.text) + "</span>" +
-      '<span class="dday">' + calcDday(g.targetDate) + "</span>";
+      '<input type="checkbox"' +
+      (g.checked ? " checked" : "") +
+      ">" +
+      '<span class="term">[' +
+      escapeHTML(g.term) +
+      "]</span>" +
+      '<span class="goal-text">' +
+      escapeHTML(g.text) +
+      "</span>" +
+      '<span class="dday">' +
+      calcDday(g.targetDate) +
+      "</span>";
     // [이벤트] onchange + checked: 체크 시 EXP 실시간 계산 및 저장
     li.querySelector("input").onchange = function () {
       g.checked = this.checked;
@@ -90,7 +100,8 @@ function setupSlider() {
   slider.oninput = function () {
     const year = Number(this.value);
     document.getElementById("yearText").innerHTML = year;
-    document.getElementById("milestoneText").innerHTML = "▶ " + escapeHTML(getMilestone(year));
+    document.getElementById("milestoneText").innerHTML =
+      "▶ " + escapeHTML(getMilestone(year));
     document.getElementById("bizYear").innerHTML = year;
     updateCardForYear(year); // [AI]
   };
@@ -122,9 +133,13 @@ function renderCard() {
   const card = member.futureVision.businessCard;
   document.getElementById("bizName").innerHTML = escapeHTML(member.name);
   document.getElementById("bizJob").innerHTML = escapeHTML(card.job);
-  document.getElementById("bizLocation").innerHTML = "📍 " + escapeHTML(card.location);
-  document.getElementById("bizRoutine").innerHTML = "⏰ " + escapeHTML(card.routine);
-  document.getElementById("letterText").innerHTML = escapeHTML(card.letterToSelf);
+  document.getElementById("bizLocation").innerHTML =
+    "📍 " + escapeHTML(card.location);
+  document.getElementById("bizRoutine").innerHTML =
+    "⏰ " + escapeHTML(card.routine);
+  document.getElementById("letterText").innerHTML = escapeHTML(
+    card.letterToSelf
+  );
 }
 
 // ---------- 3. 명함 인쇄 ----------
@@ -152,22 +167,35 @@ document.getElementById("popupBtn").addEventListener("click", function () {
   win.document.open();
   win.document.write(
     "<!DOCTYPE html><html><head><meta charset='UTF-8'>" +
-    "<title>" + escapeHTML(member.name) + " · 2036 명함</title>" +
-    "</head><body style='margin:0;padding:20px;font-family:monospace;" +
-    "background:#1a1c2c'>"
+      "<title>" +
+      escapeHTML(member.name) +
+      " · 2036 명함</title>" +
+      "</head><body style='margin:0;padding:20px;font-family:monospace;" +
+      "background:#1a1c2c'>"
   );
   win.document.write(
     "<div style='background:#f4f4f4;border:4px solid #000;" +
-    "box-shadow:6px 6px 0 " + member.color + ";padding:20px'>" +
-    "<p style='color:" + member.color + ";font-weight:bold'>2036</p>" +
-    "<h2>" + escapeHTML(member.name) + "</h2>" +
-    "<p>" + escapeHTML(c.job) + "</p>" +
-    "<p>📍 " + escapeHTML(c.location) + "</p>" +
-    "<p>⏰ " + escapeHTML(c.routine) + "</p></div>"
+      "box-shadow:6px 6px 0 " +
+      member.color +
+      ";padding:20px'>" +
+      "<p style='color:" +
+      member.color +
+      ";font-weight:bold'>2036</p>" +
+      "<h2>" +
+      escapeHTML(member.name) +
+      "</h2>" +
+      "<p>" +
+      escapeHTML(c.job) +
+      "</p>" +
+      "<p>📍 " +
+      escapeHTML(c.location) +
+      "</p>" +
+      "<p>⏰ " +
+      escapeHTML(c.routine) +
+      "</p></div>"
   );
   win.document.write(
-    "<p><button onclick='window.close()'>닫기</button></p>" +
-    "</body></html>"
+    "<p><button onclick='window.close()'>닫기</button></p>" + "</body></html>"
   );
   win.document.close();
 });

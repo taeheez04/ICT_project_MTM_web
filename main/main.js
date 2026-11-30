@@ -44,16 +44,27 @@ function renderCards(data) {
     card.style.setProperty("--card-color", m.color);
     // [AI] escapeChar 대신 common.js 의 escapeHTML 로 통일
     card.innerHTML =
-      '<div class="avatar">' + escapeHTML(m.name.charAt(0)) + "</div>" +
-      '<p class="p-label">' + escapeHTML(m.nickname) + "</p>" +
-      "<h2>" + escapeHTML(m.name) + "</h2>" +
-      '<p class="intro">' + escapeHTML(m.oneLineIntro) + "</p>" +
+      '<div class="avatar">' +
+      escapeHTML(m.name.charAt(0)) +
+      "</div>" +
+      '<p class="p-label">' +
+      escapeHTML(m.nickname) +
+      "</p>" +
+      "<h2>" +
+      escapeHTML(m.name) +
+      "</h2>" +
+      '<p class="intro">' +
+      escapeHTML(m.oneLineIntro) +
+      "</p>" +
       '<div class="quick-menu">' +
-      '<a class="pixel-btn" href="../story/story.html?id=' + id +
+      '<a class="pixel-btn" href="../story/story.html?id=' +
+      id +
       '">Intro</a>' +
-      '<a class="pixel-btn" href="../future/future.html?id=' + id +
+      '<a class="pixel-btn" href="../future/future.html?id=' +
+      id +
       '">Future</a>' +
-      '<a class="pixel-btn" href="../talk/talk.html?id=' + id +
+      '<a class="pixel-btn" href="../talk/talk.html?id=' +
+      id +
       '">Guestbook</a>' +
       "</div>";
     row.appendChild(card);

@@ -17,8 +17,20 @@ const nickWarn = document.getElementById("nickWarn");
 
 function nowString() {
   const d = new Date();
-  const p = function (n) { return String(n).padStart(2, "0"); };
-  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  const p = function (n) {
+    return String(n).padStart(2, "0");
+  };
+  return (
+    d.getFullYear() +
+    "-" +
+    p(d.getMonth() + 1) +
+    "-" +
+    p(d.getDate()) +
+    " " +
+    p(d.getHours()) +
+    ":" +
+    p(d.getMinutes())
+  );
 }
 
 // 금칙어 필터: 포함되면 *** 로 치환
@@ -34,60 +46,71 @@ function filterBadWords(text) {
 function renderComments() {
   const list = document.getElementById("commentList");
   list.innerHTML = "";
-  member.guestbook.slice().reverse().forEach(function (c) {
-    const li = document.createElement("li");
-    li.className = "pixel-box comment";
+  member.guestbook
+    .slice()
+    .reverse()
+    .forEach(function (c) {
+      const li = document.createElement("li");
+      li.className = "pixel-box comment";
 
-    const head = document.createElement("div");
-    head.className = "comment-head";
-    head.innerHTML =
-      '<span class="nick">' + escapeHTML(c.nickname) + "</span>" +
-      '<span class="time">' + escapeHTML(c.createdAt) + "</span>";
+      const head = document.createElement("div");
+      head.className = "comment-head";
+      head.innerHTML =
+        '<span class="nick">' +
+        escapeHTML(c.nickname) +
+        "</span>" +
+        '<span class="time">' +
+        escapeHTML(c.createdAt) +
+        "</span>";
 
-    // 숨김 토글 버튼
-    const hideBtn = document.createElement("button");
-    hideBtn.className = "pixel-btn small-btn";
-    hideBtn.textContent = c.isHidden ? "보이기" : "숨기기";
-    hideBtn.addEventListener("click", function (e) {
-      e.stopPropagation(); // 이벤트 버블링 방지
-      c.isHidden = !c.isHidden;
-      saveData(data);
-      renderComments();
+      // 숨김 토글 버튼
+      const hideBtn = document.createElement("button");
+      hideBtn.className = "pixel-btn small-btn";
+      hideBtn.textContent = c.isHidden ? "보이기" : "숨기기";
+      hideBtn.addEventListener("click", function (e) {
+        e.stopPropagation(); // 이벤트 버블링 방지
+        c.isHidden = !c.isHidden;
+        saveData(data);
+        renderComments();
+      });
+      head.appendChild(hideBtn);
+
+      const body = document.createElement("p");
+      body.className = "comment-body" + (c.isHidden ? " hidden-msg" : "");
+      body.textContent = c.isHidden ? "숨겨진 메시지입니다." : c.content;
+
+      li.appendChild(head);
+      li.appendChild(body);
+
+      if (c.replies && c.replies.length && !c.isHidden) {
+        // [AI] 답글 개수 표시
+        const count = document.createElement("span");
+        count.className = "reply-count";
+        count.textContent = "💬 답글 " + c.replies.length;
+        head.insertBefore(count, hideBtn);
+
+        const ul = document.createElement("ul");
+        ul.className = "replies";
+        c.replies.forEach(function (r) {
+          const rli = document.createElement("li");
+          rli.innerHTML =
+            '↳ <span class="author">' +
+            escapeHTML(r.author) +
+            "</span>: " +
+            escapeHTML(r.content);
+          ul.appendChild(rli);
+        });
+        li.appendChild(ul);
+
+        // [AI] [이벤트] 댓글(li) 클릭 시 답글 접기/펼치기
+        // 숨기기 버튼의 stopPropagation() 덕분에 버튼을 눌러도
+        // 이 리스너까지 이벤트가 올라오지 않음 (버블링 차단)
+        li.addEventListener("click", function () {
+          ul.classList.toggle("closed");
+        });
+      }
+      list.appendChild(li);
     });
-    head.appendChild(hideBtn);
-
-    const body = document.createElement("p");
-    body.className = "comment-body" + (c.isHidden ? " hidden-msg" : "");
-    body.textContent = c.isHidden ? "숨겨진 메시지입니다." : c.content;
-
-    li.appendChild(head);
-    li.appendChild(body);
-
-    if (c.replies && c.replies.length && !c.isHidden) {
-      // [AI] 답글 개수 표시
-      const count = document.createElement("span");
-      count.className = "reply-count";
-      count.textContent = "💬 답글 " + c.replies.length;
-      head.insertBefore(count, hideBtn);
-
-      const ul = document.createElement("ul");
-      ul.className = "replies";
-      c.replies.forEach(function (r) {
-        const rli = document.createElement("li");
-        rli.innerHTML = '↳ <span class="author">' + escapeHTML(r.author) + "</span>: " + escapeHTML(r.content);
-        ul.appendChild(rli);
-      });
-      li.appendChild(ul);
-
-      // [AI] [이벤트] 댓글(li) 클릭 시 답글 접기/펼치기
-      // 숨기기 버튼의 stopPropagation() 덕분에 버튼을 눌러도
-      // 이 리스너까지 이벤트가 올라오지 않음 (버블링 차단)
-      li.addEventListener("click", function () {
-        ul.classList.toggle("closed");
-      });
-    }
-    list.appendChild(li);
-  });
 }
 
 // [AI] [이벤트] onfocus: 닉네임 칸에 들어가면 안내 (onblur 와 짝)
@@ -104,7 +127,10 @@ contentInput.onkeyup = function () {
 
 // [이벤트] onblur: 닉네임 미입력 경고
 nickInput.onblur = function () {
-  nickWarn.textContent = this.value.trim() === "" ? "⚠ 닉네임을 입력해야 댓글을 남길 수 있어요." : "";
+  nickWarn.textContent =
+    this.value.trim() === ""
+      ? "⚠ 닉네임을 입력해야 댓글을 남길 수 있어요."
+      : "";
 };
 
 // [이벤트] onkeydown: Enter 로 등록, Shift+Enter 는 줄바꿈

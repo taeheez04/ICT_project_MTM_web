@@ -9,8 +9,16 @@ function renderTimeline() {
     const li = document.createElement("li");
     li.className = "tl-node";
     li.innerHTML =
-      '<p class="stage">' + escapeHTML(s.stage) + " · " + escapeHTML(s.year) + "</p>" +
-      '<div class="pixel-box detail"><h3>' + escapeHTML(s.title) + "</h3><p>" + escapeHTML(s.desc) + "</p></div>";
+      '<p class="stage">' +
+      escapeHTML(s.stage) +
+      " · " +
+      escapeHTML(s.year) +
+      "</p>" +
+      '<div class="pixel-box detail"><h3>' +
+      escapeHTML(s.title) +
+      "</h3><p>" +
+      escapeHTML(s.desc) +
+      "</p></div>";
     ol.appendChild(li);
   });
 }
@@ -51,9 +59,15 @@ function renderFav() {
   const item = list[currentIdx];
   // [AI] 이미지가 있어도 먼저 아이콘을 보여주고, 로딩이 끝나면 교체
   document.getElementById("favCard").innerHTML =
-    '<div class="fav-img" id="favImg">' + icons[currentCat] + "</div>" +
-    "<h3>" + escapeHTML(item.title) + "</h3>" +
-    '<p class="muted">' + escapeHTML(item.desc) + "</p>";
+    '<div class="fav-img" id="favImg">' +
+    icons[currentCat] +
+    "</div>" +
+    "<h3>" +
+    escapeHTML(item.title) +
+    "</h3>" +
+    '<p class="muted">' +
+    escapeHTML(item.desc) +
+    "</p>";
   if (item.img) loadFavImage(item.img);
 
   // 인디케이터 점
@@ -135,8 +149,7 @@ function setupSubNav() {
       const target = document.getElementById(this.dataset.target);
       // GNB + 하위 메뉴 높이만큼 덜 내려가야 제목이 가려지지 않음
       const offset = gnbHeight + nav.offsetHeight + 8;
-      const top =
-        target.getBoundingClientRect().top + window.scrollY - offset;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top: top, behavior: "smooth" });
     });
   }
@@ -144,9 +157,9 @@ function setupSubNav() {
 
 // [AI] "다음 시기" 버튼: 화면 중앙 아래의 첫 노드까지 [BOM] scrollBy
 function setupNextStage() {
-  document.getElementById("nextStageBtn").addEventListener(
-    "click",
-    function () {
+  document
+    .getElementById("nextStageBtn")
+    .addEventListener("click", function () {
       const nodes = document.getElementsByClassName("tl-node");
       const center = window.innerHeight / 2;
       for (const node of nodes) {
@@ -158,8 +171,7 @@ function setupNextStage() {
       }
       // 마지막 시기까지 봤으면 Favorites 로 이동
       document.querySelector('#subNav [data-target="favorites"]').click();
-    }
-  );
+    });
 }
 
 // ---------- 3. Deep 플립 카드 ----------
@@ -170,8 +182,16 @@ function renderDeep() {
     card.className = "flip-card";
     card.innerHTML =
       '<div class="flip-inner">' +
-      '<div class="flip-face pixel-box"><h3>' + escapeHTML(d.frontTitle) + "</h3><p>" + escapeHTML(d.frontText) + "</p></div>" +
-      '<div class="flip-face flip-back pixel-box"><h3>' + escapeHTML(d.backTitle) + "</h3><p>" + escapeHTML(d.backText) + "</p></div>" +
+      '<div class="flip-face pixel-box"><h3>' +
+      escapeHTML(d.frontTitle) +
+      "</h3><p>" +
+      escapeHTML(d.frontText) +
+      "</p></div>" +
+      '<div class="flip-face flip-back pixel-box"><h3>' +
+      escapeHTML(d.backTitle) +
+      "</h3><p>" +
+      escapeHTML(d.backText) +
+      "</p></div>" +
       "</div>";
     // [이벤트] onclick + this: 클릭한 카드만 뒤집기
     card.onclick = function () {

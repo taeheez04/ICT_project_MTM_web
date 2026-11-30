@@ -1,28 +1,86 @@
-.quest-box, .slider-box, .letter { padding: 20px; margin-bottom: 20px; }
-.goal-list { list-style: none; margin-top: 16px; }
+.quest-box,
+.slider-box,
+.letter {
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.goal-list {
+  list-style: none;
+  margin-top: 16px;
+}
 .goal-list li {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 10px 0; border-bottom: 2px dashed var(--panel-2);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 2px dashed var(--panel-2);
 }
-.goal-list input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--member); }
-.goal-list .term { color: var(--member); min-width: 40px; }
-.goal-list .goal-text { flex: 1; }
-.goal-list li.done .goal-text { text-decoration: line-through; color: var(--muted); }
-.goal-list .dday { color: var(--accent); }
+.goal-list input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--member);
+}
+.goal-list .term {
+  color: var(--member);
+  min-width: 40px;
+}
+.goal-list .goal-text {
+  flex: 1;
+}
+.goal-list li.done .goal-text {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.goal-list .dday {
+  color: var(--accent);
+}
 
-#yearSlider { width: 100%; margin: 12px 0; accent-color: var(--member); }
-.milestone { color: var(--accent); min-height: 1.6em; }
+#yearSlider {
+  width: 100%;
+  margin: 12px 0;
+  accent-color: var(--member);
+}
+.milestone {
+  color: var(--accent);
+  min-height: 1.6em;
+}
 
-.card-wrap { display: flex; justify-content: center; margin: 20px 0; }
+.card-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+}
 .biz-card {
-  width: 340px; height: 200px; padding: 20px; position: relative;
-  background: var(--line); color: #000;
-  border: 4px solid #000; box-shadow: 6px 6px 0 var(--member);
+  width: 340px;
+  height: 200px;
+  padding: 20px;
+  position: relative;
+  background: var(--line);
+  color: #000;
+  border: 4px solid #000;
+  box-shadow: 6px 6px 0 var(--member);
 }
-.biz-card h3 { font-size: 1.3rem; margin: 6px 0; }
-.biz-card .muted { color: #555; font-size: 0.85rem; }
-.biz-year { color: var(--member); font-weight: bold; }
-.watermark { display: none; position: absolute; right: 12px; bottom: 8px; font-weight: bold; opacity: .4; }
+.biz-card h3 {
+  font-size: 1.3rem;
+  margin: 6px 0;
+}
+.biz-card .muted {
+  color: #555;
+  font-size: 0.85rem;
+}
+.biz-year {
+  color: var(--member);
+  font-weight: bold;
+}
+.watermark {
+  display: none;
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-weight: bold;
+  opacity: 0.4;
+}
 
 /* [AI] 기간 필터 라디오 */
 .term-filter {
@@ -32,11 +90,23 @@
   margin-top: 14px;
   font-size: 0.9rem;
 }
-.term-filter input { accent-color: var(--member); }
+.term-filter input {
+  accent-color: var(--member);
+}
 
 /* 인쇄 시 명함만 출력 */
 @media print {
-  body * { visibility: hidden; }
-  #bizCard, #bizCard * { visibility: visible; }
-  #bizCard { position: absolute; left: 0; top: 0; box-shadow: none; }
+  body * {
+    visibility: hidden;
+  }
+  #bizCard,
+  #bizCard * {
+    visibility: visible;
+  }
+  #bizCard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    box-shadow: none;
+  }
 }
