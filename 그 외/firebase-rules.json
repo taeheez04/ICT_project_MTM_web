@@ -1,0 +1,18 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "mtmData": {
+      ".read": true,
+      "$id": {
+        ".write": "$id === '1' || $id === '2' || $id === '3'",
+        ".validate": "newData.hasChildren(['name', 'color', 'oneLineIntro'])",
+        "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "oneLineIntro": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "color": { ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)" },
+        "avatar": { ".validate": "newData.isString() && newData.val().length <= 150000" },
+        "password": { ".validate": false }
+      }
+    }
+  }
+}
