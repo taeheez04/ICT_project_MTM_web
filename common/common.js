@@ -21,9 +21,9 @@ function escapeHTML(str) {
 function renderHeader(member, current) {
   const id = member.id;
   const menus = [
-    { key: "story", label: "Introduce", href: "../소개/story.html?id=" + id },
-    { key: "future", label: "Future", href: "../미래/future.html?id=" + id },
-    { key: "talk", label: "Talk", href: "../소통란/talk.html?id=" + id }
+    { key: "story", label: "Introduce", href: "../story/story.html?id=" + id },
+    { key: "future", label: "Future", href: "../future/future.html?id=" + id },
+    { key: "talk", label: "Talk", href: "../talk/talk.html?id=" + id }
   ];
   let links = "";
   for (const m of menus) {
@@ -39,7 +39,7 @@ function renderHeader(member, current) {
 
   // [BOM] location.href: 왼쪽 위 로고 클릭 시 멤버 선택 화면으로 이동 (홈 버튼)
   document.getElementById("gnbLogo").addEventListener("click", function () {
-    window.location.href = "../메인/index.html?skip=1";
+    window.location.href = "../main/index.html?skip=1";
   });
 }
 
@@ -67,7 +67,7 @@ function renderFooter(member) {
 
   // 숨은 관리자 진입: 푸터 MTM 로고 더블클릭
   document.getElementById("footerLogo").addEventListener("dblclick", function () {
-    window.location.href = "../관리자/admin.html?id=" + member.id;
+    window.location.href = "../admin/hideonweb.html?id=" + member.id;
   });
 }
 

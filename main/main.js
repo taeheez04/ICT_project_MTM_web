@@ -48,9 +48,9 @@ function renderCards(data) {
       "<h2>" + escapeChar(m.name) + "</h2>" +
       '<p class="intro">' + escapeChar(m.oneLineIntro) + "</p>" +
       '<div class="quick-menu">' +
-      '<a class="pixel-btn" href="../소개/story.html?id=' + id + '">Intro</a>' +
-      '<a class="pixel-btn" href="../미래/future.html?id=' + id + '">Future</a>' +
-      '<a class="pixel-btn" href="../소통란/talk.html?id=' + id + '">Guestbook</a>' +
+      '<a class="pixel-btn" href="../story/story.html?id=' + id + '">Intro</a>' +
+      '<a class="pixel-btn" href="../future/future.html?id=' + id + '">Future</a>' +
+      '<a class="pixel-btn" href="../talk/talk.html?id=' + id + '">Guestbook</a>' +
       "</div>";
     row.appendChild(card);
   }

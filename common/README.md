@@ -15,5 +15,5 @@
 
 관리자 임시 비밀번호: 멤버1 1111 / 멤버2 2222 / 멤버3 3333 / 마스터 0000
 
-데이터는 `그 외/data.js` 초기값 → 브라우저 localStorage 에 저장됩니다.
+데이터는 `common/data.js` 초기값 → 브라우저 localStorage 에 저장됩니다.
 디자인(피그마): https://www.figma.com/design/2af5xZDESxHiZty2qZBW3R
