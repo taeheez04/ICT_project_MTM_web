@@ -96,3 +96,33 @@ function initPage(current) {
   setupTopButton();
   return { data: data, member: member };
 }
+
+// ===== 프로필 사진: 업로드한 이미지를 정사각형으로 잘라 작게 줄임 =====
+// 반환: Promise<dataURL(JPEG)>
+function resizeImageFile(file, size) {
+  size = size || 240;
+  return new Promise(function (resolve, reject) {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error("이미지 파일만 올릴 수 있어요."));
+    if (file.size > 10 * 1024 * 1024) return reject(new Error("10MB 이하의 사진을 골라주세요."));
+    const reader = new FileReader();
+    reader.onerror = function () { reject(new Error("파일을 읽지 못했어요.")); };
+    reader.onload = function () {
+      const img = new Image();
+      img.onerror = function () { reject(new Error("이미지를 열지 못했어요.")); };
+      img.onload = function () {
+        const side = Math.min(img.width, img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = size;
+        canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// data:image 로 시작하는 값만 이미지로 인정
+function safeImageSrc(src) {
+  return typeof src === "string" && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(src) ? src : "";
+}

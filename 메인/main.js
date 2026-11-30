@@ -43,7 +43,7 @@ function renderCards(data) {
     card.className = "hero-card";
     card.style.setProperty("--card-color", m.color);
     card.innerHTML =
-      '<div class="avatar">' + escapeChar(m.name.charAt(0)) + "</div>" +
+      '<div class="avatar">' + avatarInner(m) + "</div>" +
       '<p class="p-label">' + escapeChar(m.nickname) + "</p>" +
       "<h2>" + escapeChar(m.name) + "</h2>" +
       '<p class="intro">' + escapeChar(m.oneLineIntro) + "</p>" +
@@ -81,6 +81,14 @@ function renderCards(data) {
       }
     });
   }
+}
+
+// 프로필 사진이 있으면 사진, 없으면 기존처럼 성(姓) 한 글자
+function avatarInner(m) {
+  const src = safeImageSrc(m.avatar);
+  return src
+    ? '<img src="' + src + '" alt="' + escapeChar(m.name) + ' 프로필 사진">'
+    : escapeChar(m.name.charAt(0));
 }
 
 function escapeChar(s) {

@@ -17,3 +17,13 @@
 
 데이터는 `그 외/data.js` 초기값 → 브라우저 localStorage 에 저장됩니다.
 디자인(피그마): https://www.figma.com/design/2af5xZDESxHiZty2qZBW3R
+
+## 공유 저장(Firebase) 설정
+
+수정사항을 모든 방문자에게 반영하려면 `그 외/config.js`의 `MTM_DB_URL`에 Firebase Realtime Database 주소를 넣으세요.
+
+1. Firebase 콘솔에서 프로젝트 생성 → Realtime Database 만들기
+2. 규칙(Rules)을 `{ "rules": { ".read": true, ".write": true } }` 로 설정 (프로토타입용, 누구나 읽고 쓸 수 있음)
+3. 데이터베이스 주소(예: `https://xxx-default-rtdb.firebaseio.com`)를 `MTM_DB_URL`에 입력
+
+비워두면 각자 브라우저(localStorage)에만 저장됩니다.
