@@ -38,6 +38,7 @@
 | 미래 | 기간 라디오 필터(전체·단기·중기·장기, EXP 는 전체 기준 유지), 연도 슬라이더에 따라 명함 직업 변경, 명함 팝업 + 닫기 | radio checked, onchange, window.open, document.write, window.close |
 | 소통란 | 도배 방지 쿨타임 새로고침해도 유지, 댓글 눌러 답글 접기/펼치기(숨기기 버튼의 stopPropagation 이 실제로 의미 있어짐), 글자 수, 닉네임 onfocus 안내, 채팅 버전 링크 | onkeyup, onfocus, 이벤트 버블링, localStorage |
 | 관리자 | `sanitize()` 가 따옴표·세미콜론을 지우던 문제 수정, 3회 틀리면 30초 잠금, 목표 수정(prompt)·달성 체크, 목표 삭제 확인, **소개·미래 내용 수정 화면**(스토리·취향·Deep·명함·편지) | setTimeout, prompt, confirm, select onchange |
+| 관리자 확장 (`admin/admin-more.js`) | 기본 정보·연락처·대표 색·**대표 사진 업로드**, 스토리·취향·Deep **항목 추가/삭제**, 취향 **사진 업로드**(canvas 로 축소 후 localStorage), 연도별 미래 문구 추가/수정/삭제, 소통란 **숨기기·보이기·답글 삭제**, 내용 **내보내기/가져오기(JSON)** | FileReader, canvas, Blob, 정규식 검사, onchange |
 | 대시보드 | **강의 핵심 기술 적용 현황판**(기획서 7.2 ④, 분류 필터는 jQuery), 이전 페이지 버튼, 시스템 정보에 location·history | jQuery .on/.show/.hide, history.back, location |
 | 공통 | 폰트 로컬, README 출처·AI 표기 | — |
 
@@ -76,3 +77,13 @@
   채팅 버전은 서버(config.js)에서만 확인하도록 개선.
 - **document.write**: 페이지 로딩이 끝난 뒤 현재 문서에 쓰면 내용이 지워지므로,
   새로 연 팝업 창에만 사용.
+
+## 관리자 확장 사용 순서 (팀원용)
+1. `admin/hideonweb.html?id=번호` → 비밀번호(멤버 `1111/2222/3333`)
+2. 각 구역에서 수정·저장 → 소개/미래/소통란 페이지에서 확인
+3. 맨 아래 "내보내기"로 `member-번호.json` 저장
+4. `common/data.js` 의 `MEMBER_CONTENT` 의 내 번호 칸에 JSON 내용을 붙여넣기
+5. 이미 접속한 브라우저는 관리자 하단 "Reset Data" 한 번 (방명록도 초기화됨)
+- 사진은 480px(대표 사진 320px) JPEG 로 줄여 저장. 용량이 크면 저장 실패 안내가 뜸.
+- 사진을 코드에 넣을 때 JSON 이 매우 길어지므로, 제출용은 `common/img/`
+  에 파일을 넣고 "이미지 경로"에 적는 방식을 추천.

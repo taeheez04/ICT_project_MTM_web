@@ -92,3 +92,27 @@ select {
   width: 18px;
   height: 18px;
 }
+
+/* [AI] 사진 올리기 */
+.photo-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.photo-preview {
+  display: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 3px solid var(--line);
+}
+.reply-admin {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.reply-admin .pixel-btn {
+  padding: 0 6px;
+}

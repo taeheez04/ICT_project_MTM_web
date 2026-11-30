@@ -34,6 +34,26 @@
       </div>
     </section>
 
+    <!-- [AI] 기본 정보 + 대표 사진 -->
+    <section class="pixel-box admin-sec">
+      <h3>기본 정보·대표 사진 (PUT)</h3>
+      <div class="edit-fields">
+        <label>이름 <input type="text" id="infoName"></label>
+        <label>닉네임 <input type="text" id="infoNick"></label>
+        <label>대표 색 <input type="color" id="infoColor"></label>
+        <label>전화 <input type="text" id="infoPhone"></label>
+        <label>이메일 <input type="text" id="infoEmail"></label>
+        <label>GitHub 주소 <input type="text" id="infoGithub"></label>
+        <label>Instagram 주소 <input type="text" id="infoInsta"></label>
+      </div>
+      <div class="photo-tools">
+        <img id="avatarPreview" class="photo-preview" alt="">
+        <input type="file" id="avatarFile" accept="image/*">
+        <button class="pixel-btn danger" id="avatarClear">사진 지우기</button>
+      </div>
+      <button class="pixel-btn" id="infoSave">저장</button>
+    </section>
+
     <!-- [AI] 스토리·좋아하는 것·Deep·10년 후 내용 수정 -->
     <section class="pixel-box admin-sec">
       <h3>소개·미래 내용 수정 (PUT)</h3>
@@ -49,7 +69,24 @@
         <select id="editIndex"></select>
       </div>
       <div id="editFields" class="edit-fields"></div>
-      <button class="pixel-btn" id="editSave">저장</button>
+      <div class="row">
+        <button class="pixel-btn" id="editSave">저장</button>
+        <button class="pixel-btn" id="editAdd">+ 항목 추가</button>
+        <button class="pixel-btn danger" id="editDel">선택 항목 삭제</button>
+      </div>
+    </section>
+
+    <!-- [AI] 10년 후 연도별 계획 (슬라이더 문구) -->
+    <section class="pixel-box admin-sec">
+      <h3>미래 계획 · 연도별 문구 (POST / PUT / DELETE)</h3>
+      <p class="muted">슬라이더 범위는 2026~2036년입니다.</p>
+      <ul id="msAdminList" class="admin-list"></ul>
+      <div class="row">
+        <input type="number" id="msYear" min="2026" max="2036"
+          placeholder="연도">
+        <input type="text" id="msText" placeholder="그 해의 계획">
+        <button class="pixel-btn" id="msAdd">추가·수정</button>
+      </div>
     </section>
 
     <section class="pixel-box admin-sec">
@@ -70,6 +107,19 @@
       <ul id="commentAdminList" class="admin-list"></ul>
     </section>
 
+    <!-- [AI] 내용 내보내기 / 가져오기 -->
+    <section class="pixel-box admin-sec">
+      <h3>내용 내보내기·가져오기</h3>
+      <p class="muted">
+        내보낸 파일 내용을 common/data.js 의 MEMBER_CONTENT 에 붙여 넣으면
+        모든 사람에게 보입니다. (방명록·비밀번호는 제외)
+      </p>
+      <div class="row">
+        <button class="pixel-btn" id="exportBtn">내보내기 (.json)</button>
+        <input type="file" id="importFile" accept=".json,application/json">
+      </div>
+    </section>
+
     <section class="admin-sec">
       <button class="pixel-btn danger" id="resetBtn">⟲ Reset Data</button>
       <a class="pixel-btn" href="../main/index.html?skip=1">메인으로</a>
@@ -79,5 +129,6 @@
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
   <script src="admin.js"></script>
+  <script src="admin-more.js"></script>
 </body>
 </html>

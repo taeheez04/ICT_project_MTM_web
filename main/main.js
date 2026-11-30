@@ -45,7 +45,10 @@ function renderCards(data) {
     // [AI] escapeChar 대신 common.js 의 escapeHTML 로 통일
     card.innerHTML =
       '<div class="avatar">' +
-      escapeHTML(m.name.charAt(0)) +
+      // [AI] 관리자에서 올린 대표 사진이 있으면 이름 첫 글자 대신 표시
+      (m.avatar
+        ? '<img src="' + escapeHTML(m.avatar) + '" alt="">'
+        : escapeHTML(m.name.charAt(0))) +
       "</div>" +
       '<p class="p-label">' +
       escapeHTML(m.nickname) +

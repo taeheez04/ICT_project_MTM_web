@@ -87,6 +87,7 @@ function renderAll() {
   renderGoals();
   renderComments();
   renderEditIndex(); // [AI]
+  if (typeof renderMore === "function") renderMore(); // [AI] admin-more.js
 }
 
 // PUT: 한 줄 소개 수정
@@ -192,7 +193,10 @@ function renderComments() {
       escapeHTML(c.nickname) +
       "</b>: " +
       escapeHTML(c.content) +
-      " <small class='muted'>(답글 " +
+      " <small class='muted'>(" +
+      escapeHTML(c.createdAt || "") +
+      (c.isHidden ? " · 숨김" : "") +
+      " · 답글 " +
       c.replies.length +
       ")</small></span>";
 
@@ -223,8 +227,37 @@ function renderComments() {
       saveData(data);
       ul.removeChild(this.parentElement);
     };
+    // [AI] 소통란 숨김/보이기 (소통란의 숨기기 버튼과 같은 isHidden 값)
+    const hide = document.createElement("button");
+    hide.className = "pixel-btn";
+    hide.textContent = c.isHidden ? "보이기" : "숨기기";
+    hide.onclick = function () {
+      c.isHidden = !c.isHidden;
+      if (safeSave()) renderComments();
+    };
+
+    // [AI] 대댓글 개별 삭제
+    const replyBox = document.createElement("div");
+    replyBox.className = "reply-admin";
+    c.replies.forEach(function (r, i) {
+      const row = document.createElement("div");
+      row.textContent = "↳ " + r.author + ": " + r.content + " ";
+      const x = document.createElement("button");
+      x.className = "pixel-btn danger";
+      x.textContent = "x";
+      x.onclick = function () {
+        if (!confirm("이 답글을 삭제할까요?")) return;
+        c.replies.splice(i, 1);
+        if (safeSave()) renderComments();
+      };
+      row.appendChild(x);
+      replyBox.appendChild(row);
+    });
+
+    li.appendChild(replyBox);
     li.appendChild(replyInput);
     li.appendChild(replyBtn);
+    li.appendChild(hide);
     li.appendChild(del);
     ul.appendChild(li);
   });
@@ -312,6 +345,8 @@ function renderEditFields() {
     input.value = item[f[0]] || "";
     label.appendChild(input);
     box.appendChild(label);
+    // [AI] 이미지 칸이면 사진 올리기 도구 붙이기 (admin-more.js)
+    if (f[0] === "img") addPhotoTools(box, input);
   });
 }
 
@@ -327,9 +362,10 @@ document.getElementById("editSave").addEventListener("click", function () {
     .getElementById("editFields")
     .querySelectorAll("input, textarea");
   for (const input of inputs) {
-    item[input.dataset.key] = sanitize(input.value);
+    // [AI] 업로드한 사진(dataset.photo)이 있으면 그 값을 우선 사용
+    item[input.dataset.key] = sanitize(input.dataset.photo || input.value);
   }
-  saveData(data);
+  if (!safeSave()) return;
   renderEditIndex();
   alert("저장되었습니다.");
 });

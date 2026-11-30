@@ -169,6 +169,14 @@ const initialMembersData = {
   )
 };
 
+// [AI] 관리자 페이지에서 "내보내기"한 JSON 을 멤버 번호 칸에 붙여 넣으면
+// 처음 접속하는 모든 브라우저에서 그 내용으로 시작한다.
+// (이미 접속한 브라우저는 관리자의 Reset Data 를 한 번 눌러야 반영됨)
+const MEMBER_CONTENT = { 1: {}, 2: {}, 3: {} };
+for (const id in MEMBER_CONTENT) {
+  Object.assign(initialMembersData[id], MEMBER_CONTENT[id]);
+}
+
 const MASTER_PASSWORD = "0000";
 const STORAGE_KEY = "mtmData";
 
