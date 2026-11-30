@@ -88,9 +88,12 @@ function applyTermFilter() {
 function getMilestone(year) {
   const ms = member.futureVision.milestones;
   let text = "";
-  for (const y of Object.keys(ms).sort()) {
+  const years = Object.keys(ms).sort();
+  for (const y of years) {
     if (Number(y) <= year) text = ms[y];
   }
+  // [AI] 관리자에서 앞 연도를 지워 해당 문구가 없으면 가장 이른 문구 사용
+  if (!text && years.length) text = ms[years[0]];
   return text;
 }
 

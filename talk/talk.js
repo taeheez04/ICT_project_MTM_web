@@ -187,7 +187,11 @@ form.onsubmit = function (e) {
     isHidden: false,
     replies: []
   });
-  saveData(data);
+  // [AI] 저장 실패 시 방금 넣은 글을 빼고, 입력한 내용은 지우지 않음
+  if (!saveData(data)) {
+    member.guestbook.pop();
+    return;
+  }
   lastPostTime = Date.now();
   localStorage.setItem(LAST_POST_KEY, String(lastPostTime)); // [AI]
   startCooldown();

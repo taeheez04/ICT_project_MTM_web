@@ -187,8 +187,16 @@ function loadData() {
   saveData(initialMembersData);
   return JSON.parse(JSON.stringify(initialMembersData));
 }
+// [AI] 저장 공간(약 5MB)이 가득 차면 setItem 이 오류를 던져
+// 소통란 글쓰기 등이 멈추므로, 잡아서 알려주고 성공 여부를 돌려줌
 function saveData(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    alert("저장 공간이 부족해 저장하지 못했습니다. (관리자에서 사진 정리)");
+    return false;
+  }
 }
 function resetData() {
   localStorage.removeItem(STORAGE_KEY);

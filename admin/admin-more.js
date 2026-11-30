@@ -2,16 +2,10 @@
 // 기본 정보·사진 / 항목 추가·삭제 / 미래 연도별 문구 / 내보내기·가져오기
 // admin.js 다음에 불러오므로 data, currentId, sanitize 등을 그대로 쓴다.
 
-// [AI] 저장 실패(용량 초과 등)를 알려주는 저장 함수
+// [AI] 저장 성공 여부를 돌려주는 저장 함수
 // 사진(dataURL)이 많으면 localStorage 용량(약 5MB)을 넘을 수 있음
 function safeSave() {
-  try {
-    saveData(data);
-    return true;
-  } catch (e) {
-    alert("저장 공간이 부족합니다. 사진 크기를 줄이거나 몇 장 지우세요.");
-    return false;
-  }
+  return saveData(data); // 실패 시 안내는 saveData 가 띄움
 }
 
 // [AI] 사진 파일 → 작은 JPEG 문자열(dataURL)
