@@ -79,7 +79,7 @@ function makeMember(id, name, nickname, intro, color) {
 const initialMembersData = {
   "1": makeMember(1, "김태희", "Player 1", "한 줄 자기소개를 적어주세요.", "#ef7d57"),
   "2": makeMember(2, "최민준", "Player 2", "한 줄 자기소개를 적어주세요.", "#41a6f6"),
-  "3": makeMember(3, "최OO", "Player 3", "한 줄 자기소개를 적어주세요.", "#a7f070")
+  "3": makeMember(3, "최명준", "Player 3", "한 줄 자기소개를 적어주세요.", "#a7f070")
 };
 
 const MASTER_PASSWORD = "0000";
