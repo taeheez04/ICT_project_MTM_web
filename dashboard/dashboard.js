@@ -201,7 +201,7 @@ const TECHS = [
   {
     cat: "BOM",
     name: "location · history",
-    where: "?id 파싱, 홈 이동, 이전 페이지",
+    where: "?id 파싱, 홈 이동, 방문 기록 수",
     link: "#"
   },
   {
@@ -263,12 +263,6 @@ $(document).ready(function () {
     showCount();
   });
   showCount();
-});
-
-// [AI] [BOM] history.back(): 이전 페이지로 (기록이 없으면 메인으로)
-document.getElementById("backBtn").addEventListener("click", function () {
-  if (history.length > 1) history.back();
-  else location.href = "../main/index.html?skip=1";
 });
 
 renderStats();

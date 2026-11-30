@@ -39,7 +39,7 @@
 | 소통란 | 도배 방지 쿨타임 새로고침해도 유지, 댓글 눌러 답글 접기/펼치기(숨기기 버튼의 stopPropagation 이 실제로 의미 있어짐), 글자 수, 닉네임 onfocus 안내, 채팅 버전 링크 | onkeyup, onfocus, 이벤트 버블링, localStorage |
 | 관리자 | `sanitize()` 가 따옴표·세미콜론을 지우던 문제 수정, 3회 틀리면 30초 잠금, 목표 수정(prompt)·달성 체크, 목표 삭제 확인, **소개·미래 내용 수정 화면**(스토리·취향·Deep·명함·편지) | setTimeout, prompt, confirm, select onchange |
 | 관리자 확장 (`admin/admin-more.js`) | 기본 정보·연락처·대표 색·**대표 사진 업로드**, 스토리·취향·Deep **항목 추가/삭제**, 취향 **사진 업로드**(canvas 로 축소 후 localStorage), 연도별 미래 문구 추가/수정/삭제, 소통란 **숨기기·보이기·답글 삭제**, 내용 **내보내기/가져오기(JSON)** | FileReader, canvas, Blob, 정규식 검사, onchange |
-| 대시보드 | **강의 핵심 기술 적용 현황판**(기획서 7.2 ④, 분류 필터는 jQuery), 이전 페이지 버튼, 시스템 정보에 location·history | jQuery .on/.show/.hide, history.back, location |
+| 대시보드 | **강의 핵심 기술 적용 현황판**(기획서 7.2 ④, 분류 필터는 jQuery), 시스템 정보에 location·history (이전 페이지 버튼은 "메인으로"와 겹쳐 삭제) | jQuery .on/.show/.hide, location, history.length |
 | 공통 | 폰트 로컬, README 출처·AI 표기 | — |
 
 ## 확인한 방법

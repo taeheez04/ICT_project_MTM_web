@@ -310,11 +310,11 @@
        바꿀 때마다 갱신. (location·history AI)
     4) 강의 핵심 기술 적용 현황판: 기술별로 어느 페이지에 썼는지 표.
        DOM / 이벤트 / BOM / jQuery 버튼으로 걸러 보기. (AI)
-    5) "◀ 이전 페이지" 버튼. (AI)
+    5) "◀ 메인으로" 버튼.
   - 사용 코드:
     [BOM]   navigator.userAgent / language / onLine,
             screen.width / height / colorDepth, location, history.length,
-            setInterval(renderSysInfo, 1000), history.back()
+            setInterval(renderSysInfo, 1000)
     [이벤트] window "resize"
     [jQuery] $(document).ready, $("#techFilter").on("click", "button", …),
             $(this).data(), .show() / .hide(), addClass / removeClass
