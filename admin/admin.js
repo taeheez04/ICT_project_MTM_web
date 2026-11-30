@@ -260,7 +260,7 @@ function renderStory() {
         list.splice(i, 1);
         markDirty();
         renderStory();
-      })
+      }),
     );
     item.appendChild(act);
     box.appendChild(item);
@@ -270,7 +270,7 @@ function renderStory() {
       stage: "새 단계",
       year: String(new Date().getFullYear()),
       title: "",
-      desc: ""
+      desc: "",
     });
     markDirty();
     renderStory();
@@ -324,24 +324,24 @@ function renderFavorites() {
       };
       act.appendChild(file);
       act.appendChild(
-        smallBtn("사진 올리기", "", function () {
+        smallBtn("자료 올리기", "", function () {
           file.click();
-        })
+        }),
       );
       if (f.img)
         act.appendChild(
-          smallBtn("사진 빼기", "", function () {
+          smallBtn("자료 빼기", "", function () {
             f.img = "";
             markDirty();
             renderFavorites();
-          })
+          }),
         );
       act.appendChild(
         smallBtn("삭제", "danger", function () {
           favs[cat].splice(i, 1);
           markDirty();
           renderFavorites();
-        })
+        }),
       );
       item.appendChild(act);
       list.appendChild(item);
@@ -352,7 +352,7 @@ function renderFavorites() {
         favs[cat].push({ title: "새 항목", desc: "", img: "" });
         markDirty();
         renderFavorites();
-      })
+      }),
     );
     box.appendChild(group);
   });
@@ -409,7 +409,7 @@ function renderGoals() {
       createDatePicker(g.targetDate, function (v) {
         g.targetDate = v;
         markDirty();
-      })
+      }),
     );
     li.appendChild(
       smallBtn("삭제", "danger", function () {
@@ -418,7 +418,7 @@ function renderGoals() {
         });
         markDirty();
         renderGoals();
-      })
+      }),
     );
     ul.appendChild(li);
   });
@@ -429,7 +429,7 @@ function renderGoals() {
   slot.appendChild(
     createDatePicker("", function (v) {
       newGoalDate = v;
-    })
+    }),
   );
 }
 
@@ -441,7 +441,7 @@ $("goalAdd").addEventListener("click", function () {
     term: $("goalTerm").value,
     text: text,
     targetDate: newGoalDate,
-    checked: false
+    checked: false,
   });
   $("goalText").value = "";
   markDirty();
@@ -482,11 +482,11 @@ function renderComments() {
         c.replies.push({
           author: m.name,
           content: v,
-          createdAt: new Date().toLocaleString()
+          createdAt: new Date().toLocaleString(),
         });
         markDirty();
         renderComments();
-      })
+      }),
     );
     // [AI] 숨기기/보이기 (소통란의 숨기기 버튼과 같은 isHidden 값)
     li.appendChild(
@@ -494,7 +494,7 @@ function renderComments() {
         c.isHidden = !c.isHidden;
         markDirty();
         renderComments();
-      })
+      }),
     );
     li.appendChild(
       smallBtn("삭제", "danger", function () {
@@ -504,7 +504,7 @@ function renderComments() {
         });
         markDirty();
         renderComments();
-      })
+      }),
     );
     ul.appendChild(li);
   });
@@ -534,14 +534,14 @@ $("saveBtn").addEventListener("click", function () {
         r.remote
           ? "저장했어요. 모든 방문자에게 반영돼요."
           : "이 브라우저에 저장했어요.",
-        "ok"
+        "ok",
       );
     })
     .catch(function (err) {
       // 로컬 저장은 이미 끝난 상태. 서버만 실패한 경우를 알려줌
       setStatus(
         "저장하지 못했어요 (" + err.message + "). 다시 눌러 주세요.",
-        "err"
+        "err",
       );
     })
     .then(function () {
