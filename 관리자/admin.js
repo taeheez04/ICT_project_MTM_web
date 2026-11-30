@@ -1,32 +1,53 @@
-// ===== 숨은 관리자 페이지: 인증 + Sanitize + CRUD =====
+// ===== 숨은 관리자 페이지: 인증 + Sanitize + 편집 + 저장 =====
+// data 는 "작업본"입니다. 저장 버튼을 눌러야 localStorage 와 공유 서버에 반영됩니다.
 let data = loadData();
 let currentId = getMemberId();
 let isMaster = false;
+let panelOpen = false;
+let dirty = false;
+let newGoalDate = "";
 
-document.getElementById("loginTarget").textContent = "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
+// 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
+window.mtmCanReload = function () { return !panelOpen; };
 
-// 입력값 Sanitize: < > ' " ; -- 등 위험 문자 제거/치환
-function sanitize(str) {
-  return String(str)
-    .replace(/--/g, "")
-    .replace(/;/g, "")
-    .replace(/[<>]/g, "")
-    .replace(/['"]/g, "")
-    .trim();
+const $ = function (id) { return document.getElementById(id); };
+
+$("loginTarget").textContent = "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
+
+// 입력값 Sanitize: < > ' " ; -- 등 위험 문자 제거 (입력 중에는 공백을 자르지 않음)
+function cleanLive(str) {
+  return String(str).replace(/--/g, "").replace(/;/g, "").replace(/[<>]/g, "").replace(/['"]/g, "");
+}
+function sanitize(str) { return cleanLive(str).trim(); }
+
+function markDirty() {
+  dirty = true;
+  $("saveBtn").classList.add("dirty");
+  setStatus("저장하지 않은 변경사항이 있어요.", "");
+}
+function setStatus(text, kind) {
+  const el = $("saveStatus");
+  el.textContent = text;
+  el.className = "save-status" + (kind ? " " + kind : "");
 }
 
 // [이벤트] onsubmit: 비밀번호 확인
-document.getElementById("loginForm").onsubmit = function (e) {
+$("loginForm").onsubmit = function (e) {
   e.preventDefault();
-  const pw = document.getElementById("pwInput").value;
+  const pw = $("pwInput").value;
   if (pw === MASTER_PASSWORD) {
     isMaster = true;
   } else if (pw !== data[currentId].password) {
-    document.getElementById("loginWarn").textContent = "비밀번호가 틀렸습니다.";
+    $("loginWarn").textContent = "비밀번호가 틀렸습니다.";
     return;
   }
-  document.getElementById("loginWrap").classList.add("hidden");
-  document.getElementById("panel").classList.remove("hidden");
+  $("loginWrap").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  panelOpen = true;
+  $("modeNote").textContent = REMOTE_ON
+    ? "저장하면 모든 방문자에게 반영돼요."
+    : "공유 서버가 설정되지 않아 이 브라우저에만 저장돼요. (그 외/config.js 참고)";
+  $("modeNote").classList.toggle("local", !REMOTE_ON);
   setupMemberSelect();
   renderAll();
 };
@@ -34,7 +55,7 @@ document.getElementById("loginForm").onsubmit = function (e) {
 // 마스터 로그인 시 멤버 전환 가능
 function setupMemberSelect() {
   if (!isMaster) return;
-  const sel = document.getElementById("memberSelect");
+  const sel = $("memberSelect");
   sel.classList.remove("hidden");
   for (const id of ["1", "2", "3"]) {
     const opt = document.createElement("option");
@@ -49,66 +70,273 @@ function setupMemberSelect() {
   };
 }
 
+// ---------- 공통 입력 헬퍼 ----------
+function textInput(obj, key, placeholder, cls) {
+  const el = document.createElement("input");
+  el.type = "text";
+  el.value = obj[key] || "";
+  if (placeholder) { el.placeholder = placeholder; el.setAttribute("aria-label", placeholder); }
+  if (cls) el.className = cls;
+  el.oninput = function () { obj[key] = cleanLive(this.value); markDirty(); };
+  return el;
+}
+function areaInput(obj, key, placeholder, cls) {
+  const el = document.createElement("textarea");
+  el.value = obj[key] || "";
+  el.placeholder = placeholder;
+  el.setAttribute("aria-label", placeholder);
+  if (cls) el.className = cls;
+  el.oninput = function () { obj[key] = cleanLive(this.value); markDirty(); };
+  return el;
+}
+function smallBtn(label, cls, onclick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pixel-btn " + (cls || "");
+  b.textContent = label;
+  b.onclick = onclick;
+  return b;
+}
+
 function renderAll() {
   const m = data[currentId];
   document.documentElement.style.setProperty("--member", m.color);
-  document.getElementById("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
-  document.getElementById("introInput").value = m.oneLineIntro; // GET
+  $("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
+  $("introLink").href = "../소개/story.html?id=" + currentId; // 현재 선택한 멤버의 소개 창
+  renderProfile();
+  renderStory();
+  renderFavorites();
+  renderDeep();
   renderGoals();
   renderComments();
 }
 
-// PUT: 한 줄 소개 수정
-document.getElementById("introSave").addEventListener("click", function () {
-  const v = sanitize(document.getElementById("introInput").value);
-  if (!v) return alert("내용을 입력하세요.");
-  data[currentId].oneLineIntro = v;
-  saveData(data);
-  alert("저장되었습니다.");
-});
+// ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------
+function renderAvatarPreview() {
+  const m = data[currentId];
+  const box = $("avatarPreview");
+  box.innerHTML = "";
+  const src = safeImageSrc(m.avatar);
+  if (src) {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = m.name + " 프로필 사진";
+    box.appendChild(img);
+  } else {
+    box.textContent = m.name.charAt(0);
+  }
+}
 
-// 목표 목록 (DELETE 는 removeChild 로 화면에서도 제거)
-function renderGoals() {
-  const ul = document.getElementById("goalAdminList");
-  ul.innerHTML = "";
-  data[currentId].goals.forEach(function (g) {
-    const li = document.createElement("li");
-    li.innerHTML = "<span>[" + escapeHTML(g.term) + "] " + escapeHTML(g.text) + " · " + escapeHTML(g.targetDate) + "</span>";
-    const del = document.createElement("button");
-    del.className = "pixel-btn danger";
-    del.textContent = "삭제";
-    del.onclick = function () {
-      data[currentId].goals = data[currentId].goals.filter(function (x) { return x.id !== g.id; });
-      saveData(data);
-      ul.removeChild(this.parentElement); // [DOM] removeChild + parentElement
+function toHex(n) { return Math.max(0, Math.min(255, n | 0)).toString(16).padStart(2, "0"); }
+function applyColor(hex) {
+  data[currentId].color = hex;
+  document.documentElement.style.setProperty("--member", hex);
+  $("colorPicker").value = hex;
+  $("hexInput").value = hex;
+  $("rgbR").value = parseInt(hex.substr(1, 2), 16);
+  $("rgbG").value = parseInt(hex.substr(3, 2), 16);
+  $("rgbB").value = parseInt(hex.substr(5, 2), 16);
+  $("colorSwatch").style.background = hex;
+  renderAvatarPreview();
+}
+
+function renderProfile() {
+  const m = data[currentId];
+  const intro = $("introInput");
+  intro.value = m.oneLineIntro;
+  intro.oninput = function () { m.oneLineIntro = cleanLive(this.value); markDirty(); };
+
+  applyColor(m.color);
+  $("colorPicker").oninput = function () { applyColor(this.value); markDirty(); };
+  ["rgbR", "rgbG", "rgbB"].forEach(function (id) {
+    $(id).oninput = function () {
+      const hex = "#" + toHex($("rgbR").value) + toHex($("rgbG").value) + toHex($("rgbB").value);
+      data[currentId].color = hex;
+      document.documentElement.style.setProperty("--member", hex);
+      $("colorPicker").value = hex;
+      $("hexInput").value = hex;
+      $("colorSwatch").style.background = hex;
+      renderAvatarPreview();
+      markDirty();
     };
-    li.appendChild(del);
-    ul.appendChild(li);
+  });
+  $("hexInput").oninput = function () {
+    let v = this.value.trim();
+    if (v[0] !== "#") v = "#" + v;
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) { applyColor(v.toLowerCase()); markDirty(); }
+  };
+
+  renderAvatarPreview();
+  $("avatarMsg").textContent = "사진이 없으면 성(姓)이 표시돼요.";
+  $("avatarPick").onclick = function () { $("avatarFile").click(); };
+  $("avatarFile").onchange = function () {
+    const file = this.files[0];
+    this.value = "";
+    if (!file) return;
+    resizeImageFile(file, 240).then(function (url) {
+      data[currentId].avatar = url;
+      renderAvatarPreview();
+      $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
+      markDirty();
+    }).catch(function (err) { $("avatarMsg").textContent = err.message; });
+  };
+  $("avatarClear").onclick = function () {
+    data[currentId].avatar = "";
+    renderAvatarPreview();
+    $("avatarMsg").textContent = "기본 프로필(성)로 돌아갔어요.";
+    markDirty();
+  };
+}
+
+// ---------- Introduce: 스토리 ----------
+function renderStory() {
+  const box = $("storyEdit");
+  box.innerHTML = "";
+  const list = data[currentId].story;
+  list.forEach(function (s, i) {
+    const item = document.createElement("div");
+    item.className = "edit-item";
+    item.appendChild(textInput(s, "stage", "시기 (예: 초등학교)"));
+    item.appendChild(textInput(s, "year", "연도"));
+    const t = textInput(s, "title", "제목"); t.classList.add("wide"); item.appendChild(t);
+    const d = areaInput(s, "desc", "내용", "wide"); item.appendChild(d);
+    const act = document.createElement("div");
+    act.className = "item-actions";
+    act.appendChild(smallBtn("삭제", "danger", function () { list.splice(i, 1); markDirty(); renderStory(); }));
+    item.appendChild(act);
+    box.appendChild(item);
+  });
+  $("storyAdd").onclick = function () {
+    list.push({ stage: "새 단계", year: String(new Date().getFullYear()), title: "", desc: "" });
+    markDirty();
+    renderStory();
+  };
+}
+
+// ---------- Introduce: 좋아하는 것 ----------
+const FAV_LABEL = { food: "🍔 음식", music: "🎵 음악", hobby: "🎮 취미" };
+function renderFavorites() {
+  const box = $("favEdit");
+  box.innerHTML = "";
+  const favs = data[currentId].favorites;
+  Object.keys(FAV_LABEL).forEach(function (cat) {
+    const group = document.createElement("div");
+    group.className = "fav-group";
+    group.innerHTML = "<h4>" + FAV_LABEL[cat] + "</h4>";
+    const list = document.createElement("div");
+    list.className = "edit-list";
+    favs[cat].forEach(function (f, i) {
+      const item = document.createElement("div");
+      item.className = "edit-item";
+      item.appendChild(textInput(f, "title", "제목"));
+      item.appendChild(textInput(f, "desc", "설명"));
+
+      const act = document.createElement("div");
+      act.className = "item-actions";
+      const src = safeImageSrc(f.img) || (/^https?:\/\//.test(f.img || "") ? f.img : "");
+      if (src) {
+        const th = document.createElement("img");
+        th.className = "thumb"; th.src = src; th.alt = "";
+        act.appendChild(th);
+      }
+      const file = document.createElement("input");
+      file.type = "file"; file.accept = "image/*"; file.className = "hidden";
+      file.onchange = function () {
+        const fl = this.files[0];
+        if (!fl) return;
+        resizeImageFile(fl, 320).then(function (url) { f.img = url; markDirty(); renderFavorites(); })
+          .catch(function (err) { alert(err.message); });
+      };
+      act.appendChild(file);
+      act.appendChild(smallBtn("사진 올리기", "", function () { file.click(); }));
+      if (f.img) act.appendChild(smallBtn("사진 빼기", "", function () { f.img = ""; markDirty(); renderFavorites(); }));
+      act.appendChild(smallBtn("삭제", "danger", function () { favs[cat].splice(i, 1); markDirty(); renderFavorites(); }));
+      item.appendChild(act);
+      list.appendChild(item);
+    });
+    group.appendChild(list);
+    group.appendChild(smallBtn("+ 항목 추가", "", function () {
+      favs[cat].push({ title: "새 항목", desc: "", img: "" });
+      markDirty();
+      renderFavorites();
+    }));
+    box.appendChild(group);
   });
 }
 
-// POST: 목표 추가
-document.getElementById("goalAdd").addEventListener("click", function () {
-  const text = sanitize(document.getElementById("goalText").value);
-  const date = document.getElementById("goalDate").value;
-  if (!text || !date) return alert("목표 내용과 날짜를 입력하세요.");
+// ---------- Introduce: Deep 카드 ----------
+function renderDeep() {
+  const box = $("deepEdit");
+  box.innerHTML = "";
+  data[currentId].deep.forEach(function (d) {
+    const item = document.createElement("div");
+    item.className = "edit-item";
+    item.appendChild(textInput(d, "frontTitle", "앞면 제목"));
+    item.appendChild(textInput(d, "backTitle", "뒷면 제목"));
+    item.appendChild(areaInput(d, "frontText", "앞면 내용"));
+    item.appendChild(areaInput(d, "backText", "뒷면 내용"));
+    box.appendChild(item);
+  });
+}
+
+// ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
+function renderGoals() {
+  const ul = $("goalAdminList");
+  ul.innerHTML = "";
+  const m = data[currentId];
+  m.goals.forEach(function (g) {
+    const li = document.createElement("li");
+
+    const term = document.createElement("select");
+    ["단기", "중기", "장기"].forEach(function (t) {
+      const o = new Option(t, t);
+      if (t === g.term) o.selected = true;
+      term.add(o);
+    });
+    term.onchange = function () { g.term = this.value; markDirty(); };
+    li.appendChild(term);
+
+    const text = textInput(g, "text", "목표 내용", "goal-text");
+    li.appendChild(text);
+    li.appendChild(createDatePicker(g.targetDate, function (v) { g.targetDate = v; markDirty(); }));
+    li.appendChild(smallBtn("삭제", "danger", function () {
+      m.goals = m.goals.filter(function (x) { return x.id !== g.id; });
+      markDirty();
+      renderGoals();
+    }));
+    ul.appendChild(li);
+  });
+
+  const slot = $("goalDateSlot");
+  slot.innerHTML = "";
+  newGoalDate = "";
+  slot.appendChild(createDatePicker("", function (v) { newGoalDate = v; }));
+}
+
+$("goalAdd").addEventListener("click", function () {
+  const text = sanitize($("goalText").value);
+  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력하세요.");
   data[currentId].goals.push({
     id: "g" + Date.now(),
-    term: document.getElementById("goalTerm").value,
+    term: $("goalTerm").value,
     text: text,
-    targetDate: date,
+    targetDate: newGoalDate,
     checked: false
   });
-  saveData(data);
-  document.getElementById("goalText").value = "";
+  $("goalText").value = "";
+  markDirty();
   renderGoals();
 });
 
-// 방명록: 대댓글 POST / 삭제 DELETE
+// ---------- 방명록: 대댓글 / 삭제 ----------
 function renderComments() {
-  const ul = document.getElementById("commentAdminList");
+  const ul = $("commentAdminList");
   ul.innerHTML = "";
   const m = data[currentId];
+  if (!m.guestbook.length) {
+    ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
+    return;
+  }
   m.guestbook.forEach(function (c) {
     const li = document.createElement("li");
     li.innerHTML = "<span><b>" + escapeHTML(c.nickname) + "</b>: " + escapeHTML(c.content) +
@@ -116,35 +344,50 @@ function renderComments() {
 
     const replyInput = document.createElement("input");
     replyInput.placeholder = "대댓글";
-    const replyBtn = document.createElement("button");
-    replyBtn.className = "pixel-btn";
-    replyBtn.textContent = "답글";
-    replyBtn.onclick = function () {
+    li.appendChild(replyInput);
+    li.appendChild(smallBtn("답글", "", function () {
       const v = sanitize(replyInput.value);
       if (!v) return;
       c.replies.push({ author: m.name, content: v, createdAt: new Date().toLocaleString() });
-      saveData(data);
+      markDirty();
       renderComments();
-    };
-    const del = document.createElement("button");
-    del.className = "pixel-btn danger";
-    del.textContent = "삭제";
-    del.onclick = function () {
-      if (!confirm("이 댓글을 영구 삭제할까요?")) return;
+    }));
+    li.appendChild(smallBtn("삭제", "danger", function () {
+      if (!confirm("이 댓글을 삭제할까요? (저장하면 영구 삭제)")) return;
       m.guestbook = m.guestbook.filter(function (x) { return x.id !== c.id; });
-      saveData(data);
-      ul.removeChild(this.parentElement);
-    };
-    li.appendChild(replyInput);
-    li.appendChild(replyBtn);
-    li.appendChild(del);
+      markDirty();
+      renderComments();
+    }));
     ul.appendChild(li);
   });
 }
 
-// 데이터 초기화
-document.getElementById("resetBtn").addEventListener("click", function () {
-  if (!confirm("모든 데이터를 초기값으로 되돌릴까요?")) return;
+// ---------- 저장 / 초기화 ----------
+$("saveBtn").addEventListener("click", function () {
+  const m = data[currentId];
+  m.oneLineIntro = sanitize(m.oneLineIntro);
+  if (!m.oneLineIntro) { setStatus("한 줄 소개를 입력하세요.", "err"); return; }
+  const btn = this;
+  btn.disabled = true;
+  setStatus("저장 중…", "");
+  saveData(data).then(function (r) {
+    dirty = false;
+    btn.classList.remove("dirty");
+    setStatus(r.remote ? "저장했어요. 모든 방문자에게 반영돼요." : "이 브라우저에 저장했어요.", "ok");
+  }).catch(function (err) {
+    // 로컬 저장은 이미 끝난 상태. 서버만 실패한 경우를 알려줌
+    setStatus("서버에 저장하지 못했어요 (" + err.message + "). 다시 눌러 주세요.", "err");
+  }).then(function () { btn.disabled = false; });
+});
+
+$("resetBtn").addEventListener("click", function () {
+  if (!confirm("모든 멤버의 데이터를 초기값으로 되돌릴까요? 저장을 눌러야 반영돼요.")) return;
   data = resetData();
+  markDirty();
   renderAll();
+});
+
+// 저장하지 않고 나갈 때 경고
+window.addEventListener("beforeunload", function (e) {
+  if (dirty) { e.preventDefault(); e.returnValue = ""; }
 });

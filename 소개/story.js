@@ -49,8 +49,14 @@ function preloadImages() {
 function renderFav() {
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
-  const imgHTML = item.img
-    ? '<img src="' + escapeHTML(item.img) + '" alt="">'
+  if (!item) {
+    document.getElementById("favCard").innerHTML = '<p class="muted">아직 등록된 항목이 없어요.</p>';
+    document.getElementById("dots").innerHTML = "";
+    return;
+  }
+  const imgSrc = safeImageSrc(item.img) || (/^https?:\/\//.test(item.img || "") ? item.img : "");
+  const imgHTML = imgSrc
+    ? '<img src="' + escapeHTML(imgSrc) + '" alt="">'
     : icons[currentCat];
   document.getElementById("favCard").innerHTML =
     '<div class="fav-img">' + imgHTML + "</div>" +
@@ -84,11 +90,13 @@ function setupFavorites() {
   }
   document.getElementById("prevBtn").addEventListener("click", function () {
     const len = member.favorites[currentCat].length;
+    if (!len) return;
     currentIdx = (currentIdx - 1 + len) % len;
     renderFav();
   });
   document.getElementById("nextBtn").addEventListener("click", function () {
     const len = member.favorites[currentCat].length;
+    if (!len) return;
     currentIdx = (currentIdx + 1) % len;
     renderFav();
   });

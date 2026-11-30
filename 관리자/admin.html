@@ -26,38 +26,82 @@
       <select id="memberSelect" class="hidden"></select>
     </div>
 
+    <p class="mode-note" id="modeNote"></p>
+
     <section class="pixel-box admin-sec">
-      <h3>한 줄 소개 수정 (PUT)</h3>
-      <div class="row">
-        <input type="text" id="introInput">
-        <button class="pixel-btn" id="introSave">저장</button>
+      <h3>프로필</h3>
+      <div class="profile-grid">
+        <div class="avatar-edit">
+          <div class="avatar-preview" id="avatarPreview"></div>
+          <input type="file" id="avatarFile" accept="image/*" class="hidden">
+          <div class="row">
+            <button class="pixel-btn" id="avatarPick" type="button">사진 올리기</button>
+            <button class="pixel-btn" id="avatarClear" type="button">기본으로</button>
+          </div>
+          <p class="muted small" id="avatarMsg">사진이 없으면 성(姓)이 표시돼요.</p>
+        </div>
+        <div class="profile-fields">
+          <label class="field">한 줄 소개
+            <input type="text" id="introInput">
+          </label>
+          <div class="field">배경색
+            <div class="row color-row">
+              <input type="color" id="colorPicker" aria-label="색상 선택">
+              <label class="rgb">R <input type="number" id="rgbR" min="0" max="255"></label>
+              <label class="rgb">G <input type="number" id="rgbG" min="0" max="255"></label>
+              <label class="rgb">B <input type="number" id="rgbB" min="0" max="255"></label>
+              <label class="rgb hex">HEX <input type="text" id="hexInput" maxlength="7"></label>
+              <span class="swatch" id="colorSwatch"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="pixel-box admin-sec">
-      <h3>목표 체크리스트 (POST / DELETE)</h3>
+      <h3>Introduce · 스토리 타임라인</h3>
+      <div id="storyEdit" class="edit-list"></div>
+      <button class="pixel-btn" id="storyAdd" type="button">+ 단계 추가</button>
+    </section>
+
+    <section class="pixel-box admin-sec">
+      <h3>Introduce · 좋아하는 것</h3>
+      <div id="favEdit"></div>
+    </section>
+
+    <section class="pixel-box admin-sec">
+      <h3>Introduce · Deep 카드</h3>
+      <div id="deepEdit" class="edit-list"></div>
+    </section>
+
+    <section class="pixel-box admin-sec">
+      <h3>목표 체크리스트</h3>
       <ul id="goalAdminList" class="admin-list"></ul>
-      <div class="row">
+      <div class="row goal-add">
         <select id="goalTerm"><option>단기</option><option>중기</option><option>장기</option></select>
         <input type="text" id="goalText" placeholder="목표 내용">
-        <input type="date" id="goalDate">
-        <button class="pixel-btn" id="goalAdd">추가</button>
+        <span id="goalDateSlot"></span>
+        <button class="pixel-btn" id="goalAdd" type="button">추가</button>
       </div>
     </section>
 
     <section class="pixel-box admin-sec">
-      <h3>방명록 관리 (대댓글 POST / 삭제 DELETE)</h3>
+      <h3>방명록 관리</h3>
       <ul id="commentAdminList" class="admin-list"></ul>
     </section>
 
-    <section class="admin-sec">
-      <button class="pixel-btn danger" id="resetBtn">⟲ Reset Data</button>
-      <a class="pixel-btn" href="../메인/index.html?skip=1">메인으로</a>
+    <section class="admin-sec savebar">
+      <button class="pixel-btn danger" id="resetBtn" type="button">⟲ Reset Data</button>
+      <button class="pixel-btn save-btn" id="saveBtn" type="button">저장</button>
+      <a class="pixel-btn" id="introLink" href="../소개/story.html">내 소개로</a>
+      <span class="save-status" id="saveStatus" role="status"></span>
     </section>
   </div>
 
+  <script src="../그 외/config.js"></script>
   <script src="../그 외/data.js"></script>
   <script src="../그 외/common.js"></script>
+  <script src="datepicker.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

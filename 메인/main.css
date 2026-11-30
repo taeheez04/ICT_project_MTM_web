@@ -41,6 +41,8 @@
   font-size: 2.6rem; font-weight: bold;
   border: 4px solid #000;
 }
+.hero-card .avatar { overflow: hidden; }
+.hero-card .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hero-card .p-label { color: var(--card-color); font-size: 0.85rem; }
 .hero-card h2 { font-size: 1.3rem; margin: 4px 0; }
 .hero-card .intro { color: var(--muted); font-size: 0.85rem; min-height: 2.6em; }

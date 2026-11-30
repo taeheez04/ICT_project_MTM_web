@@ -85,17 +85,104 @@ const initialMembersData = {
 const MASTER_PASSWORD = "0000";
 const STORAGE_KEY = "mtmData";
 
-// localStorage에 있으면 불러오고, 없으면 초기값 저장
+// ===== 저장소: localStorage(캐시) + 공유 서버(Firebase Realtime Database REST) =====
+const REMOTE_ON = typeof MTM_DB_URL === "string" && MTM_DB_URL.trim() !== "";
+const REMOTE_BASE = REMOTE_ON ? MTM_DB_URL.trim().replace(/\/+$/, "") : "";
+let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
+
+// 키 순서와 상관없이 같은 내용이면 같은 문자열
+function stableStringify(v) {
+  if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
+  if (v && typeof v === "object") {
+    return "{" + Object.keys(v).sort().map(function (k) {
+      return JSON.stringify(k) + ":" + stableStringify(v[k]);
+    }).join(",") + "}";
+  }
+  return JSON.stringify(v);
+}
+
+// Firebase 는 빈 배열/빈 값을 저장하지 않으므로 불러올 때 기본 구조를 복원
+function normalizeMember(m, id) {
+  const base = initialMembersData[id];
+  const out = Object.assign({}, base, m);
+  out.contact = Object.assign({}, base.contact, m.contact || {});
+  ["story", "deep", "goals", "guestbook"].forEach(function (k) {
+    out[k] = Array.isArray(m[k]) ? m[k].filter(Boolean) : (m[k] === undefined ? base[k] : []);
+  });
+  out.favorites = {};
+  ["food", "music", "hobby"].forEach(function (c) {
+    const list = m.favorites && m.favorites[c];
+    out.favorites[c] = Array.isArray(list) ? list.filter(Boolean) : (m.favorites ? [] : base.favorites[c]);
+  });
+  out.guestbook.forEach(function (c) { c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : []; });
+  out.avatar = m.avatar || "";
+  out.futureVision = m.futureVision || base.futureVision;
+  return out;
+}
+function normalizeAll(d) {
+  const out = {};
+  for (const id of ["1", "2", "3"]) out[id] = normalizeMember((d && d[id]) || initialMembersData[id], id);
+  return out;
+}
+
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved) return JSON.parse(saved);
-  saveData(initialMembersData);
-  return JSON.parse(JSON.stringify(initialMembersData));
+  if (saved) return normalizeAll(JSON.parse(saved));
+  const fresh = JSON.parse(JSON.stringify(initialMembersData));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+  return fresh;
 }
+
+// 변경된 멤버만 서버에 PUT. 반환: Promise (로컬 모드면 즉시 완료)
 function saveData(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (!REMOTE_ON) return Promise.resolve({ remote: false });
+  const jobs = [];
+  for (const id of ["1", "2", "3"]) {
+    const snap = stableStringify(data[id]);
+    if (snap === syncedSnapshot[id]) continue;
+    jobs.push(
+      fetch(REMOTE_BASE + "/mtmData/" + id + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data[id])
+      }).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        syncedSnapshot[id] = snap;
+      })
+    );
+  }
+  return Promise.all(jobs).then(function () { return { remote: true }; });
 }
+
+// 초기값으로 되돌린 데이터를 반환(저장은 saveData 로 따로)
 function resetData() {
-  localStorage.removeItem(STORAGE_KEY);
-  return loadData();
+  return JSON.parse(JSON.stringify(initialMembersData));
 }
+
+// 페이지가 열릴 때 서버 데이터를 가져와 캐시와 다르면 갱신 후 새로고침
+window.mtmCanReload = function () { return true; };
+function syncRemote() {
+  if (!REMOTE_ON) return Promise.resolve(false);
+  return fetch(REMOTE_BASE + "/mtmData.json", { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (remote) {
+      if (!remote) { // 서버가 비어 있으면 현재 내용으로 채움
+        return saveData(loadData()).then(function () { return false; });
+      }
+      const merged = normalizeAll(remote);
+      for (const id of ["1", "2", "3"]) syncedSnapshot[id] = stableStringify(merged[id]);
+      const local = localStorage.getItem(STORAGE_KEY);
+      const changed = !local || stableStringify(normalizeAll(JSON.parse(local))) !== stableStringify(merged);
+      if (changed) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        if (window.mtmCanReload()) window.location.reload();
+      }
+      return changed;
+    })
+    .catch(function (err) { console.warn("[MTM] 서버 동기화 실패:", err); return false; });
+}
+window.mtmSyncReady = syncRemote();
