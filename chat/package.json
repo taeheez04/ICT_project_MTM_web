@@ -1,0 +1,16 @@
+{
+  "name": "mtm-chat",
+  "version": "1.0.0",
+  "description": "MTM 소통란 실시간 채팅 (express + socket.io)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "test": "node test-store.js"
+  },
+  "author": "MTM (김태희, 최민준, 최명준)",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
