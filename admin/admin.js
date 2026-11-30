@@ -1,69 +1,77 @@
-// ===== 숨은 관리자 페이지: 인증 + Sanitize + CRUD =====
+// ===== 숨은 관리자 페이지: 인증 + Sanitize + 편집 + 저장 =====
+// data 는 "작업본"입니다. 저장 버튼을 눌러야 localStorage 와 공유 서버에 반영됩니다.
 let data = loadData();
 let currentId = getMemberId();
 let isMaster = false;
+let panelOpen = false;
+let dirty = false;
+let newGoalDate = "";
+let failCount = 0; // [AI] 로그인 실패 횟수
 
-document.getElementById("loginTarget").textContent =
+// 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
+window.mtmCanReload = function () {
+  return !panelOpen;
+};
+
+const $ = function (id) {
+  return document.getElementById(id);
+};
+
+$("loginTarget").textContent =
   "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
 
-// [AI] 입력값 정리: HTML 태그 형태(<...>)만 지우고 앞뒤 공백 제거
-// 예전에는 ' " ; 까지 지워 "I'm" 같은 정상 문장이 바뀌는 문제가 있었음.
-// 화면에 출력할 때는 escapeHTML() 로 한 번 더 막으므로 XSS 는 이중 방어.
-function sanitize(str) {
+// 입력값 Sanitize: < > ' " ; -- 등 위험 문자 제거 (입력 중에는 공백을 자르지 않음)
+function cleanLive(str) {
   return String(str)
-    .replace(/<[^>]*>/g, "")
-    .trim();
+    .replace(/--/g, "")
+    .replace(/;/g, "")
+    .replace(/[<>]/g, "")
+    .replace(/['"]/g, "");
+}
+function sanitize(str) {
+  return cleanLive(str).trim();
 }
 
-// [AI] 비밀번호 3회 틀리면 30초 잠금
-const MAX_TRY = 3;
-const LOCK_SEC = 30;
-let failCount = 0;
-let locked = false;
+function markDirty() {
+  dirty = true;
+  $("saveBtn").classList.add("dirty");
+  setStatus("저장하지 않은 변경사항이 있어요.", "");
+}
+function setStatus(text, kind) {
+  const el = $("saveStatus");
+  el.textContent = text;
+  el.className = "save-status" + (kind ? " " + kind : "");
+}
 
 // [이벤트] onsubmit: 비밀번호 확인
-document.getElementById("loginForm").onsubmit = function (e) {
+$("loginForm").onsubmit = function (e) {
   e.preventDefault();
-  const warn = document.getElementById("loginWarn");
-  if (locked) {
-    warn.textContent = "잠시 잠겨 있어요. 조금 뒤 다시 시도하세요.";
-    return;
-  }
-  const pw = document.getElementById("pwInput").value;
+  const pw = $("pwInput").value;
   if (pw === MASTER_PASSWORD) {
     isMaster = true;
   } else if (pw !== data[currentId].password) {
-    failCount++;
-    warn.textContent =
-      "비밀번호가 틀렸습니다. (" + failCount + "/" + MAX_TRY + ")";
-    if (failCount >= MAX_TRY) lockLogin();
+    failCount++; // [AI] 실패 횟수 세기 → 3번이면 잠금 (admin-more.js)
+    $("pwInput").value = "";
+    if (failCount >= 3) return lockLogin();
+    $("loginWarn").textContent = "비밀번호가 틀렸습니다. (" + failCount + "/3)";
     return;
   }
-  document.getElementById("loginWrap").classList.add("hidden");
-  document.getElementById("panel").classList.remove("hidden");
+  failCount = 0;
+  $("loginWrap").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  panelOpen = true;
+  $("modeNote").textContent = REMOTE_ON
+    ? "저장하면 모든 방문자에게 반영돼요."
+    : "공유 서버가 설정되지 않아 이 브라우저에만 저장돼요. (common/config.js 참고)";
+  $("modeNote").classList.toggle("local", !REMOTE_ON);
   setupMemberSelect();
   renderAll();
 };
 
-// [AI] [BOM] setTimeout / clearTimeout: 일정 시간 로그인 잠금
-function lockLogin() {
-  locked = true;
-  const btn = document.querySelector("#loginForm button");
-  btn.disabled = true;
-  document.getElementById("loginWarn").textContent =
-    MAX_TRY + "회 틀려서 " + LOCK_SEC + "초 동안 잠깁니다.";
-  setTimeout(function () {
-    locked = false;
-    failCount = 0;
-    btn.disabled = false;
-    document.getElementById("loginWarn").textContent = "다시 입력하세요.";
-  }, LOCK_SEC * 1000);
-}
-
 // 마스터 로그인 시 멤버 전환 가능
 function setupMemberSelect() {
   if (!isMaster) return;
-  const sel = document.getElementById("memberSelect");
+  const sel = $("memberSelect");
   sel.classList.remove("hidden");
   for (const id of ["1", "2", "3"]) {
     const opt = document.createElement("option");
@@ -78,114 +86,377 @@ function setupMemberSelect() {
   };
 }
 
+// ---------- 공통 입력 헬퍼 ----------
+function textInput(obj, key, placeholder, cls) {
+  const el = document.createElement("input");
+  el.type = "text";
+  el.value = obj[key] || "";
+  if (placeholder) {
+    el.placeholder = placeholder;
+    el.setAttribute("aria-label", placeholder);
+  }
+  if (cls) el.className = cls;
+  el.oninput = function () {
+    obj[key] = cleanLive(this.value);
+    markDirty();
+  };
+  return el;
+}
+function areaInput(obj, key, placeholder, cls) {
+  const el = document.createElement("textarea");
+  el.value = obj[key] || "";
+  el.placeholder = placeholder;
+  el.setAttribute("aria-label", placeholder);
+  if (cls) el.className = cls;
+  el.oninput = function () {
+    obj[key] = cleanLive(this.value);
+    markDirty();
+  };
+  return el;
+}
+function smallBtn(label, cls, onclick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "pixel-btn " + (cls || "");
+  b.textContent = label;
+  b.onclick = onclick;
+  return b;
+}
+
 function renderAll() {
   const m = data[currentId];
   document.documentElement.style.setProperty("--member", m.color);
-  document.getElementById("adminName").textContent =
-    m.name + (isMaster ? " (MASTER)" : "");
-  document.getElementById("introInput").value = m.oneLineIntro; // GET
+  $("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
+  // 현재 선택한 멤버의 소개 창
+  $("introLink").href = "../story/story.html?id=" + currentId;
+  renderProfile();
+  renderStory();
+  renderFavorites();
+  renderDeep();
   renderGoals();
   renderComments();
-  renderEditIndex(); // [AI]
-  if (typeof renderMore === "function") renderMore(); // [AI] admin-more.js
+  renderMore(); // [AI] 기본 정보·미래 계획 (admin-more.js)
 }
 
-// PUT: 한 줄 소개 수정
-document.getElementById("introSave").addEventListener("click", function () {
-  const v = sanitize(document.getElementById("introInput").value);
-  if (!v) return alert("내용을 입력하세요.");
-  data[currentId].oneLineIntro = v;
-  saveData(data);
-  alert("저장되었습니다.");
-});
+// ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------
+function renderAvatarPreview() {
+  const m = data[currentId];
+  const box = $("avatarPreview");
+  box.innerHTML = "";
+  const src = safeImageSrc(m.avatar);
+  if (src) {
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = m.name + " 프로필 사진";
+    box.appendChild(img);
+  } else {
+    box.textContent = m.name.charAt(0);
+  }
+}
 
-// 목표 목록 (DELETE 는 removeChild 로 화면에서도 제거)
+function toHex(n) {
+  return Math.max(0, Math.min(255, n | 0))
+    .toString(16)
+    .padStart(2, "0");
+}
+function applyColor(hex) {
+  data[currentId].color = hex;
+  document.documentElement.style.setProperty("--member", hex);
+  $("colorPicker").value = hex;
+  $("hexInput").value = hex;
+  $("rgbR").value = parseInt(hex.substr(1, 2), 16);
+  $("rgbG").value = parseInt(hex.substr(3, 2), 16);
+  $("rgbB").value = parseInt(hex.substr(5, 2), 16);
+  $("colorSwatch").style.background = hex;
+  renderAvatarPreview();
+}
+
+function renderProfile() {
+  const m = data[currentId];
+  const intro = $("introInput");
+  intro.value = m.oneLineIntro;
+  intro.oninput = function () {
+    m.oneLineIntro = cleanLive(this.value);
+    markDirty();
+  };
+
+  applyColor(m.color);
+  $("colorPicker").oninput = function () {
+    applyColor(this.value);
+    markDirty();
+  };
+  ["rgbR", "rgbG", "rgbB"].forEach(function (id) {
+    $(id).oninput = function () {
+      const hex =
+        "#" +
+        toHex($("rgbR").value) +
+        toHex($("rgbG").value) +
+        toHex($("rgbB").value);
+      data[currentId].color = hex;
+      document.documentElement.style.setProperty("--member", hex);
+      $("colorPicker").value = hex;
+      $("hexInput").value = hex;
+      $("colorSwatch").style.background = hex;
+      renderAvatarPreview();
+      markDirty();
+    };
+  });
+  $("hexInput").oninput = function () {
+    let v = this.value.trim();
+    if (v[0] !== "#") v = "#" + v;
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      applyColor(v.toLowerCase());
+      markDirty();
+    }
+  };
+
+  renderAvatarPreview();
+  $("avatarMsg").textContent = "사진이 없으면 성(姓)이 표시돼요.";
+  $("avatarPick").onclick = function () {
+    $("avatarFile").click();
+  };
+  $("avatarFile").onchange = function () {
+    const file = this.files[0];
+    this.value = "";
+    if (!file) return;
+    resizeImageFile(file, 240)
+      .then(function (url) {
+        data[currentId].avatar = url;
+        renderAvatarPreview();
+        $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
+        markDirty();
+      })
+      .catch(function (err) {
+        $("avatarMsg").textContent = err.message;
+      });
+  };
+  $("avatarClear").onclick = function () {
+    data[currentId].avatar = "";
+    renderAvatarPreview();
+    $("avatarMsg").textContent = "기본 프로필(성)로 돌아갔어요.";
+    markDirty();
+  };
+}
+
+// ---------- Introduce: 스토리 ----------
+function renderStory() {
+  const box = $("storyEdit");
+  box.innerHTML = "";
+  const list = data[currentId].story;
+  list.forEach(function (s, i) {
+    const item = document.createElement("div");
+    item.className = "edit-item";
+    item.appendChild(textInput(s, "stage", "시기 (예: 초등학교)"));
+    item.appendChild(textInput(s, "year", "연도"));
+    const t = textInput(s, "title", "제목");
+    t.classList.add("wide");
+    item.appendChild(t);
+    const d = areaInput(s, "desc", "내용", "wide");
+    item.appendChild(d);
+    const act = document.createElement("div");
+    act.className = "item-actions";
+    act.appendChild(
+      smallBtn("삭제", "danger", function () {
+        list.splice(i, 1);
+        markDirty();
+        renderStory();
+      })
+    );
+    item.appendChild(act);
+    box.appendChild(item);
+  });
+  $("storyAdd").onclick = function () {
+    list.push({
+      stage: "새 단계",
+      year: String(new Date().getFullYear()),
+      title: "",
+      desc: ""
+    });
+    markDirty();
+    renderStory();
+  };
+}
+
+// ---------- Introduce: 좋아하는 것 ----------
+const FAV_LABEL = { food: "🍔 음식", music: "🎵 음악", hobby: "🎮 취미" };
+function renderFavorites() {
+  const box = $("favEdit");
+  box.innerHTML = "";
+  const favs = data[currentId].favorites;
+  Object.keys(FAV_LABEL).forEach(function (cat) {
+    const group = document.createElement("div");
+    group.className = "fav-group";
+    group.innerHTML = "<h4>" + FAV_LABEL[cat] + "</h4>";
+    const list = document.createElement("div");
+    list.className = "edit-list";
+    favs[cat].forEach(function (f, i) {
+      const item = document.createElement("div");
+      item.className = "edit-item";
+      item.appendChild(textInput(f, "title", "제목"));
+      item.appendChild(textInput(f, "desc", "설명"));
+
+      const act = document.createElement("div");
+      act.className = "item-actions";
+      const src = imageSrc(f.img); // [AI] 폴더 경로 사진도 미리보기
+      if (src) {
+        const th = document.createElement("img");
+        th.className = "thumb";
+        th.src = src;
+        th.alt = "";
+        act.appendChild(th);
+      }
+      const file = document.createElement("input");
+      file.type = "file";
+      file.accept = "image/*";
+      file.className = "hidden";
+      file.onchange = function () {
+        const fl = this.files[0];
+        if (!fl) return;
+        resizeImageFile(fl, 320)
+          .then(function (url) {
+            f.img = url;
+            markDirty();
+            renderFavorites();
+          })
+          .catch(function (err) {
+            alert(err.message);
+          });
+      };
+      act.appendChild(file);
+      act.appendChild(
+        smallBtn("사진 올리기", "", function () {
+          file.click();
+        })
+      );
+      if (f.img)
+        act.appendChild(
+          smallBtn("사진 빼기", "", function () {
+            f.img = "";
+            markDirty();
+            renderFavorites();
+          })
+        );
+      act.appendChild(
+        smallBtn("삭제", "danger", function () {
+          favs[cat].splice(i, 1);
+          markDirty();
+          renderFavorites();
+        })
+      );
+      item.appendChild(act);
+      list.appendChild(item);
+    });
+    group.appendChild(list);
+    group.appendChild(
+      smallBtn("+ 항목 추가", "", function () {
+        favs[cat].push({ title: "새 항목", desc: "", img: "" });
+        markDirty();
+        renderFavorites();
+      })
+    );
+    box.appendChild(group);
+  });
+}
+
+// ---------- Introduce: Deep 카드 ----------
+function renderDeep() {
+  const box = $("deepEdit");
+  box.innerHTML = "";
+  data[currentId].deep.forEach(function (d) {
+    const item = document.createElement("div");
+    item.className = "edit-item";
+    item.appendChild(textInput(d, "frontTitle", "앞면 제목"));
+    item.appendChild(textInput(d, "backTitle", "뒷면 제목"));
+    item.appendChild(areaInput(d, "frontText", "앞면 내용"));
+    item.appendChild(areaInput(d, "backText", "뒷면 내용"));
+    box.appendChild(item);
+  });
+}
+
+// ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
 function renderGoals() {
-  const ul = document.getElementById("goalAdminList");
+  const ul = $("goalAdminList");
   ul.innerHTML = "";
-  data[currentId].goals.forEach(function (g) {
+  const m = data[currentId];
+  m.goals.forEach(function (g) {
     const li = document.createElement("li");
 
-    // [AI] 달성 여부 체크 (PUT)
+    const term = document.createElement("select");
+    ["단기", "중기", "장기"].forEach(function (t) {
+      const o = new Option(t, t);
+      if (t === g.term) o.selected = true;
+      term.add(o);
+    });
+    term.onchange = function () {
+      g.term = this.value;
+      markDirty();
+    };
+    // [AI] 달성 체크 (미래 페이지 EXP 와 같은 checked 값)
     const check = document.createElement("input");
     check.type = "checkbox";
     check.checked = g.checked;
-    check.title = "달성 여부";
+    check.title = "달성";
     check.onchange = function () {
       g.checked = this.checked;
-      saveData(data);
+      markDirty();
     };
     li.appendChild(check);
+    li.appendChild(term);
 
-    const label = document.createElement("span");
-    label.innerHTML =
-      "[" +
-      escapeHTML(g.term) +
-      "] " +
-      escapeHTML(g.text) +
-      " · " +
-      escapeHTML(g.targetDate);
-    li.appendChild(label);
-
-    // [AI] 목표 수정 (PUT): [BOM] prompt() 로 새 내용 입력
-    const edit = document.createElement("button");
-    edit.className = "pixel-btn";
-    edit.textContent = "수정";
-    edit.onclick = function () {
-      const text = prompt("목표 내용", g.text);
-      if (text === null) return; // 취소
-      const date = prompt("목표 날짜 (YYYY-MM-DD)", g.targetDate);
-      if (date === null) return;
-      if (!sanitize(text) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        alert("내용과 날짜(예: 2027-06-01)를 올바르게 입력하세요.");
-        return;
-      }
-      g.text = sanitize(text);
-      g.targetDate = date;
-      saveData(data);
-      renderGoals();
-    };
-    li.appendChild(edit);
-
-    const del = document.createElement("button");
-    del.className = "pixel-btn danger";
-    del.textContent = "삭제";
-    del.onclick = function () {
-      // [AI] 삭제 전 확인 (댓글 삭제와 통일)
-      if (!confirm("이 목표를 삭제할까요?")) return;
-      data[currentId].goals = data[currentId].goals.filter(function (x) {
-        return x.id !== g.id;
-      });
-      saveData(data);
-      ul.removeChild(this.parentElement); // [DOM] removeChild + parentElement
-    };
-    li.appendChild(del);
+    const text = textInput(g, "text", "목표 내용", "goal-text");
+    li.appendChild(text);
+    li.appendChild(
+      createDatePicker(g.targetDate, function (v) {
+        g.targetDate = v;
+        markDirty();
+      })
+    );
+    li.appendChild(
+      smallBtn("삭제", "danger", function () {
+        m.goals = m.goals.filter(function (x) {
+          return x.id !== g.id;
+        });
+        markDirty();
+        renderGoals();
+      })
+    );
     ul.appendChild(li);
   });
+
+  const slot = $("goalDateSlot");
+  slot.innerHTML = "";
+  newGoalDate = "";
+  slot.appendChild(
+    createDatePicker("", function (v) {
+      newGoalDate = v;
+    })
+  );
 }
 
-// POST: 목표 추가
-document.getElementById("goalAdd").addEventListener("click", function () {
-  const text = sanitize(document.getElementById("goalText").value);
-  const date = document.getElementById("goalDate").value;
-  if (!text || !date) return alert("목표 내용과 날짜를 입력하세요.");
+$("goalAdd").addEventListener("click", function () {
+  const text = sanitize($("goalText").value);
+  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력하세요.");
   data[currentId].goals.push({
     id: "g" + Date.now(),
-    term: document.getElementById("goalTerm").value,
+    term: $("goalTerm").value,
     text: text,
-    targetDate: date,
+    targetDate: newGoalDate,
     checked: false
   });
-  saveData(data);
-  document.getElementById("goalText").value = "";
+  $("goalText").value = "";
+  markDirty();
   renderGoals();
 });
 
-// 방명록: 대댓글 POST / 삭제 DELETE
+// ---------- 방명록: 대댓글 / 삭제 ----------
 function renderComments() {
-  const ul = document.getElementById("commentAdminList");
+  const ul = $("commentAdminList");
   ul.innerHTML = "";
   const m = data[currentId];
+  if (!m.guestbook.length) {
+    ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
+    return;
+  }
   m.guestbook.forEach(function (c) {
     const li = document.createElement("li");
     li.innerHTML =
@@ -199,179 +470,94 @@ function renderComments() {
       " · 답글 " +
       c.replies.length +
       ")</small></span>";
+    li.appendChild(replyList(c)); // [AI] 답글 개별 삭제 (admin-more.js)
 
     const replyInput = document.createElement("input");
     replyInput.placeholder = "대댓글";
-    const replyBtn = document.createElement("button");
-    replyBtn.className = "pixel-btn";
-    replyBtn.textContent = "답글";
-    replyBtn.onclick = function () {
-      const v = sanitize(replyInput.value);
-      if (!v) return;
-      c.replies.push({
-        author: m.name,
-        content: v,
-        createdAt: new Date().toLocaleString()
-      });
-      saveData(data);
-      renderComments();
-    };
-    const del = document.createElement("button");
-    del.className = "pixel-btn danger";
-    del.textContent = "삭제";
-    del.onclick = function () {
-      if (!confirm("이 댓글을 영구 삭제할까요?")) return;
-      m.guestbook = m.guestbook.filter(function (x) {
-        return x.id !== c.id;
-      });
-      saveData(data);
-      ul.removeChild(this.parentElement);
-    };
-    // [AI] 소통란 숨김/보이기 (소통란의 숨기기 버튼과 같은 isHidden 값)
-    const hide = document.createElement("button");
-    hide.className = "pixel-btn";
-    hide.textContent = c.isHidden ? "보이기" : "숨기기";
-    hide.onclick = function () {
-      c.isHidden = !c.isHidden;
-      if (safeSave()) renderComments();
-    };
-
-    // [AI] 대댓글 개별 삭제
-    const replyBox = document.createElement("div");
-    replyBox.className = "reply-admin";
-    c.replies.forEach(function (r, i) {
-      const row = document.createElement("div");
-      row.textContent = "↳ " + r.author + ": " + r.content + " ";
-      const x = document.createElement("button");
-      x.className = "pixel-btn danger";
-      x.textContent = "x";
-      x.onclick = function () {
-        if (!confirm("이 답글을 삭제할까요?")) return;
-        c.replies.splice(i, 1);
-        if (safeSave()) renderComments();
-      };
-      row.appendChild(x);
-      replyBox.appendChild(row);
-    });
-
-    li.appendChild(replyBox);
     li.appendChild(replyInput);
-    li.appendChild(replyBtn);
-    li.appendChild(hide);
-    li.appendChild(del);
+    li.appendChild(
+      smallBtn("답글", "", function () {
+        const v = sanitize(replyInput.value);
+        if (!v) return;
+        c.replies.push({
+          author: m.name,
+          content: v,
+          createdAt: new Date().toLocaleString()
+        });
+        markDirty();
+        renderComments();
+      })
+    );
+    // [AI] 숨기기/보이기 (소통란의 숨기기 버튼과 같은 isHidden 값)
+    li.appendChild(
+      smallBtn(c.isHidden ? "보이기" : "숨기기", "", function () {
+        c.isHidden = !c.isHidden;
+        markDirty();
+        renderComments();
+      })
+    );
+    li.appendChild(
+      smallBtn("삭제", "danger", function () {
+        if (!confirm("이 댓글을 삭제할까요? (저장하면 영구 삭제)")) return;
+        m.guestbook = m.guestbook.filter(function (x) {
+          return x.id !== c.id;
+        });
+        markDirty();
+        renderComments();
+      })
+    );
     ul.appendChild(li);
   });
 }
 
-// ---------- [AI] 소개·미래 내용 수정 (PUT) ----------
-// 수정할 대상(editTarget)과 몇 번째 항목(editIndex)을 고르면
-// 해당 데이터의 칸들을 입력창으로 만들어 보여줌
-
-// 대상별로 어떤 칸을 수정할지 정의 (배열 + 객체)
-const EDIT_FIELDS = {
-  story: [
-    ["stage", "시기"],
-    ["year", "연도"],
-    ["title", "제목"],
-    ["desc", "내용"]
-  ],
-  food: [
-    ["title", "이름"],
-    ["desc", "설명"],
-    ["img", "이미지 경로"]
-  ],
-  music: [
-    ["title", "이름"],
-    ["desc", "설명"],
-    ["img", "이미지 경로"]
-  ],
-  hobby: [
-    ["title", "이름"],
-    ["desc", "설명"],
-    ["img", "이미지 경로"]
-  ],
-  deep: [
-    ["frontTitle", "앞면 제목"],
-    ["frontText", "앞면 내용"],
-    ["backTitle", "뒷면 제목"],
-    ["backText", "뒷면 내용"]
-  ],
-  vision: [
-    ["job", "직업"],
-    ["location", "사는 곳"],
-    ["routine", "하루 일과"],
-    ["letterToSelf", "미래의 나에게 편지"]
-  ]
-};
-
-// 선택한 대상의 실제 데이터 배열 찾기
-function getEditList(target) {
+// ---------- 저장 / 초기화 ----------
+$("saveBtn").addEventListener("click", function () {
   const m = data[currentId];
-  if (target === "story") return m.story;
-  if (target === "deep") return m.deep;
-  if (target === "vision") return [m.futureVision.businessCard];
-  return m.favorites[target]; // food / music / hobby
-}
-
-// 두 번째 select(몇 번째 항목) 채우기
-function renderEditIndex() {
-  const target = document.getElementById("editTarget").value;
-  const sel = document.getElementById("editIndex");
-  sel.innerHTML = "";
-  getEditList(target).forEach(function (item, i) {
-    const opt = document.createElement("option");
-    opt.value = i;
-    opt.textContent =
-      i + 1 + ". " + (item.title || item.frontTitle || item.job || "");
-    sel.appendChild(opt);
-  });
-  renderEditFields();
-}
-
-// 입력칸 만들기
-function renderEditFields() {
-  const target = document.getElementById("editTarget").value;
-  const index = Number(document.getElementById("editIndex").value);
-  const item = getEditList(target)[index];
-  const box = document.getElementById("editFields");
-  box.innerHTML = "";
-  EDIT_FIELDS[target].forEach(function (f) {
-    const label = document.createElement("label");
-    label.textContent = f[1];
-    const input = document.createElement(
-      f[0] === "desc" || f[0] === "letterToSelf" ? "textarea" : "input"
-    );
-    input.dataset.key = f[0];
-    input.value = item[f[0]] || "";
-    label.appendChild(input);
-    box.appendChild(label);
-    // [AI] 이미지 칸이면 사진 올리기 도구 붙이기 (admin-more.js)
-    if (f[0] === "img") addPhotoTools(box, input);
-  });
-}
-
-// [이벤트] onchange: 대상·항목을 바꾸면 입력칸 다시 그리기
-document.getElementById("editTarget").onchange = renderEditIndex;
-document.getElementById("editIndex").onchange = renderEditFields;
-
-document.getElementById("editSave").addEventListener("click", function () {
-  const target = document.getElementById("editTarget").value;
-  const index = Number(document.getElementById("editIndex").value);
-  const item = getEditList(target)[index];
-  const inputs = document
-    .getElementById("editFields")
-    .querySelectorAll("input, textarea");
-  for (const input of inputs) {
-    // [AI] 업로드한 사진(dataset.photo)이 있으면 그 값을 우선 사용
-    item[input.dataset.key] = sanitize(input.dataset.photo || input.value);
+  m.oneLineIntro = sanitize(m.oneLineIntro);
+  if (!m.oneLineIntro) {
+    setStatus("한 줄 소개를 입력하세요.", "err");
+    return;
   }
-  if (!safeSave()) return;
-  renderEditIndex();
-  alert("저장되었습니다.");
+  const extraErr = validateMore(); // [AI] 이름·연락처·연도 문구 검사
+  if (extraErr) {
+    setStatus(extraErr, "err");
+    return;
+  }
+  const btn = this;
+  btn.disabled = true;
+  setStatus("저장 중…", "");
+  saveData(data)
+    .then(function (r) {
+      dirty = false;
+      btn.classList.remove("dirty");
+      setStatus(
+        r.remote
+          ? "저장했어요. 모든 방문자에게 반영돼요."
+          : "이 브라우저에 저장했어요.",
+        "ok"
+      );
+    })
+    .catch(function (err) {
+      // 로컬 저장은 이미 끝난 상태. 서버만 실패한 경우를 알려줌
+      setStatus(
+        "저장하지 못했어요 (" + err.message + "). 다시 눌러 주세요.",
+        "err"
+      );
+    })
+    .then(function () {
+      btn.disabled = false;
+    });
 });
 
-// 데이터 초기화
-// [AI] confirm 한 번 대신: 위험 경고 → 재확인 → 비밀번호 입력 (admin-more.js)
-document.getElementById("resetBtn").addEventListener("click", function () {
+// [AI] confirm 한 번 대신: 위험 경고 → 재확인 → 비밀번호 (admin-more.js)
+$("resetBtn").addEventListener("click", function () {
   openResetModal();
+});
+
+// 저장하지 않고 나갈 때 경고
+window.addEventListener("beforeunload", function (e) {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
 });

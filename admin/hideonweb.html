@@ -26,103 +26,124 @@
       <select id="memberSelect" class="hidden"></select>
     </div>
 
+    <p class="mode-note" id="modeNote"></p>
+
     <section class="pixel-box admin-sec">
-      <h3>한 줄 소개 수정 (PUT)</h3>
-      <div class="row">
-        <input type="text" id="introInput">
-        <button class="pixel-btn" id="introSave">저장</button>
+      <h3>프로필</h3>
+      <div class="profile-grid">
+        <div class="avatar-edit">
+          <div class="avatar-preview" id="avatarPreview"></div>
+          <input type="file" id="avatarFile" accept="image/*" class="hidden">
+          <div class="row">
+            <button class="pixel-btn" id="avatarPick" type="button">
+              사진 올리기
+            </button>
+            <button class="pixel-btn" id="avatarClear" type="button">
+              기본으로
+            </button>
+          </div>
+          <p class="muted small" id="avatarMsg">사진이 없으면 성(姓)이 표시돼요.</p>
+        </div>
+        <div class="profile-fields">
+          <label class="field">한 줄 소개
+            <input type="text" id="introInput">
+          </label>
+          <div class="field">배경색
+            <div class="row color-row">
+              <input type="color" id="colorPicker" aria-label="색상 선택">
+              <label class="rgb">R
+                <input type="number" id="rgbR" min="0" max="255">
+              </label>
+              <label class="rgb">G
+                <input type="number" id="rgbG" min="0" max="255">
+              </label>
+              <label class="rgb">B
+                <input type="number" id="rgbB" min="0" max="255">
+              </label>
+              <label class="rgb hex">HEX
+                <input type="text" id="hexInput" maxlength="7">
+              </label>
+              <span class="swatch" id="colorSwatch"></span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- [AI] 기본 정보 + 대표 사진 -->
+    <!-- [AI] 기본 정보 (이름·닉네임·연락처 → 메인 카드·푸터) -->
     <section class="pixel-box admin-sec">
-      <h3>기본 정보·대표 사진 (PUT)</h3>
-      <div class="edit-fields">
-        <label>이름 <input type="text" id="infoName"></label>
-        <label>닉네임 <input type="text" id="infoNick"></label>
-        <label>대표 색 <input type="color" id="infoColor"></label>
-        <label>전화 <input type="text" id="infoPhone"></label>
-        <label>이메일 <input type="text" id="infoEmail"></label>
-        <label>GitHub 주소 <input type="text" id="infoGithub"></label>
-        <label>Instagram 주소 <input type="text" id="infoInsta"></label>
-      </div>
-      <div class="photo-tools">
-        <img id="avatarPreview" class="photo-preview" alt="">
-        <input type="file" id="avatarFile" accept="image/*">
-        <button class="pixel-btn danger" id="avatarClear">사진 지우기</button>
-      </div>
-      <button class="pixel-btn" id="infoSave">저장</button>
+      <h3>기본 정보 · 연락처</h3>
+      <div id="infoEdit" class="info-grid"></div>
     </section>
 
-    <!-- [AI] 스토리·좋아하는 것·Deep·10년 후 내용 수정 -->
     <section class="pixel-box admin-sec">
-      <h3>소개·미래 내용 수정 (PUT)</h3>
-      <div class="row">
-        <select id="editTarget">
-          <option value="story">스토리 (타임라인)</option>
-          <option value="food">좋아하는 것 · 음식</option>
-          <option value="music">좋아하는 것 · 음악</option>
-          <option value="hobby">좋아하는 것 · 취미</option>
-          <option value="deep">Deep 카드</option>
-          <option value="vision">10년 후 명함·편지</option>
-        </select>
-        <select id="editIndex"></select>
-      </div>
-      <div id="editFields" class="edit-fields"></div>
-      <div class="row">
-        <button class="pixel-btn" id="editSave">저장</button>
-        <button class="pixel-btn" id="editAdd">+ 항목 추가</button>
-        <button class="pixel-btn danger" id="editDel">선택 항목 삭제</button>
-      </div>
+      <h3>Introduce · 스토리 타임라인</h3>
+      <div id="storyEdit" class="edit-list"></div>
+      <button class="pixel-btn" id="storyAdd" type="button">+ 단계 추가</button>
     </section>
 
-    <!-- [AI] 10년 후 연도별 계획 (슬라이더 문구) -->
     <section class="pixel-box admin-sec">
-      <h3>미래 계획 · 연도별 문구 (POST / PUT / DELETE)</h3>
-      <p class="muted">슬라이더 범위는 2026~2036년입니다.</p>
-      <ul id="msAdminList" class="admin-list"></ul>
-      <div class="row">
+      <h3>Introduce · 좋아하는 것</h3>
+      <div id="favEdit"></div>
+    </section>
+
+    <section class="pixel-box admin-sec">
+      <h3>Introduce · Deep 카드</h3>
+      <div id="deepEdit" class="edit-list"></div>
+    </section>
+
+    <!-- [AI] 미래 계획 (미래 페이지의 연도 슬라이더·명함·편지) -->
+    <section class="pixel-box admin-sec">
+      <h3>Future · 10년 후 명함 · 연도별 계획</h3>
+      <div id="visionEdit"></div>
+      <div class="row goal-add">
         <input type="number" id="msYear" min="2026" max="2036"
           placeholder="연도">
         <input type="text" id="msText" placeholder="그 해의 계획">
-        <button class="pixel-btn" id="msAdd">추가·수정</button>
+        <button class="pixel-btn" id="msAdd" type="button">연도 추가</button>
       </div>
     </section>
 
     <section class="pixel-box admin-sec">
-      <h3>목표 체크리스트 (POST / PUT / DELETE)</h3>
+      <h3>목표 체크리스트</h3>
       <ul id="goalAdminList" class="admin-list"></ul>
-      <div class="row">
+      <div class="row goal-add">
         <select id="goalTerm">
           <option>단기</option><option>중기</option><option>장기</option>
         </select>
         <input type="text" id="goalText" placeholder="목표 내용">
-        <input type="date" id="goalDate">
-        <button class="pixel-btn" id="goalAdd">추가</button>
+        <span id="goalDateSlot"></span>
+        <button class="pixel-btn" id="goalAdd" type="button">추가</button>
       </div>
     </section>
 
     <section class="pixel-box admin-sec">
-      <h3>방명록 관리 (대댓글 POST / 삭제 DELETE)</h3>
+      <h3>방명록 관리</h3>
       <ul id="commentAdminList" class="admin-list"></ul>
     </section>
 
-    <!-- [AI] 내용 내보내기 / 가져오기 -->
+    <!-- [AI] 백업: Reset 전에 내 내용을 파일로 보관 -->
     <section class="pixel-box admin-sec">
-      <h3>내용 내보내기·가져오기</h3>
-      <p class="muted">
-        내보낸 파일 내용을 common/data.js 의 MEMBER_CONTENT 에 붙여 넣으면
-        모든 사람에게 보입니다. (방명록·비밀번호는 제외)
+      <h3>백업 · 내보내기 / 가져오기</h3>
+      <p class="muted small">
+        방명록·비밀번호는 빼고 내 내용만 JSON 파일로 저장합니다.
+        가져온 뒤 저장을 눌러야 반영돼요.
       </p>
       <div class="row">
-        <button class="pixel-btn" id="exportBtn">내보내기 (.json)</button>
+        <button class="pixel-btn" id="exportBtn" type="button">
+          내보내기 (.json)
+        </button>
         <input type="file" id="importFile" accept=".json,application/json">
       </div>
     </section>
 
-    <section class="admin-sec">
-      <button class="pixel-btn danger" id="resetBtn">⟲ Reset Data</button>
-      <a class="pixel-btn" href="../main/index.html?skip=1">메인으로</a>
+    <section class="admin-sec savebar">
+      <button class="pixel-btn danger" id="resetBtn" type="button">
+        ⟲ Reset Data
+      </button>
+      <button class="pixel-btn save-btn" id="saveBtn" type="button">저장</button>
+      <a class="pixel-btn" id="introLink" href="../story/story.html">내 소개로</a>
+      <span class="save-status" id="saveStatus" role="status"></span>
     </section>
   </div>
 
@@ -131,17 +152,18 @@
     <div class="pixel-box reset-box">
       <div id="resetStep1">
         <h2 class="danger-title">⚠ 위험: 데이터 초기화</h2>
-        <p>
-          되돌릴 수 없습니다. 아래 내용이 <b>모두 처음 값으로</b> 돌아갑니다.
-        </p>
+        <p>되돌릴 수 없습니다. 저장하면 아래 내용이 모두 처음 값으로
+          돌아갑니다.</p>
         <ul class="reset-list">
           <li>3명 전원의 소개·사진·취향·Deep·미래 계획·목표</li>
           <li>소통란 방명록과 답글 전체</li>
         </ul>
         <p class="muted">먼저 "내보내기"로 백업해 두는 것을 권장합니다.</p>
         <div class="row">
-          <button class="pixel-btn" id="resetCancel1">취소</button>
-          <button class="pixel-btn danger" id="resetNext">
+          <button class="pixel-btn" id="resetCancel1" type="button">
+            취소
+          </button>
+          <button class="pixel-btn danger" id="resetNext" type="button">
             그래도 초기화할래요
           </button>
         </div>
@@ -162,9 +184,12 @@
     </div>
   </div>
 
+  <script src="../common/config.js"></script>
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
+  <script src="datepicker.js"></script>
   <script src="admin.js"></script>
+  <!-- [AI] main 관리자에 없는 기능 (잠금·기본 정보·미래 계획·Reset 확인) -->
   <script src="admin-more.js"></script>
 </body>
 </html>

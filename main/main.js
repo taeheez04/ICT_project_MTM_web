@@ -45,10 +45,7 @@ function renderCards(data) {
     // [AI] escapeChar 대신 common.js 의 escapeHTML 로 통일
     card.innerHTML =
       '<div class="avatar">' +
-      // [AI] 관리자에서 올린 대표 사진이 있으면 이름 첫 글자 대신 표시
-      (m.avatar
-        ? '<img src="' + escapeHTML(m.avatar) + '" alt="">'
-        : escapeHTML(m.name.charAt(0))) +
+      avatarInner(m) +
       "</div>" +
       '<p class="p-label">' +
       escapeHTML(m.nickname) +
@@ -108,6 +105,18 @@ function renderCards(data) {
 }
 
 // [AI] 호버·클릭·키보드가 같이 쓰도록 기존 호버 코드를 함수로 분리
+// 프로필 사진이 있으면 사진, 없으면 이름 첫 글자 (main 브랜치에서 합침)
+function avatarInner(m) {
+  const src = imageSrc(m.avatar);
+  return src
+    ? '<img src="' +
+        escapeHTML(src) +
+        '" alt="' +
+        escapeHTML(m.name) +
+        ' 프로필 사진">'
+    : escapeHTML(m.name.charAt(0));
+}
+
 function focusCard(target) {
   const cards = document.getElementsByClassName("hero-card");
   for (const other of cards) {

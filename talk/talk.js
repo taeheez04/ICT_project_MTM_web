@@ -70,7 +70,10 @@ function renderComments() {
       hideBtn.addEventListener("click", function (e) {
         e.stopPropagation(); // 이벤트 버블링 방지
         c.isHidden = !c.isHidden;
-        saveData(data);
+        saveData(data).catch(function (err) {
+          // [AI] 서버(공유) 저장 실패 시 처리 안 된 오류가 나지 않게
+          console.warn("[MTM] 저장 실패:", err.message);
+        });
         renderComments();
       });
       head.appendChild(hideBtn);
@@ -188,10 +191,14 @@ form.onsubmit = function (e) {
     replies: []
   });
   // [AI] 저장 실패 시 방금 넣은 글을 빼고, 입력한 내용은 지우지 않음
-  if (!saveData(data)) {
+  if (!saveLocal(data)) {
     member.guestbook.pop();
     return;
   }
+  // 서버(공유) 저장 실패는 글쓰기를 막지 않고 콘솔에만 남김
+  pushRemote(data).catch(function (err) {
+    console.warn("[MTM] 서버 저장 실패:", err.message);
+  });
   lastPostTime = Date.now();
   localStorage.setItem(LAST_POST_KEY, String(lastPostTime)); // [AI]
   startCooldown();

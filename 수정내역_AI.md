@@ -78,16 +78,6 @@
 - **document.write**: 페이지 로딩이 끝난 뒤 현재 문서에 쓰면 내용이 지워지므로,
   새로 연 팝업 창에만 사용.
 
-## 관리자 확장 사용 순서 (팀원용)
-1. `admin/hideonweb.html?id=번호` → 비밀번호(멤버 `1111/2222/3333`)
-2. 각 구역에서 수정·저장 → 소개/미래/소통란 페이지에서 확인
-3. 맨 아래 "내보내기"로 `member-번호.json` 저장
-4. `common/data.js` 의 `MEMBER_CONTENT` 의 내 번호 칸에 JSON 내용을 붙여넣기
-5. 이미 접속한 브라우저는 관리자 하단 "Reset Data" 한 번 (방명록도 초기화됨)
-- 사진은 480px(대표 사진 320px) JPEG 로 줄여 저장. 용량이 크면 저장 실패 안내가 뜸.
-- 사진을 코드에 넣을 때 JSON 이 매우 길어지므로, 제출용은 `common/img/`
-  에 파일을 넣고 "이미지 경로"에 적는 방식을 추천.
-
 ## Reset 실수 방지
 - "Reset Data" → ⚠ 위험 경고 창(무엇이 지워지는지 표시, 기본 선택은 취소)
   → "그래도 초기화할래요" → 로그인한 비밀번호 입력 → 초기화
@@ -99,3 +89,21 @@
   → `saveData()` 가 실패를 잡아 안내하고, 글과 입력 내용은 유지
 - 관리자에서 2026년 미래 문구를 지우면 미래 페이지 문구·명함이 빈칸이던 문제
   → 가장 이른 연도 문구로 대신 표시
+
+## main 합치기 (claude/merge-main, 26-12-01)
+main 에 먼저 들어간 PR #4(관리자 편집·달력·공유 저장)와 PR #5(Firebase 연결)를
+영문 폴더 구조로 옮겨 합침. main 쪽 관리자를 기준으로 하고 겹치는 AI 기능은 정리.
+
+| 구분 | 처리 |
+| --- | --- |
+| 관리자 기본 | main 의 admin.js·admin.css (작업본 → 저장 버튼, Firebase 공유) 사용 |
+| 정리(삭제)한 AI 기능 | 사진 업로드(readPhoto) → main 의 `resizeImageFile`, 스토리·취향·Deep 편집(EDIT_FIELDS) → main 편집 화면, `MEMBER_CONTENT`(코드에 붙여넣어 공유) → Firebase 가 대신함 |
+| 남긴 AI 기능 (`admin-more.js`) | 로그인 3회 잠금, 이름·닉네임·연락처, 10년 후 명함·편지·연도 문구, 방명록 숨기기·답글 삭제, 목표 달성 체크, 백업 내보내기/가져오기, Reset 경고·비밀번호 확인 — 모두 main 방식(저장 버튼)에 맞춤 |
+| data.js | main 의 Firebase 동기화 + `saveLocal`(저장 공간 초과 안내)·`pushRemote` 분리 |
+| 버그 수정 | main 의 `safeImageSrc` 가 폴더 경로 사진(`../common/img/…`)을 막던 문제 → `imageSrc()` 추가 / chat 서버가 새 data.js 를 못 읽던 문제(window 없음) / 서버 저장 실패 시 처리 안 된 Promise 오류 |
+| 경로 | `그 외/config.js` → `common/config.js` 등, 모든 페이지에 config.js 연결 |
+
+### 데이터 수정 순서 (합친 뒤)
+1. `admin/hideonweb.html?id=번호` → 비밀번호
+2. 고치고 **저장** → Firebase 에 올라가 모든 방문자에게 반영
+3. Reset 하기 전에는 "내보내기"로 백업 권장

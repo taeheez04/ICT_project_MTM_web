@@ -83,7 +83,9 @@ function loadMembers() {
   const vm = require("vm");
   const fs = require("fs");
   const file = path.join(__dirname, "..", "common", "data.js");
-  const ctx = {};
+  // data.js 가 브라우저용 window 를 쓰므로 빈 window 를 넣어 줌
+  // (MTM_DB_URL 이 없으니 서버 동기화는 꺼진 상태로 실행됨)
+  const ctx = { window: {} };
   try {
     const code = fs.readFileSync(file, "utf8");
     vm.runInNewContext(code + "\nthis.m = initialMembersData;", ctx);

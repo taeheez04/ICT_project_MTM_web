@@ -54,7 +54,10 @@ function renderGoals() {
     li.querySelector("input").onchange = function () {
       g.checked = this.checked;
       this.parentElement.classList.toggle("done", this.checked);
-      saveData(data);
+      saveData(data).catch(function (err) {
+        // [AI] 서버(공유) 저장 실패 시 처리 안 된 오류가 나지 않게
+        console.warn("[MTM] 저장 실패:", err.message);
+      });
       updateExp();
     };
     ul.appendChild(li);

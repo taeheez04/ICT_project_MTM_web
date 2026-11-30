@@ -46,9 +46,10 @@ const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
 function preloadImages() {
   for (const cat in member.favorites) {
     member.favorites[cat].forEach(function (item) {
-      if (item.img) {
+      const src = imageSrc(item.img); // 안전한 주소만
+      if (src) {
         const img = new Image();
-        img.src = item.img;
+        img.src = src;
       }
     });
   }
@@ -57,6 +58,13 @@ function preloadImages() {
 function renderFav() {
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
+  // 관리자에서 항목을 모두 지운 경우 안내 문구 (main 브랜치에서 합침)
+  if (!item) {
+    document.getElementById("favCard").innerHTML =
+      '<p class="muted">아직 등록된 항목이 없어요.</p>';
+    document.getElementById("dots").innerHTML = "";
+    return;
+  }
   // [AI] 이미지가 있어도 먼저 아이콘을 보여주고, 로딩이 끝나면 교체
   document.getElementById("favCard").innerHTML =
     '<div class="fav-img" id="favImg">' +
@@ -68,7 +76,8 @@ function renderFav() {
     '<p class="muted">' +
     escapeHTML(item.desc) +
     "</p>";
-  if (item.img) loadFavImage(item.img);
+  const src = imageSrc(item.img);
+  if (src) loadFavImage(src);
 
   // 인디케이터 점
   const dots = document.getElementById("dots");
@@ -97,11 +106,13 @@ function setupFavorites() {
   }
   document.getElementById("prevBtn").addEventListener("click", function () {
     const len = member.favorites[currentCat].length;
+    if (!len) return;
     currentIdx = (currentIdx - 1 + len) % len;
     renderFav();
   });
   document.getElementById("nextBtn").addEventListener("click", function () {
     const len = member.favorites[currentCat].length;
+    if (!len) return;
     currentIdx = (currentIdx + 1) % len;
     renderFav();
   });
