@@ -1,72 +1,73 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MTM · Introduce</title>
-  <link rel="stylesheet" href="../common/common.css">
-  <link rel="stylesheet" href="introduce.css">
-</head>
-<body>
-  <header id="gnb"></header>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MTM · Introduce</title>
+    <link rel="stylesheet" href="../common/common.css" />
+    <link rel="stylesheet" href="introduce.css" />
+  </head>
+  <body>
+    <header id="gnb"></header>
 
-  <div class="container">
-    <!-- [AI] 소개 안 하위 메뉴: 메모장 "상단에 눌러서 옮길 수 있게" -->
-    <nav class="sub-nav" id="subNav">
-      <button class="pixel-btn" data-target="story">📜 Story</button>
-      <button class="pixel-btn" data-target="favorites">💖 Favorites</button>
-      <button class="pixel-btn" data-target="deep">🃏 Personal 특징</button>
-    </nav>
+    <div class="container">
+      <!-- [AI] 소개 안 하위 메뉴: 메모장 "상단에 눌러서 옮길 수 있게" -->
+      <nav class="sub-nav" id="subNav">
+        <button class="pixel-btn" data-target="story">📜 Story</button>
+        <button class="pixel-btn" data-target="favorites">💖 Favorites</button>
+        <button class="pixel-btn" data-target="deep">🃏 Personal 특징</button>
+      </nav>
 
-    <!-- 서브 섹션 1: 스토리 -->
-    <section class="section" id="story">
-      <h2 class="section-title">STORY · 생애 타임라인</h2>
-      <ol class="timeline" id="timeline"></ol>
-    </section>
+      <!-- 서브 섹션 1: 스토리 -->
+      <section class="section" id="story">
+        <h2 class="section-title">STORY · 생애 타임라인</h2>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
 
-    <!-- 서브 섹션 2: 좋아하는 것 -->
-    <section class="section" id="favorites">
-      <h2 class="section-title">FAVORITES · 좋아하는 것</h2>
-      <div class="fav-tabs">
-        <button class="pixel-btn fav-tab active" data-cat="food">🍔 음식</button>
-        <button class="pixel-btn fav-tab" data-cat="music">🎵 음악</button>
-        <button class="pixel-btn fav-tab" data-cat="hobby">🎮 취미</button>
-      </div>
-      <div class="carousel">
-        <button class="pixel-btn" id="prevBtn">&lt;</button>
-        <div class="pixel-box fav-card" id="favCard"></div>
-        <button class="pixel-btn" id="nextBtn">&gt;</button>
-      </div>
-      <div class="dots" id="dots"></div>
-      <!-- [AI] 우클릭 금지 안내 문구 자리 -->
-      <p class="muted fav-msg" id="favMsg"></p>
-    </section>
+      <!-- 서브 섹션 2: 좋아하는 것 -->
+      <section class="section" id="favorites">
+        <h2 class="section-title">FAVORITES · 좋아하는 것</h2>
+        <div class="fav-tabs">
+          <button class="pixel-btn fav-tab active" data-cat="food">
+            🍔 음식
+          </button>
+          <button class="pixel-btn fav-tab" data-cat="music">🎵 음악</button>
+          <button class="pixel-btn fav-tab" data-cat="hobby">🎮 취미</button>
+        </div>
+        <div class="carousel">
+          <button class="pixel-btn" id="prevBtn">&lt;</button>
+          <div class="pixel-box fav-card" id="favCard"></div>
+          <button class="pixel-btn" id="nextBtn">&gt;</button>
+        </div>
+        <div class="dots" id="dots"></div>
+        <!-- [AI] 우클릭 금지 안내 문구 자리 -->
+        <p class="muted fav-msg" id="favMsg"></p>
+      </section>
 
-    <!-- 서브 섹션 3: Deep 한 나 -->
-    <section class="section" id="deep">
-      <h2 class="section-title">PERSONAL 특징 · 카드를 눌러 뒤집기</h2>
-      <div class="deep-grid" id="deepGrid"></div>
-    </section>
-  </div>
+      <!-- 서브 섹션 3: Deep 한 나 -->
+      <section class="section" id="deep">
+        <h2 class="section-title">PERSONAL · 특징</h2>
+        <div class="deep-grid" id="deepGrid"></div>
+      </section>
+    </div>
 
-  <footer id="footer"></footer>
+    <footer id="footer"></footer>
 
-  <!-- [AI] 스토리 한 칸의 모양 (사진란 포함)
-       사진이 있으면 사진 → 글 순서, 없으면 JS 가 사진란을 지워 글만 보임 -->
-  <template id="tlTemplate">
-    <li class="tl-node">
-      <p class="stage"></p>
-      <div class="pixel-box detail">
-        <img class="tl-photo" alt="">
-        <h3 class="tl-title"></h3>
-        <p class="tl-desc"></p>
-      </div>
-    </li>
-  </template>
+    <!-- [AI] 스토리 한 칸의 모양 (사진란 포함) 사진이 있으면 사진 → 글 순서, 없으면 JS 가 사진란을 지워 글만 보임 -->
+    <template id="tlTemplate">
+      <li class="tl-node">
+        <p class="stage"></p>
+        <div class="pixel-box detail">
+          <img class="tl-photo" alt="" />
+          <h3 class="tl-title"></h3>
+          <p class="tl-desc"></p>
+        </div>
+      </li>
+    </template>
 
-  <script src="../common/config.js"></script>
-  <script src="../common/data.js"></script>
-  <script src="../common/common.js"></script>
-  <script src="introduce.js"></script>
-</body>
+    <script src="../common/config.js"></script>
+    <script src="../common/data.js"></script>
+    <script src="../common/common.js"></script>
+    <script src="introduce.js"></script>
+  </body>
 </html>
