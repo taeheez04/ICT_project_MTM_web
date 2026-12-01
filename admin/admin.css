@@ -430,3 +430,11 @@ textarea:focus-visible {
   color: var(--member);
   font-size: 0.85rem;
 }
+
+/* [AI] 서버가 닫혔거나 주인이 아니면 누를 수 없는 버튼으로 보이게 */
+.upload-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}

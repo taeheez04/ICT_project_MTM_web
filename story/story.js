@@ -5,20 +5,26 @@ const member = page.member;
 // ---------- 1. 스토리 타임라인 ----------
 function renderTimeline() {
   const ol = document.getElementById("timeline");
+  // [AI] HTML 의 <template> 을 복사(cloneNode)해서 한 칸씩 채움
+  const tpl = document.getElementById("tlTemplate");
   member.story.forEach(function (s) {
-    const li = document.createElement("li");
-    li.className = "tl-node";
-    li.innerHTML =
-      '<p class="stage">' +
-      escapeHTML(s.stage) +
-      " · " +
-      escapeHTML(s.year) +
-      "</p>" +
-      '<div class="pixel-box detail"><h3>' +
-      escapeHTML(s.title) +
-      "</h3><p>" +
-      escapeHTML(s.desc) +
-      "</p></div>";
+    const li = tpl.content.firstElementChild.cloneNode(true);
+    li.querySelector(".stage").textContent = s.stage + " · " + s.year;
+    li.querySelector(".tl-title").textContent = s.title;
+    li.querySelector(".tl-desc").textContent = s.desc;
+    // [AI] 사진란: 사진이 없으면 지워서 빈칸이 생기지 않게
+    const img = li.querySelector(".tl-photo");
+    const src = imageSrc(s.img);
+    if (src) {
+      img.src = src;
+      img.alt = s.stage + " 사진";
+      // 서버가 꺼져 사진을 못 받으면 그때도 지움 → 글만 보임
+      img.onerror = function () {
+        img.remove();
+      };
+    } else {
+      img.remove();
+    }
     ol.appendChild(li);
   });
 }

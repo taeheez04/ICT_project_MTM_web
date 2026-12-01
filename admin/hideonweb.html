@@ -35,7 +35,9 @@
           <div class="avatar-preview" id="avatarPreview"></div>
           <input type="file" id="avatarFile" accept="image/*" class="hidden">
           <div class="row">
-            <button class="pixel-btn" id="avatarPick" type="button">
+            <!-- [AI] upload-btn: 서버가 닫히면 503 표시로 막힘 -->
+            <button class="pixel-btn upload-btn" id="avatarPick" type="button"
+              data-label="사진 올리기">
               사진 올리기
             </button>
             <button class="pixel-btn" id="avatarClear" type="button">
@@ -84,14 +86,8 @@
 
     <!-- [AI] 파일 서버: 사진·음악 (페이지 주인만 업로드·삭제) -->
     <section class="pixel-box admin-sec">
-      <h3>내 파일 · 사진 / 음악 (파일 서버)</h3>
+      <h3>내 파일 · 등록한 사진 / 음악 (파일 서버)</h3>
       <p class="muted small" id="fileNote"></p>
-      <div class="row file-add">
-        <input type="file" id="fileInput" accept="image/*,audio/*">
-        <button class="pixel-btn" id="fileUpload" type="button">
-          서버에 올리기
-        </button>
-      </div>
       <ul id="fileList" class="admin-list file-list"></ul>
     </section>
 

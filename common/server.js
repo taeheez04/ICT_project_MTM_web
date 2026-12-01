@@ -21,10 +21,11 @@ function fileUrl(path) {
 }
 
 // [fetch + Promise] 서버가 켜져 있는지 확인 (1.5초 안에 대답 없으면 꺼짐)
+// force=true 면 저장된 결과를 쓰지 않고 다시 물어봄 (관리자 업로드 직전)
 let serverCheck = null;
-function checkServer() {
+function checkServer(force) {
   if (!onServerPage()) return Promise.resolve(false);
-  if (serverCheck) return serverCheck; // 한 페이지에서 한 번만 확인
+  if (serverCheck && !force) return serverCheck; // 보통은 한 번만 확인
   const ctrl = new AbortController();
   const timer = setTimeout(function () {
     ctrl.abort();

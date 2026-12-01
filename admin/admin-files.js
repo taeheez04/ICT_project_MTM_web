@@ -1,38 +1,112 @@
 // ===== [AI] 관리자: 파일 서버 + 후기 실시간 알림 =====
 // - 사진·음악 업로드는 페이지 주인 계정만 (마스터 0000 은 불가)
 // - 서버가 켜져 있으면 server/uploads 에 저장하고 base 에는 주소만 저장
-// - 서버가 꺼져 있으면 사진만 예전처럼 작게 줄여 base 에 저장, 음악은 불가
+// - 서버가 닫혀 있으면 모든 '사진·자료 올리기' 버튼을 503 표시로 막음
 // - socket.io: 새 후기 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
 let adminSocket = null;
 let joinedRoom = "";
+let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
 
-// 업로드 공통 → Promise<{ url, kind }>
+// 서버가 응답하지 않을 때 보여 줄 표시
+// 404 는 "서버는 켜져 있는데 주소가 없음"이라, 서버가 아예 닫힌 경우에는
+// HTTP 503(Service Unavailable, 서비스 이용 불가)으로 표시
+const CLOSED_TEXT = "⚠ 서버 닫힘 (503)";
+const CLOSED_HELP =
+  "파일 서버가 닫혀 있어요 (503). server 폴더에서 npm start 후 " +
+  "http://localhost:5000 으로 다시 여세요.";
+
+// 업로드 버튼 1개의 상태: 마스터·서버 닫힘이면 누를 수 없게
+function applyUploadState(btn) {
+  const label = btn.dataset.label;
+  if (isMaster) {
+    btn.disabled = true;
+    btn.textContent = label;
+    btn.title = "파일 등록은 페이지 주인 계정으로만 할 수 있어요.";
+  } else if (serverOn !== true) {
+    btn.disabled = true;
+    btn.textContent = serverOn === null ? "서버 확인 중…" : CLOSED_TEXT;
+    btn.title = serverOn === null ? "" : CLOSED_HELP;
+  } else {
+    btn.disabled = false;
+    btn.textContent = label;
+    btn.title = "";
+  }
+}
+function refreshUploadButtons() {
+  document.querySelectorAll(".upload-btn").forEach(applyUploadState);
+}
+
+// 서버 상태를 다시 확인하고 버튼들에 반영 → Promise<boolean>
+function updateServerState() {
+  return checkServer(true).then(function (on) {
+    serverOn = on;
+    refreshUploadButtons();
+    return on;
+  });
+}
+
+// [AI] 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
+// accept: "image/*" 또는 "image/*,audio/*"
+// onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
+function uploadBtn(label, accept, photoSize, onDone) {
+  const wrap = document.createElement("span");
+  const file = document.createElement("input");
+  file.type = "file";
+  file.accept = accept;
+  file.className = "hidden";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "pixel-btn upload-btn";
+  btn.dataset.label = label;
+  btn.onclick = function () {
+    file.click();
+  };
+  file.onchange = function () {
+    const fl = this.files[0];
+    this.value = "";
+    if (!fl) return;
+    btn.disabled = true;
+    btn.textContent = "올리는 중…";
+    adminUpload(fl, photoSize)
+      .then(onDone)
+      .catch(function (err) {
+        alert(err.message);
+      })
+      .then(function () {
+        applyUploadState(btn);
+      });
+  };
+  applyUploadState(btn);
+  wrap.appendChild(file);
+  wrap.appendChild(btn);
+  return wrap;
+}
+
+// 업로드 공통 → Promise<{ url, kind }>  (서버가 닫혀 있으면 올리지 않음)
 function adminUpload(file, photoSize) {
   if (isMaster) {
     return Promise.reject(
-      new Error("파일 업로드는 페이지 주인 계정으로 로그인해야 해요.")
+      new Error("파일 등록은 페이지 주인 계정으로 로그인해야 해요.")
     );
   }
-  return checkServer().then(function (on) {
-    if (on) {
-      // 서버에는 조금 더 큰 사진으로 (base 용량 걱정이 없으므로)
-      return uploadFile(currentId, ownerPassword, file, photoSize * 2).then(
-        function (f) {
-          renderFiles();
-          return f;
+  return updateServerState().then(function (on) {
+    if (!on) throw new Error(CLOSED_HELP);
+    return uploadFile(currentId, ownerPassword, file, photoSize * 2)
+      .then(function (f) {
+        renderFiles();
+        return f;
+      })
+      .catch(function (err) {
+        // 올리는 도중 서버가 꺼진 경우(fetch 자체 실패)
+        if (err instanceof TypeError) {
+          serverOn = false;
+          refreshUploadButtons();
+          throw new Error(CLOSED_HELP);
         }
-      );
-    }
-    if (/^image\//.test(file.type)) {
-      return resizeImageFile(file, photoSize).then(function (url) {
-        return { url: url, kind: "image", local: true };
+        throw err;
       });
-    }
-    throw new Error(
-      "음악은 파일 서버를 켜고 " + MTM_SERVER + " 로 열었을 때 올릴 수 있어요."
-    );
   });
 }
 
@@ -41,6 +115,9 @@ function usagesOf(url) {
   const m = data[currentId];
   const out = [];
   if (m.avatar === url) out.push({ obj: m, key: "avatar", label: "프로필" });
+  m.story.forEach(function (st) {
+    if (st.img === url) out.push({ obj: st, key: "img", label: st.stage });
+  });
   ["food", "music", "hobby"].forEach(function (cat) {
     m.favorites[cat].forEach(function (f) {
       ["img", "audio"].forEach(function (key) {
@@ -57,40 +134,36 @@ function sizeText(bytes) {
     : Math.ceil(bytes / 1024) + "KB";
 }
 
-// [GET] 서버 파일 목록 그리기
+// [GET] 서버 파일 목록 그리기 (등록은 각 항목의 "자료 올리기"에서)
 function renderFiles() {
   joinAdminRoom();
   const note = $("fileNote");
   const ul = $("fileList");
-  const canUse = !isMaster;
-  $("fileInput").disabled = !canUse;
-  $("fileUpload").disabled = !canUse;
   ul.innerHTML = "";
-  if (!canUse) {
+  if (isMaster) {
     note.textContent =
-      "파일 업로드·삭제는 페이지 주인 계정(멤버 비밀번호)으로만 할 수 있어요.";
+      "파일 등록·삭제는 페이지 주인 계정(멤버 비밀번호)으로만 할 수 있어요.";
+    refreshUploadButtons();
     return;
   }
-  checkServer().then(function (on) {
+  updateServerState().then(function (on) {
     if (!on) {
       note.textContent = onServerPage()
-        ? "⚠ 파일 서버가 꺼져 있어요. server 폴더에서 npm start 후 " +
-          "새로고침하세요. (사진은 서버 없이도 작게 저장돼요)"
-        : "⚠ 파일 기능은 서버를 켜고 " +
+        ? CLOSED_HELP
+        : "⚠ 파일 등록은 서버를 켜고 " +
           MTM_SERVER +
-          "/admin/hideonweb.html 로 열어야 써요. (사진은 지금도 작게 저장돼요)";
-      $("fileUpload").disabled = true;
+          "/admin/hideonweb.html 로 열어야 할 수 있어요. (503)";
       return;
     }
     note.textContent =
-      "🟢 파일 서버 연결됨 · 사진(jpg·png·gif·webp)·음악(mp3·m4a·wav·ogg), " +
-      "10MB 이하. 올린 파일은 프로필·좋아하는 것에서 고를 수 있어요.";
+      "🟢 파일 서버 연결됨 · 프로필, 스토리, 좋아하는 것의 " +
+      "'사진·자료 올리기'로 등록한 파일이 여기 모여요. (10MB 이하)";
     listFiles(currentId)
       .then(function (files) {
         ul.innerHTML = "";
         if (!files.length) {
           ul.innerHTML =
-            '<li><span class="muted">올린 파일이 없어요.</span></li>';
+            '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
         }
         files.forEach(function (f) {
           ul.appendChild(fileItem(f));
@@ -165,29 +238,6 @@ function fileItem(f) {
   );
   return li;
 }
-
-// 직접 올리기 (프로필·좋아하는 것에 쓰기 전에 미리 올려 둘 때)
-$("fileUpload").addEventListener("click", function () {
-  const file = $("fileInput").files[0];
-  if (!file) return alert("파일을 골라 주세요.");
-  const btn = this;
-  btn.disabled = true;
-  checkServer()
-    .then(function (on) {
-      if (!on) throw new Error("파일 서버가 꺼져 있어요.");
-      return uploadFile(currentId, ownerPassword, file, 640);
-    })
-    .then(function () {
-      $("fileInput").value = "";
-      renderFiles();
-    })
-    .catch(function (err) {
-      alert("올리지 못했어요: " + err.message);
-    })
-    .then(function () {
-      btn.disabled = false;
-    });
-});
 
 // ---------- socket.io ----------
 // 관리자 화면이 보고 있는 멤버의 방에 들어가기 (마스터가 멤버를 바꾸면 다시)

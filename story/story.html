@@ -55,6 +55,19 @@
 
   <footer id="footer"></footer>
 
+  <!-- [AI] 스토리 한 칸의 모양 (사진란 포함)
+       사진이 있으면 사진 → 글 순서, 없으면 JS 가 사진란을 지워 글만 보임 -->
+  <template id="tlTemplate">
+    <li class="tl-node">
+      <p class="stage"></p>
+      <div class="pixel-box detail">
+        <img class="tl-photo" alt="">
+        <h3 class="tl-title"></h3>
+        <p class="tl-desc"></p>
+      </div>
+    </li>
+  </template>
+
   <script src="../common/config.js"></script>
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>

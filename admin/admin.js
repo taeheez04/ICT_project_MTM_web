@@ -261,6 +261,31 @@ function renderStory() {
     item.appendChild(d);
     const act = document.createElement("div");
     act.className = "item-actions";
+    // [AI] 스토리 사진 (초·중·고 각 단계마다): 미리보기 + 올리기 + 빼기
+    const src = imageSrc(s.img);
+    if (src) {
+      const th = document.createElement("img");
+      th.className = "thumb";
+      th.src = src;
+      th.alt = "";
+      act.appendChild(th);
+    }
+    act.appendChild(
+      uploadBtn("사진 올리기", "image/*", 480, function (up) {
+        if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
+        s.img = up.url;
+        markDirty();
+        renderStory();
+      }),
+    );
+    if (s.img)
+      act.appendChild(
+        smallBtn("사진 빼기", "", function () {
+          s.img = "";
+          markDirty();
+          renderStory();
+        }),
+      );
     act.appendChild(
       smallBtn("삭제", "danger", function () {
         list.splice(i, 1);
@@ -277,6 +302,7 @@ function renderStory() {
       year: String(new Date().getFullYear()),
       title: "",
       desc: "",
+      img: "", // [AI] 스토리 사진
     });
     markDirty();
     renderStory();
@@ -321,30 +347,13 @@ function renderFavorites() {
         au.src = aSrc;
         act.appendChild(au);
       }
-      const file = document.createElement("input");
-      file.type = "file";
-      file.accept = "image/*,audio/*"; // [AI] 사진 또는 음악
-      file.className = "hidden";
-      file.onchange = function () {
-        const fl = this.files[0];
-        this.value = "";
-        if (!fl) return;
-        // [AI] 파일 서버에 올리고, 사진은 img / 음악은 audio 에 주소 저장
-        adminUpload(fl, 320)
-          .then(function (up) {
-            if (up.kind === "audio") f.audio = up.url;
-            else f.img = up.url;
-            markDirty();
-            renderFavorites();
-          })
-          .catch(function (err) {
-            alert(err.message);
-          });
-      };
-      act.appendChild(file);
+      // [AI] 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
-        smallBtn("자료 올리기", "", function () {
-          file.click();
+        uploadBtn("자료 올리기", "image/*,audio/*", 320, function (up) {
+          if (up.kind === "audio") f.audio = up.url;
+          else f.img = up.url;
+          markDirty();
+          renderFavorites();
         }),
       );
       if (f.img || f.audio)
