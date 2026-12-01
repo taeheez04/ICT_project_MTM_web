@@ -147,7 +147,7 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "onchange · checkbox · radio",
-    where: "미래 EXP, 기간 필터",
+    where: "관리자 목표 달성 체크, 미래 기간 필터",
     link: "../future/future.html"
   },
   {

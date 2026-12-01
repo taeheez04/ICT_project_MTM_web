@@ -172,16 +172,18 @@
   [섹션 1] 목표 체크리스트 (FUTURE QUEST)
     - 내용: 단기 / 중기 / 장기 목표, 목표 날짜, D-Day.
     - 동작:
-      1) 체크하면 달성 표시(줄긋기) + 위쪽 EXP 게이지가 즉시 다시 계산됨.
-      2) 체크 상태는 저장되어 새로고침해도 유지.
+      1) 방문자는 보기만 가능. 체크박스는 잠겨 있고(disabled) 누를 수 없음.
+         달성 체크는 관리자 페이지에서만 하고, 저장하면 여기 반영됨. (AI)
+      2) 달성한 목표는 줄긋기, 위쪽 EXP 게이지는 체크된 비율로 계산.
       3) 목표마다 D-12 / D-DAY / D+3 처럼 남은 날 표시.
       4) 라디오 버튼(전체/단기/중기/장기)으로 원하는 기간만 보기.
          EXP 는 필터와 관계없이 전체 기준. (AI)
     - 사용 코드:
-      [이벤트] 체크박스 onchange + this.checked, 라디오 onchange
+      [이벤트] 체크박스 onclick + preventDefault (개발자 도구로 잠금을
+              풀어도 체크가 안 바뀜), 라디오 onchange
       [DOM]   getElementsByTagName("input") 로 체크박스 세기,
-              style.width 로 EXP 게이지, this.parentElement
-      [저장]  saveData()
+              style.width 로 EXP 게이지, disabled 속성
+      [저장]  이 페이지는 목표를 저장하지 않음 (관리자에서만 저장)
       Date 객체로 날짜 차이 계산
       함수: renderGoals, updateExp, calcDday, setupTermFilter,
             applyTermFilter
@@ -350,7 +352,7 @@
     저장 → 모든 페이지가 여기서 읽고 씀.
   - 페이지가 열리면 Firebase 의 최신 데이터를 받아 와서(fetch GET)
     내 브라우저 것과 다르면 갱신 후 새로고침. 서버가 비어 있으면 채움.
-  - 저장(관리자 저장 버튼, 방명록 등록, 목표 체크 등)하면 바뀐 멤버만
+  - 저장(관리자 저장 버튼, 방명록 등록 등)하면 바뀐 멤버만
     Firebase 에 보냄(fetch PUT). 비밀번호는 빼고 보냄.
   - common/config.js 의 MTM_DB_URL 을 비우면 각자 브라우저에만 저장.
   - 브라우저 저장 공간이 가득 차면 안내 후 서버로도 보내지 않음. (AI)
