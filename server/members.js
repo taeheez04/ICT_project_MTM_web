@@ -7,7 +7,7 @@ const vm = require("vm");
 function loadMembers(root) {
   const file = path.join(root, "common", "data.js");
   // data.js 는 브라우저용이라 window 가 필요 → 빈 객체를 넣어 줌
-  // (MTM_DB_URL 이 없으니 Firebase 동기화는 꺼진 상태로 실행됨)
+  // (location 이 없으니 서버 저장 동기화는 꺼진 상태로 실행됨)
   const ctx = { window: {} };
   try {
     vm.runInNewContext(

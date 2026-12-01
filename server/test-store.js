@@ -49,6 +49,22 @@ check("다른 멤버 비밀번호 거절", members.checkOwner("1", "2222") === f
 check("마스터 비밀번호 거절", members.checkOwner("1", "0000") === false);
 check("멤버 이름 읽기", members.name("2").length > 0);
 
+// [AI] 글자 데이터 저장소 (server/data-store.js)
+const { createDataStore } = require("./data-store");
+const ds = createDataStore(path.join(tmp, "data"), ["1", "2", "3"]);
+check("저장 전 전체는 null", ds.all() === null);
+check("저장 전 멤버는 null", ds.member("1") === null);
+check(
+  "멤버 저장",
+  ds.saveMember("1", { name: "가", password: "x", guestbook: [] }) === true
+);
+check("비밀번호는 저장 안 함", ds.member("1").password === undefined);
+check("저장한 내용 읽기", ds.member("1").name === "가");
+check("전체 읽기", Object.keys(ds.all()).join() === "1");
+check("다른 멤버는 그대로 null", ds.member("2") === null);
+check("잘못된 멤버 거절", ds.saveMember("9", { a: 1 }) === false);
+check("객체가 아니면 거절", ds.saveMember("1", [1]) === false);
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("\n" + pass + " 통과 / " + fail + " 실패");
 process.exit(fail ? 1 : 0);

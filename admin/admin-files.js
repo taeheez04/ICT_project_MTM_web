@@ -301,7 +301,7 @@ function joinAdminRoom() {
   });
 }
 
-// "불러오기": 서버(Firebase)에서 방명록만 새로 받아 작업본에 넣기
+// "불러오기": 서버에서 방명록만 새로 받아 작업본에 넣기
 $("liveLoad").addEventListener("click", function () {
   if (dirty && !confirm("저장하지 않은 방명록 변경은 사라져요. 불러올까요?")) {
     return;

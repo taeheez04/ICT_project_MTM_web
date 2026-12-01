@@ -25,6 +25,17 @@ const nickInput = document.getElementById("nickname");
 const contentInput = document.getElementById("content");
 const nickWarn = document.getElementById("nickWarn");
 
+// [AI] 인사 문구: 주인이 적어 둔 것, 비어 있으면 기본 문구 (textContent 로 안전하게)
+function renderGreeting() {
+  const custom = (member.greeting || "").trim();
+  document.getElementById("greeting").textContent =
+    custom ||
+    "👋 " +
+      member.name +
+      "의 페이지에 와 주셔서 고마워요! 응원이나 질문을 편하게 남겨 주세요.";
+}
+renderGreeting();
+
 function nowString() {
   const d = new Date();
   const p = function (n) {
@@ -253,7 +264,7 @@ renderComments();
 if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
 
 // [AI] socket.io: 주인이 수락·숨김·삭제를 저장하면 새로고침 없이 목록 갱신
-//   서버 emit("guestbook:refresh") → 여기 on → Firebase 에서 다시 받아 그림
+//   서버 emit("guestbook:refresh") → 여기 on → 서버에서 다시 받아 그림
 connectSocket("talk-" + member.id).then(function (s) {
   socket = s;
   if (!s) return; // 서버가 꺼져 있으면 예전처럼 새로고침으로 확인
@@ -262,6 +273,7 @@ connectSocket("talk-" + member.id).then(function (s) {
     syncMember(member.id)
       .then(function (fresh) {
         member.guestbook = fresh.guestbook; // 같은 member 객체를 갱신
+        member.greeting = fresh.greeting;
         data[member.id] = member;
         renderComments();
       })

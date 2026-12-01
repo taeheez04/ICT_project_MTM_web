@@ -238,7 +238,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "fetch · Promise (then · catch)",
-    where: "Firebase 글 저장, 파일 서버 목록·삭제",
+    where: "서버 글 저장, 파일 서버 목록·삭제",
     link: "../admin/hideonweb.html"
   },
   {

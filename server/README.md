@@ -1,13 +1,15 @@
-# MTM 파일 서버 (사진·음악 + 방명록 실시간 알림)
+# MTM 서버 (웹 제공 + 글자 저장 + 사진·음악 + 방명록 실시간 알림)
 
-글자(소개·목표·방명록 글)는 Firebase(공유 DB)에 저장하고,
-**사진·음악 파일은 이 서버**의 `uploads/<멤버번호>/` 폴더에 저장합니다.
-Firebase 에는 파일의 주소(`http://localhost:5000/uploads/1/...`)만 들어갑니다.
+DB(Firebase)는 쓰지 않습니다.
+글자(소개·목표·명함·방명록 글)는 `server/data/mtmData.json` 한 파일에,
+**사진·음악 파일은** `uploads/<멤버번호>/` 폴더에 저장합니다.
+(파일에는 주소 `/uploads/1/...` 만 적힙니다. 두 폴더 모두 git 에는 올라가지 않습니다.)
+기본값(처음 내용)은 `common/data.js` 의 값이고, 저장한 적이 없으면 그 값으로 시작합니다.
 
 ## 실행
 
 ```bash
-cd server
+# 프로젝트 맨 위 폴더에서 (server 폴더로 들어갈 필요 없음)
 npm install      # 처음 한 번 (express, body-parser, morgan, multer, socket.io)
 npm start        # → http://localhost:5000
 ```
@@ -30,7 +32,7 @@ npm start        # → http://localhost:5000
   (예: Render 같은 배포 서비스, 또는 ngrok 같은 터널). 이번 과제 범위 밖입니다.
 (index.html 을 파일로 직접 열면 파일·실시간 기능은 꺼지고 나머지는 그대로 동작)
 
-시험: `npm test` (파일 저장소·비밀번호 확인 18개 항목, 설치 없이도 실행됨)
+시험: `npm test` (파일·글자 저장소·비밀번호 확인, 설치 없이도 실행됨)
 
 ## 파일 구성
 
@@ -38,6 +40,7 @@ npm start        # → http://localhost:5000
 | --- | --- |
 | `app.js` | Express 서버: 미들웨어, REST API, socket.io |
 | `file-store.js` | 파일 저장·목록·찾기·삭제 (폴더를 읽어서 목록 생성) |
+| `data-store.js` | 글자 데이터를 `data/mtmData.json` 에 저장·읽기 (임시 파일 후 이름 바꾸기) |
 | `members.js` | `common/data.js` 의 비밀번호·이름을 그대로 읽어 주인 확인 |
 | `config.js` | 포트(5000), 최대 크기(10MB), 받을 수 있는 파일 종류 |
 | `test-store.js` | 저장소 시험 |
@@ -52,6 +55,8 @@ npm start        # → http://localhost:5000
 | POST | `/api/files` | 업로드 방법 1: JSON `{member, password, data}` (사진) | `req.body` + body-parser |
 | POST | `/api/files/upload` | 업로드 방법 2: 폼 `member, password, file` (음악) | `req.file` + multer |
 | DELETE | `/api/files/:member/:name` | 삭제 (요청에 따라 비밀번호 검사 없음) | `req.params` |
+| GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |
+| PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
 | GET | `/uploads/1/...` | 파일 자체 | express.static |
 
 - 업로드는 **페이지 주인 비밀번호(1111/2222/3333)** 만 통과합니다. 마스터(0000)는 불가.
@@ -77,5 +82,7 @@ npm start        # → http://localhost:5000
 
 - 삭제는 요청대로 비밀번호를 묻지 않으므로, 서버 주소를 아는 사람은 삭제 요청을 보낼 수 있습니다.
   발표 PC 안에서만 쓰는 전제입니다. 실제 서비스라면 삭제에도 인증이 필요합니다.
+- 글자 저장(PUT)도 누구나 보낼 수 있습니다(방문자가 후기를 남기기 때문). 발표 PC 안에서 쓰는 전제입니다.
+- `data/mtmData.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
 - `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 제출 zip 에 사진을 넣으려면
   `common/img/` 에 파일을 넣고 경로로 적는 방법도 있습니다.

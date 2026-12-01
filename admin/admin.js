@@ -65,7 +65,7 @@ $("loginForm").onsubmit = function (e) {
   panelOpen = true;
   $("modeNote").textContent = REMOTE_ON
     ? "저장하면 모든 방문자에게 반영돼요."
-    : "공유 서버가 설정되지 않아 이 브라우저에만 저장돼요. (common/config.js 참고)";
+    : "서버 주소(http://localhost:5000)로 열지 않아 이 브라우저에만 저장돼요. (npm start 후 접속)";
   $("modeNote").classList.toggle("local", !REMOTE_ON);
   setupMemberSelect();
   renderAll();
@@ -181,6 +181,14 @@ function renderProfile() {
   intro.value = m.oneLineIntro;
   intro.oninput = function () {
     m.oneLineIntro = cleanLive(this.value);
+    markDirty();
+  };
+
+  // [AI] 후기 인사 문구 (소통란 맨 위에 표시)
+  const greeting = $("greetingInput");
+  greeting.value = m.greeting || "";
+  greeting.oninput = function () {
+    m.greeting = cleanLive(this.value);
     markDirty();
   };
 
@@ -582,6 +590,7 @@ function renderComments() {
 $("saveBtn").addEventListener("click", function () {
   const m = data[currentId];
   m.oneLineIntro = sanitize(m.oneLineIntro);
+  m.greeting = sanitize(m.greeting || "");
   if (!m.oneLineIntro) {
     setStatus("한 줄 소개를 입력하세요.", "err");
     return;

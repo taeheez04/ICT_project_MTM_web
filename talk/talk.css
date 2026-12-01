@@ -83,6 +83,11 @@
 }
 
 /* [AI] 후기 승인 안내, 대기 표시, 답글 접기 */
+.greeting {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  color: var(--member);
+}
 .review-note {
   margin-bottom: 12px;
   font-size: 0.85rem;

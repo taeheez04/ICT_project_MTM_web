@@ -1,5 +1,5 @@
 // [AI] MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
-// 글자 데이터는 Firebase(공유 DB)에, 파일은 이 서버의 uploads 폴더에 저장
+// 글자 데이터는 server/data/mtmData.json 에, 파일은 uploads 폴더에 저장
 //
 // 수업 내용 적용
 //  - ch10 express : express.static, 라우트(app.get/post/delete),
@@ -18,6 +18,7 @@ const socketIO = require("socket.io");
 const config = require("./config");
 const { createMembers } = require("./members");
 const { createFileStore } = require("./file-store");
+const { createDataStore } = require("./data-store");
 
 const app = express();
 const server = http.createServer(app);
@@ -25,6 +26,7 @@ const server = http.createServer(app);
 const io = socketIO(server, { cors: { origin: "*" } });
 const members = createMembers(config.ROOT);
 const store = createFileStore(config);
+const dataStore = createDataStore(config.DATA_DIR, config.MEMBERS);
 
 // multer: 파일을 메모리에 받은 뒤 file-store 가 검사하고 저장
 const upload = multer({
@@ -38,7 +40,7 @@ app.use(morgan("dev")); // 요청마다 "GET /api/files 200 3ms" 같은 로그
 // CORS: 웹을 파일(file://)로 열었을 때도 이 서버에 요청할 수 있게 허용
 app.use(function (req, res, next) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
   next();
@@ -63,6 +65,28 @@ app.use(express.static(config.ROOT));
 // 서버가 켜져 있는지 확인 (웹이 업로드 버튼을 켤지 정할 때 사용)
 app.get("/api/health", function (req, res) {
   res.json({ ok: true, maxMB: config.MAX_MB });
+});
+
+// [AI] 글자 데이터(소개·목표·명함·방명록) — Firebase 대신 이 서버에 저장
+// [GET] 전체: 아직 저장된 게 없으면 null
+app.get("/api/data", function (req, res) {
+  res.json(dataStore.all());
+});
+
+// [GET] 멤버 1명
+app.get("/api/data/:id", function (req, res) {
+  if (!config.MEMBERS.includes(req.params.id)) {
+    return res.status(400).json({ error: "id=1~3 이어야 해요." });
+  }
+  res.json(dataStore.member(req.params.id));
+});
+
+// [PUT] 멤버 1명 통째로 저장 (관리자 저장, 방문자 후기 등록)
+app.put("/api/data/:id", function (req, res) {
+  if (!dataStore.saveMember(req.params.id, req.body)) {
+    return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
+  }
+  res.json({ ok: true });
 });
 
 // [GET] 목록 — req.query: /api/files?member=1&kind=audio
