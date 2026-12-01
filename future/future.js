@@ -95,9 +95,12 @@ function renderCard() {
     "📍 " + escapeHTML(card.location);
   document.getElementById("bizRoutine").innerHTML =
     "⏰ " + escapeHTML(card.routine);
-  document.getElementById("letterText").innerHTML = escapeHTML(
-    card.letterToSelf
-  );
+}
+
+// [AI] 편지는 명함 그리기와 따로 처리 (명함이 바뀌어도 편지는 영향 없음)
+function renderLetter() {
+  const text = member.futureVision.businessCard.letterToSelf;
+  document.getElementById("letterText").textContent = text;
 }
 
 // ---------- 3. 명함 저장하기 ----------
@@ -207,3 +210,4 @@ document.getElementById("saveBtn").addEventListener("click", function () {
 renderGoals();
 setupTermFilter(); // [AI]
 renderCard();
+renderLetter(); // [AI]
