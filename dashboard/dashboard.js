@@ -345,7 +345,7 @@ function renderServerBox() {
     if (!on) {
       box.textContent =
         (onServerPage()
-          ? "> 파일 서버 : OFF (server 폴더에서 npm start)\n"
+          ? "> 파일 서버 : OFF (프로젝트 폴더에서 npm start)\n"
           : "> 파일 서버 : 확인 안 함 (파일로 열림)\n") +
         "> 주소      : " +
         serverUrl() +

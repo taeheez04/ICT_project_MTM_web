@@ -46,6 +46,9 @@ function updateTimeline() {
     const top = nodes[i].getBoundingClientRect().top + window.scrollY;
     if (top < line) activeIdx = i;
   }
+  // 화면이 커서 맨 아래까지 내려도 마지막 칸이 위쪽 기준선에 못 닿는 경우
+  const maxY = document.documentElement.scrollHeight - window.innerHeight;
+  if (nodes.length && window.scrollY >= maxY - 2) activeIdx = nodes.length - 1;
   for (let i = 0; i < nodes.length; i++) {
     nodes[i].classList.toggle("active", i <= activeIdx);
   }
@@ -55,6 +58,15 @@ function updateTimeline() {
 // 다음 칸(예: 초등학교 → 중학교)에서 멈추고, 그 칸의 이벤트가 열리는 걸 볼 수 있음
 // 타임라인 끝(마지막 칸)을 지나면 평소처럼 자유롭게 스크롤됨
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
+let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
+
+function lockFor(ms) {
+  stepLocked = true;
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(function () {
+    stepLocked = false;
+  }, ms);
+}
 let lastWheelTime = 0;
 let lastWheelDelta = 0;
 
@@ -70,7 +82,11 @@ function stepAnchors() {
 
 // dir: 1(아래로) / -1(위로). 이동할 위치를 돌려주고, 평소 스크롤이면 null
 function stepTarget(dir) {
-  const a = stepAnchors();
+  // 페이지 맨 아래보다 더 내려갈 수 없으므로 그 안으로 맞춤
+  const maxY = document.documentElement.scrollHeight - window.innerHeight;
+  const a = stepAnchors().map(function (v) {
+    return Math.max(0, Math.min(v, maxY));
+  });
   if (!a.length) return null;
   const y = window.scrollY;
   const EPS = 8;
@@ -90,11 +106,8 @@ function stepTarget(dir) {
 
 // 한 칸 이동 (smooth) 후 잠깐 잠금
 function goStep(target) {
-  stepLocked = true;
+  lockFor(700);
   window.scrollTo({ top: target, behavior: "smooth" });
-  setTimeout(function () {
-    stepLocked = false;
-  }, 700);
 }
 
 function setupStepScroll() {
@@ -343,11 +356,8 @@ function setupSubNav() {
       // GNB + 하위 메뉴 높이만큼 덜 내려가야 제목이 가려지지 않음
       const offset = gnbHeight + nav.offsetHeight + 8;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      stepLocked = true; // [AI] 이동하는 동안 한 칸 스크롤이 끼어들지 않게
+      lockFor(800); // [AI] 이동하는 동안 한 칸 스크롤이 끼어들지 않게
       window.scrollTo({ top: top, behavior: "smooth" });
-      setTimeout(function () {
-        stepLocked = false;
-      }, 800);
     });
   }
 }

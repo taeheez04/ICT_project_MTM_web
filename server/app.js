@@ -58,6 +58,13 @@ app.use("/server", function (req, res, next) {
 });
 
 // 정적 파일: 올린 파일 + 웹 전체 → http://localhost:5000/main/index.html
+// [AI] 설치 폴더·서버 설정 파일은 공개하지 않음
+app.use(["/node_modules", "/package.json", "/package-lock.json"], function (
+  req,
+  res
+) {
+  res.status(404).json({ error: "찾을 수 없어요." });
+});
 app.use("/uploads", express.static(config.UPLOAD_DIR));
 app.use(express.static(config.ROOT));
 
@@ -158,6 +165,9 @@ app.use("/api", function (req, res) {
 
 // 오류 처리 미들웨어 (인자 4개): 너무 큰 파일 등
 app.use(function (err, req, res, next) {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ error: "잘못된 데이터예요." });
+  }
   if (err.code === "LIMIT_FILE_SIZE" || err.type === "entity.too.large") {
     return res
       .status(413)

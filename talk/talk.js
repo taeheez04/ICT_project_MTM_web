@@ -274,6 +274,7 @@ connectSocket("talk-" + member.id).then(function (s) {
       .then(function (fresh) {
         member.guestbook = fresh.guestbook; // 같은 member 객체를 갱신
         member.greeting = fresh.greeting;
+        renderGreeting();
         data[member.id] = member;
         renderComments();
       })

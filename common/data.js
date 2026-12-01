@@ -179,9 +179,13 @@ const STORAGE_KEY = "mtmData";
 // 파일(file://)로 열면 이 브라우저에만 저장한다. (Firebase 는 사용하지 않음)
 // server/members.js 가 이 파일을 vm 으로 읽을 때는 location 이 없어 꺼짐
 const REMOTE_ON =
-  typeof location !== "undefined" && /^https?:$/.test(location.protocol);
+  typeof location !== "undefined" &&
+  /^https?:$/.test(location.protocol) &&
+  location.port === "5000"; // MTM 서버 주소일 때만 (common/server.js 와 같은 기준)
 const REMOTE_BASE = REMOTE_ON ? location.origin + "/api/data" : "";
 let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
+let syncDone = false; // 첫 동기화가 끝났는지
+let seeding = false; // 서버가 비어 있어 처음 채우는 중
 
 // 키 순서와 상관없이 같은 내용이면 같은 문자열
 function stableStringify(v) {
@@ -279,6 +283,13 @@ function saveData(data) {
 // 로컬 저장 성공 여부를 먼저 확인해야 하는 곳에서 따로 호출)
 function pushRemote(data) {
   if (!REMOTE_ON) return Promise.resolve({ remote: false });
+  // [AI] 첫 동기화가 끝나기 전에 저장하면 오래된 브라우저 내용이 서버를 덮을 수
+  // 있으므로, 동기화가 끝난 뒤에 보냄 (서버를 처음 채우는 중은 예외)
+  if (!syncDone && !seeding && window.mtmSyncReady) {
+    return window.mtmSyncReady.then(function () {
+      return pushRemote(data);
+    });
+  }
   const jobs = [];
   for (const id of ["1", "2", "3"]) {
     const snap = stableStringify(data[id]);
@@ -318,7 +329,9 @@ function syncRemote() {
     .then(function (remote) {
       if (!remote) {
         // 서버가 비어 있으면 현재 내용으로 채움
+        seeding = true;
         return saveData(loadData()).then(function () {
+          seeding = false;
           return false;
         });
       }
@@ -337,8 +350,13 @@ function syncRemote() {
       return changed;
     })
     .catch(function (err) {
+      seeding = false;
       console.warn("[MTM] 서버 동기화 실패:", err);
       return false;
+    })
+    .then(function (changed) {
+      syncDone = true;
+      return changed;
     });
 }
 window.mtmSyncReady = syncRemote();

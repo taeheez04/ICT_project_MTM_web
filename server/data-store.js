@@ -13,6 +13,12 @@ function createDataStore(dir, memberIds) {
       const obj = JSON.parse(fs.readFileSync(file, "utf8"));
       return obj && typeof obj === "object" ? obj : {};
     } catch (e) {
+      // 파일이 깨졌으면 덮어쓰기 전에 복사본을 남김 (없는 파일은 그냥 빈 객체)
+      if (fs.existsSync(file)) {
+        try {
+          fs.copyFileSync(file, file + ".bak");
+        } catch (e2) {}
+      }
       return {};
     }
   }
