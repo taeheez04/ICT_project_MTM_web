@@ -136,7 +136,7 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "onkeydown · onkeyup · e.key",
-    where: "메인 1·2·3 선택, 방명록 Enter·글자 수",
+    where: "방명록 Enter·글자 수",
     link: "../talk/talk.html"
   },
   {

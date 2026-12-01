@@ -90,21 +90,9 @@ function renderCards(data) {
 
   // [AI] 카드 바깥을 누르면 선택 해제
   document.addEventListener("click", clearFocus);
-
-  // [AI] [이벤트] onkeydown + e.key: 1·2·3 으로 카드 선택, Esc 해제
-  document.onkeydown = function (e) {
-    if (document.getElementById("main").classList.contains("hidden")) {
-      return; // 로딩 중에는 무시
-    }
-    if (e.key === "1" || e.key === "2" || e.key === "3") {
-      focusCard(cards[Number(e.key) - 1]);
-    } else if (e.key === "Escape") {
-      clearFocus();
-    }
-  };
 }
 
-// [AI] 호버·클릭·키보드가 같이 쓰도록 기존 호버 코드를 함수로 분리
+// [AI] 호버·클릭이 같이 쓰도록 기존 호버 코드를 함수로 분리
 // 프로필 사진이 있으면 사진, 없으면 이름 첫 글자 (main 브랜치에서 합침)
 function avatarInner(m) {
   const src = imageSrc(m.avatar);
