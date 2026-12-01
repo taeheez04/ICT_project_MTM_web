@@ -399,15 +399,41 @@ function renderFavorites() {
 function renderDeep() {
   const box = $("deepEdit");
   box.innerHTML = "";
-  data[currentId].deep.forEach(function (d) {
+  const list = data[currentId].deep;
+  if (!list.length) {
+    box.innerHTML = '<p class="muted small">카드가 없어요. 아래에서 추가하세요.</p>';
+  }
+  list.forEach(function (d, i) {
     const item = document.createElement("div");
     item.className = "edit-item";
     item.appendChild(textInput(d, "frontTitle", "앞면 제목"));
     item.appendChild(textInput(d, "backTitle", "뒷면 제목"));
     item.appendChild(areaInput(d, "frontText", "앞면 내용"));
     item.appendChild(areaInput(d, "backText", "뒷면 내용"));
+    // [AI] 카드 삭제 (스토리·좋아하는 것과 같은 방식)
+    const act = document.createElement("div");
+    act.className = "row";
+    act.appendChild(
+      smallBtn("삭제", "danger", function () {
+        list.splice(i, 1);
+        markDirty();
+        renderDeep();
+      }),
+    );
+    item.appendChild(act);
     box.appendChild(item);
   });
+  // [AI] 카드 추가: 새 카드를 맨 뒤에 넣고 다시 그림 (저장해야 소개 페이지에 반영)
+  $("deepAdd").onclick = function () {
+    list.push({
+      frontTitle: "새 카드",
+      frontText: "",
+      backTitle: "",
+      backText: "",
+    });
+    markDirty();
+    renderDeep();
+  };
 }
 
 // ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
