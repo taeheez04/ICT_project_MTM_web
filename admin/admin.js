@@ -223,7 +223,6 @@ function renderProfile() {
   };
 
   renderAvatarPreview();
-  $("avatarMsg").textContent = "사진이 없으면 성(姓)이 표시돼요.";
   $("avatarPick").onclick = function () {
     $("avatarFile").click();
   };
