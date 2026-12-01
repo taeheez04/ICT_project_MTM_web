@@ -99,10 +99,6 @@
   object-fit: cover;
   display: block;
 }
-.hero-card .p-label {
-  color: var(--card-color);
-  font-size: 0.85rem;
-}
 .hero-card h2 {
   font-size: 1.3rem;
   margin: 4px 0;

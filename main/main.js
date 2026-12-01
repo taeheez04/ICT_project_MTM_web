@@ -47,9 +47,6 @@ function renderCards(data) {
       '<div class="avatar">' +
       avatarInner(m) +
       "</div>" +
-      '<p class="p-label">' +
-      escapeHTML(m.nickname) +
-      "</p>" +
       "<h2>" +
       escapeHTML(m.name) +
       "</h2>" +
