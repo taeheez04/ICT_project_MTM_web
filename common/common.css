@@ -32,6 +32,8 @@
   --m3: #a7f070; /* 멤버3 색 */
   --member: var(--accent);
   --font: "Galmuri11", "Galmuri9", monospace;
+  /* [AI] 모니터 폭에 맞춰 본문 폭을 늘림 (작은 화면 960px, 와이드 최대 1600px) */
+  --page-w: clamp(960px, 70vw, 1600px);
 }
 
 * {
@@ -41,6 +43,8 @@
 }
 html {
   scroll-behavior: smooth;
+  /* [AI] rem 기준 글자·간격도 화면이 크면 조금씩 커지게 (16px ~ 22px) */
+  font-size: clamp(16px, 0.35vw + 11.5px, 22px);
 }
 body {
   font-family: var(--font);
@@ -88,9 +92,10 @@ select {
 }
 
 .container {
-  max-width: 960px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 24px 16px;
+  width: 100%;
 }
 .section {
   margin: 48px 0;
@@ -112,7 +117,7 @@ select {
   border-bottom: 4px solid var(--member);
 }
 .gnb-inner {
-  max-width: 960px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 10px 16px;
   display: flex;
@@ -137,6 +142,15 @@ select {
   color: #000;
 }
 
+/* [AI] 푸터가 있는 페이지: 내용이 짧아도 푸터를 화면 맨 아래에 둠 */
+body:has(> #footer) {
+  display: flex;
+  flex-direction: column;
+}
+body:has(> #footer) > .footer {
+  margin-top: auto;
+}
+
 /* 하단 푸터 */
 .footer {
   margin-top: 64px;
@@ -147,7 +161,7 @@ select {
   color: var(--muted);
 }
 .footer-inner {
-  max-width: 960px;
+  max-width: var(--page-w);
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
