@@ -100,62 +100,108 @@ function renderCard() {
   );
 }
 
-// ---------- 3. 명함 인쇄 ----------
-// [BOM] window.print() + onbeforeprint / onafterprint
-document.getElementById("printBtn").addEventListener("click", function () {
-  window.print();
-});
-window.onbeforeprint = function () {
-  document.querySelector(".watermark").style.display = "block";
-};
-window.onafterprint = function () {
-  document.querySelector(".watermark").style.display = "none";
-};
+// ---------- 3. 명함 저장하기 ----------
+// [AI] 명함을 <canvas> 에 그려서 PNG 파일로 내 컴퓨터에 저장
+// (화면의 명함과 같은 모양: 연도·이름·직업·위치·하루 일과)
 
-// [AI] [BOM] window.open() 으로 명함 팝업 + 팝업 안 window.close()
-// 팝업 내용은 [DOM] document.write() 로 작성
-document.getElementById("popupBtn").addEventListener("click", function () {
-  const win = window.open("", "bizPopup", "width=440,height=320");
-  if (!win) {
-    document.getElementById("popupMsg").textContent =
-      "팝업이 차단되었어요. 브라우저에서 팝업을 허용해 주세요.";
-    return;
+// 글자를 칸 너비에 맞춰 줄 나누기 (한글은 글자 단위로 끊음)
+function wrapText(ctx, text, maxW) {
+  const lines = [];
+  let line = "";
+  for (const ch of String(text)) {
+    if (ctx.measureText(line + ch).width > maxW && line) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line += ch;
+    }
   }
+  lines.push(line);
+  return lines;
+}
+
+// 명함 그림을 만들어 canvas 로 돌려줌
+function drawCardCanvas() {
   const c = member.futureVision.businessCard;
-  win.document.open();
-  win.document.write(
-    "<!DOCTYPE html><html><head><meta charset='UTF-8'>" +
-      "<title>" +
-      escapeHTML(member.name) +
-      " · 2036 명함</title>" +
-      "</head><body style='margin:0;padding:20px;font-family:monospace;" +
-      "background:#1a1c2c'>"
-  );
-  win.document.write(
-    "<div style='background:#f4f4f4;border:4px solid #000;" +
-      "box-shadow:6px 6px 0 " +
-      member.color +
-      ";padding:20px'>" +
-      "<p style='color:" +
-      member.color +
-      ";font-weight:bold'>2036</p>" +
-      "<h2>" +
-      escapeHTML(member.name) +
-      "</h2>" +
-      "<p>" +
-      escapeHTML(c.job) +
-      "</p>" +
-      "<p>📍 " +
-      escapeHTML(c.location) +
-      "</p>" +
-      "<p>⏰ " +
-      escapeHTML(c.routine) +
-      "</p></div>"
-  );
-  win.document.write(
-    "<p><button onclick='window.close()'>닫기</button></p>" + "</body></html>"
-  );
-  win.document.close();
+  const SCALE = 2; // 2배 크기로 그려 선명하게
+  const W = 340; // 명함 너비 (화면과 같은 비율)
+  const PAD = 24; // 테두리 4 + 안쪽 여백 20
+  const MARGIN = 16; // 그림 바깥 여백 (그림자 포함)
+  const FONT = "Galmuri11, Galmuri9, monospace";
+  const rows = [
+    { text: "2036", font: "bold 16px " + FONT, color: member.color, lh: 26 },
+    { text: member.name, font: "bold 21px " + FONT, color: "#000", lh: 34 },
+    { text: c.job, font: "16px " + FONT, color: "#000", lh: 26 },
+    { text: "📍 " + c.location, font: "14px " + FONT, color: "#555", lh: 24 },
+    { text: "⏰ " + c.routine, font: "14px " + FONT, color: "#555", lh: 24 }
+  ];
+
+  // 1단계: 줄 나누기로 필요한 높이 계산
+  const measure = document.createElement("canvas").getContext("2d");
+  let textH = 0;
+  rows.forEach(function (r) {
+    measure.font = r.font;
+    r.lines = wrapText(measure, r.text, W - PAD * 2);
+    textH += r.lines.length * r.lh;
+  });
+  const H = Math.max(200, textH + PAD * 2);
+
+  // 2단계: 그리기
+  const canvas = document.createElement("canvas");
+  canvas.width = (W + 6 + MARGIN * 2) * SCALE;
+  canvas.height = (H + 6 + MARGIN * 2) * SCALE;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(SCALE, SCALE);
+  ctx.fillStyle = "#1a1c2c"; // 사이트 배경색
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = member.color; // 그림자
+  ctx.fillRect(MARGIN + 6, MARGIN + 6, W, H);
+  ctx.fillStyle = "#f4f4f4"; // 명함 바탕
+  ctx.fillRect(MARGIN, MARGIN, W, H);
+  ctx.strokeStyle = "#000"; // 테두리 4px (안쪽으로)
+  ctx.lineWidth = 4;
+  ctx.strokeRect(MARGIN + 2, MARGIN + 2, W - 4, H - 4);
+
+  ctx.textBaseline = "middle";
+  let y = MARGIN + PAD;
+  rows.forEach(function (r) {
+    ctx.font = r.font;
+    ctx.fillStyle = r.color;
+    r.lines.forEach(function (line) {
+      ctx.fillText(line, MARGIN + PAD, y + r.lh / 2);
+      y += r.lh;
+    });
+  });
+  return canvas;
+}
+
+// [BOM] [이벤트] click → 폰트가 준비된 뒤 그려서 파일로 내려받기
+document.getElementById("saveBtn").addEventListener("click", function () {
+  const msg = document.getElementById("saveMsg");
+  Promise.all([
+    document.fonts.load("16px Galmuri11"),
+    document.fonts.load("bold 16px Galmuri11")
+  ])
+    .catch(function () {}) // 폰트가 없어도 기본 글꼴로 계속
+    .then(function () {
+      drawCardCanvas().toBlob(function (blob) {
+        if (!blob) {
+          msg.textContent = "저장하지 못했어요. 다시 눌러 주세요.";
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "MTM_" + member.name + "_10년후_명함.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        msg.textContent = "✅ 명함을 내 컴퓨터에 저장했어요. (다운로드 폴더)";
+      }, "image/png");
+    });
 });
 
 renderGoals();

@@ -51,7 +51,7 @@
 }
 .biz-card {
   width: 340px;
-  height: 200px;
+  min-height: 200px; /* [AI] 글이 길면 늘어나게 (저장하기 그림과 같은 규칙) */
   padding: 20px;
   position: relative;
   background: var(--line);
@@ -71,15 +71,6 @@
   color: var(--member);
   font-weight: bold;
 }
-.watermark {
-  display: none;
-  position: absolute;
-  right: 12px;
-  bottom: 8px;
-  font-weight: bold;
-  opacity: 0.4;
-}
-
 /* [AI] 기간 필터 라디오 */
 .term-filter {
   display: flex;
@@ -90,21 +81,4 @@
 }
 .term-filter input {
   accent-color: var(--member);
-}
-
-/* 인쇄 시 명함만 출력 */
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #bizCard,
-  #bizCard * {
-    visibility: visible;
-  }
-  #bizCard {
-    position: absolute;
-    left: 0;
-    top: 0;
-    box-shadow: none;
-  }
 }

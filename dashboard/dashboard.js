@@ -122,12 +122,6 @@ const TECHS = [
     link: "../introduce/introduce.html#deep"
   },
   {
-    cat: "DOM",
-    name: "document.write()",
-    where: "미래 명함 팝업 내용",
-    link: "../future/future.html"
-  },
-  {
     cat: "이벤트",
     name: "mouseenter · mouseleave · click",
     where: "메인 카드 확대·흐림·퀵메뉴",
@@ -165,12 +159,6 @@ const TECHS = [
   },
   {
     cat: "이벤트",
-    name: "oninput (range)",
-    where: "미래 연도 슬라이더",
-    link: "../future/future.html#vision"
-  },
-  {
-    cat: "이벤트",
     name: "onload · new Image() · img.onload",
     where: "메인 초기화, 좋아하는 것 이미지",
     link: "../introduce/introduce.html#favorites"
@@ -201,15 +189,9 @@ const TECHS = [
   },
   {
     cat: "BOM",
-    name: "window.open · window.close",
-    where: "푸터 링크, 명함 팝업",
+    name: "window.open",
+    where: "푸터 링크(GitHub·Instagram)",
     link: "../future/future.html"
-  },
-  {
-    cat: "BOM",
-    name: "print · onbeforeprint · onafterprint",
-    where: "10년 후 명함 인쇄",
-    link: "../future/future.html#vision"
   },
   {
     cat: "BOM",
