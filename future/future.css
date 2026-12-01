@@ -1,5 +1,4 @@
 .quest-box,
-.slider-box,
 .letter {
   padding: 20px;
   margin-bottom: 20px;
@@ -43,16 +42,6 @@
 }
 .goal-list .dday {
   color: var(--accent);
-}
-
-#yearSlider {
-  width: 100%;
-  margin: 12px 0;
-  accent-color: var(--member);
-}
-.milestone {
-  color: var(--accent);
-  min-height: 1.6em;
 }
 
 .card-wrap {

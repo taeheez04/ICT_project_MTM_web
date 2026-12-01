@@ -1,4 +1,4 @@
-// ===== 미래 설계: 체크리스트 EXP, D-Day, 연도 슬라이더, 명함 인쇄 =====
+// ===== 미래 설계: 체크리스트 EXP, D-Day, 10년 후 명함 =====
 const page = initPage("future");
 const data = page.data;
 const member = page.member;
@@ -84,56 +84,11 @@ function applyTermFilter() {
   }
 }
 
-// ---------- 2. 연도 슬라이더 ----------
-function getMilestone(year) {
-  const ms = member.futureVision.milestones;
-  let text = "";
-  const years = Object.keys(ms).sort();
-  for (const y of years) {
-    if (Number(y) <= year) text = ms[y];
-  }
-  // [AI] 관리자에서 앞 연도를 지워 해당 문구가 없으면 가장 이른 문구 사용
-  if (!text && years.length) text = ms[years[0]];
-  return text;
-}
-
-function setupSlider() {
-  const slider = document.getElementById("yearSlider");
-  // [이벤트] oninput: 슬라이더 움직일 때마다 텍스트 변경
-  slider.oninput = function () {
-    const year = Number(this.value);
-    document.getElementById("yearText").innerHTML = year;
-    document.getElementById("milestoneText").innerHTML =
-      "▶ " + escapeHTML(getMilestone(year));
-    document.getElementById("bizYear").innerHTML = year;
-    updateCardForYear(year); // [AI]
-  };
-  slider.oninput();
-}
-
-// [AI] 슬라이더 연도에 따라 명함 내용도 변경
-// - data.js 에 futureVision.cardByYear["2030"] = { job, location }
-//   를 넣으면 그 값을 사용 (선택 사항)
-// - 없으면 마지막 해(2036)는 businessCard, 그 전은 마일스톤 문구
-function updateCardForYear(year) {
-  const fv = member.futureVision;
-  const max = Number(document.getElementById("yearSlider").max);
-  const card = fv.businessCard;
-  let job = card.job;
-  let location = card.location;
-  if (fv.cardByYear && fv.cardByYear[year]) {
-    job = fv.cardByYear[year].job || job;
-    location = fv.cardByYear[year].location || location;
-  } else if (year < max) {
-    job = getMilestone(year);
-  }
-  document.getElementById("bizJob").innerHTML = escapeHTML(job);
-  document.getElementById("bizLocation").innerHTML =
-    "📍 " + escapeHTML(location);
-}
-
+// ---------- 2. 10년 후 명함 ----------
+// [AI] 연도 슬라이더(오른쪽으로 밀어 연도 바꾸기)는 삭제 → 명함은 2036 한 장
 function renderCard() {
   const card = member.futureVision.businessCard;
+  document.getElementById("bizYear").innerHTML = "2036";
   document.getElementById("bizName").innerHTML = escapeHTML(member.name);
   document.getElementById("bizJob").innerHTML = escapeHTML(card.job);
   document.getElementById("bizLocation").innerHTML =
@@ -205,6 +160,4 @@ document.getElementById("popupBtn").addEventListener("click", function () {
 
 renderGoals();
 setupTermFilter(); // [AI]
-// [AI] 명함 기본값을 먼저 그린 뒤 슬라이더가 연도에 맞게 덮어쓰도록 순서 변경
 renderCard();
-setupSlider();
