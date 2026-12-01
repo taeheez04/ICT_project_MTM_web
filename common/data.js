@@ -218,6 +218,8 @@ function normalizeMember(m, id) {
   });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];
+    // [AI] 후기 승인: "pending"(대기)만 따로 표시, 예전 글은 승인된 것으로
+    c.status = c.status === "pending" ? "pending" : "approved";
   });
   out.avatar = m.avatar || "";
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
@@ -334,3 +336,23 @@ function syncRemote() {
     });
 }
 window.mtmSyncReady = syncRemote();
+
+// [AI] 멤버 1명만 서버에서 다시 받아 오기 (새로고침 없이 화면 갱신용)
+// 소통란이 실시간 알림(socket.io)을 받았을 때 사용 → Promise<member>
+function syncMember(id) {
+  if (!REMOTE_ON) return Promise.resolve(loadData()[id]);
+  return fetch(REMOTE_BASE + "/mtmData/" + id + ".json", { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (remote) {
+      const all = loadData();
+      if (remote) {
+        all[id] = normalizeMember(remote, id);
+        syncedSnapshot[id] = stableStringify(all[id]);
+        saveLocal(all);
+      }
+      return all[id];
+    });
+}

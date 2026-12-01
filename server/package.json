@@ -1,7 +1,7 @@
 {
-  "name": "mtm-chat",
+  "name": "mtm-server",
   "version": "1.0.0",
-  "description": "MTM 소통란 실시간 채팅 (express + socket.io)",
+  "description": "MTM 파일 서버 (사진·음악 업로드 + 방명록 실시간 알림)",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -10,7 +10,10 @@
   "author": "MTM (김태희, 최민준, 최명준)",
   "license": "ISC",
   "dependencies": {
+    "body-parser": "^1.20.3",
     "express": "^4.21.2",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
     "socket.io": "^4.8.1"
   }
 }

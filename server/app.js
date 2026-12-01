@@ -1,0 +1,185 @@
+// [AI] MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
+// 글자 데이터는 Firebase(공유 DB)에, 파일은 이 서버의 uploads 폴더에 저장
+//
+// 수업 내용 적용
+//  - ch10 express : express.static, 라우트(app.get/post/delete),
+//                   req.params / req.query / req.body, res.status().json()
+//  - ch10 미들웨어: morgan(로그), body-parser(json·urlencoded)
+//  - socket.io    : 클라이언트 emit → 서버 on → 서버 emit → 클라이언트 on, 방(room)
+//  - 그 밖        : multer(폼 파일 업로드) — 수업 외, 음악처럼 큰 파일용
+
+const express = require("express");
+const http = require("http");
+const bodyParser = require("body-parser");
+const morgan = require("morgan");
+const multer = require("multer");
+const socketIO = require("socket.io");
+
+const config = require("./config");
+const { createMembers } = require("./members");
+const { createFileStore } = require("./file-store");
+
+const app = express();
+const server = http.createServer(app);
+// cors: 웹을 파일(file://)로 열어도 실시간 알림을 받을 수 있게 허용
+const io = socketIO(server, { cors: { origin: "*" } });
+const members = createMembers(config.ROOT);
+const store = createFileStore(config);
+
+// multer: 파일을 메모리에 받은 뒤 file-store 가 검사하고 저장
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: config.MAX_MB * 1024 * 1024 }
+});
+
+// ---------- 미들웨어 ----------
+app.use(morgan("dev")); // 요청마다 "GET /api/files 200 3ms" 같은 로그
+
+// CORS: 웹을 파일(file://)로 열었을 때도 이 서버에 요청할 수 있게 허용
+app.use(function (req, res, next) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+});
+
+// body-parser: JSON 본문(사진을 글자로 바꾼 것)과 폼 본문 해석
+// 사진 10MB 를 base64 로 바꾸면 약 1.4배가 되므로 여유 있게 15mb
+app.use(bodyParser.json({ limit: "15mb" }));
+app.use(bodyParser.urlencoded({ extended: false }));
+
+// 서버 코드 폴더는 공개하지 않음 (uploads 만 아래에서 따로 공개)
+app.use("/server", function (req, res, next) {
+  if (req.path.startsWith("/uploads/")) return next();
+  res.status(404).json({ error: "찾을 수 없어요." });
+});
+
+// 정적 파일: 올린 파일 + 웹 전체 → http://localhost:5000/main/index.html
+app.use("/uploads", express.static(config.UPLOAD_DIR));
+app.use(express.static(config.ROOT));
+
+// ---------- REST API ----------
+// 서버가 켜져 있는지 확인 (웹이 업로드 버튼을 켤지 정할 때 사용)
+app.get("/api/health", function (req, res) {
+  res.json({ ok: true, maxMB: config.MAX_MB });
+});
+
+// [GET] 목록 — req.query: /api/files?member=1&kind=audio
+app.get("/api/files", function (req, res) {
+  const member = String(req.query.member || "");
+  if (!config.MEMBERS.includes(member)) {
+    return res.status(400).json({ error: "member=1~3 을 붙여 주세요." });
+  }
+  res.json(store.list(member, req.query.kind));
+});
+
+// [GET] 1개 정보 — req.params: /api/files/1/123-abc.jpg
+app.get("/api/files/:member/:name", function (req, res) {
+  const f = store.find(req.params.member, req.params.name);
+  if (!f) return res.status(404).json({ error: "파일이 없어요." });
+  res.json(f);
+});
+
+// 저장 공통: 주인 확인 → 저장 → 201 Created
+function saveFile(res, member, password, mime, buffer) {
+  if (!members.checkOwner(member, password)) {
+    return res
+      .status(403)
+      .json({ error: "페이지 주인 비밀번호가 맞지 않아요." });
+  }
+  const result = store.save(String(member), mime, buffer);
+  if (result.error) return res.status(400).json({ error: result.error });
+  console.log("업로드:", members.name(member), result.file.name);
+  io.to("admin-" + member).emit("files:changed", { member: String(member) });
+  res.status(201).json(result.file);
+}
+
+// [POST] 방법 1 — body-parser JSON 본문
+//   { member, password, data: "data:image/jpeg;base64,..." }
+app.post("/api/files", function (req, res) {
+  const b = req.body || {};
+  const match = /^data:([\w/+.-]+);base64,(.+)$/.exec(String(b.data || ""));
+  if (!match) return res.status(400).json({ error: "파일 내용이 없어요." });
+  saveFile(
+    res,
+    b.member,
+    b.password,
+    match[1],
+    Buffer.from(match[2], "base64")
+  );
+});
+
+// [POST] 방법 2 — multer: <form> 의 file 칸 + member, password 칸
+app.post("/api/files/upload", upload.single("file"), function (req, res) {
+  const b = req.body || {};
+  if (!req.file) return res.status(400).json({ error: "파일을 골라 주세요." });
+  saveFile(res, b.member, b.password, req.file.mimetype, req.file.buffer);
+});
+
+// [DELETE] 삭제 — 페이지 주인이 관리자 화면에서만 누름 (요청에 따라 비밀번호 검사 없음)
+app.delete("/api/files/:member/:name", function (req, res) {
+  const ok = store.remove(req.params.member, req.params.name);
+  if (!ok) return res.status(404).json({ error: "파일이 없어요." });
+  io.to("admin-" + req.params.member).emit("files:changed", {
+    member: req.params.member
+  });
+  res.json({ deleted: req.params.name });
+});
+
+// 없는 API 주소 → 404
+app.use("/api", function (req, res) {
+  res.status(404).json({ error: "없는 주소예요." });
+});
+
+// 오류 처리 미들웨어 (인자 4개): 너무 큰 파일 등
+app.use(function (err, req, res, next) {
+  if (err.code === "LIMIT_FILE_SIZE" || err.type === "entity.too.large") {
+    return res
+      .status(413)
+      .json({ error: config.MAX_MB + "MB 이하의 파일만 올릴 수 있어요." });
+  }
+  console.error(err);
+  res.status(500).json({ error: "서버 오류가 났어요." });
+});
+
+// ---------- socket.io: 방명록 실시간 알림 ----------
+// 방 이름: "talk-1"(소통란 보는 사람들), "admin-1"(1번 주인의 관리자 화면)
+const ROOMS = [];
+config.MEMBERS.forEach(function (id) {
+  ROOMS.push("talk-" + id, "admin-" + id);
+});
+
+function memberOf(data) {
+  const m = String(data && data.member);
+  return config.MEMBERS.includes(m) ? m : null;
+}
+
+io.on("connection", function (socket) {
+  // 방 입장 (소통란·관리자 화면이 열릴 때)
+  socket.on("join", function (data) {
+    const room = String(data && data.room);
+    if (ROOMS.includes(room)) socket.join(room);
+  });
+
+  // 방문자가 후기를 남김 → 그 페이지 주인의 관리자 화면에 "새 후기" 알림
+  socket.on("guestbook:new", function (data) {
+    const m = memberOf(data);
+    if (m) io.to("admin-" + m).emit("guestbook:pending", { member: m });
+  });
+
+  // 주인이 수락·숨김·삭제를 저장 → 소통란 화면들이 새 목록을 다시 불러옴
+  socket.on("guestbook:changed", function (data) {
+    const m = memberOf(data);
+    if (m) io.to("talk-" + m).emit("guestbook:refresh", { member: m });
+  });
+});
+
+// node app.js 로 실행할 때만 서버 시작 (시험 코드에서 불러올 때는 시작 안 함)
+if (require.main === module) {
+  server.listen(config.PORT, function () {
+    console.log("MTM 서버 실행: http://localhost:" + config.PORT);
+  });
+}
+
+module.exports = { app, server, io };

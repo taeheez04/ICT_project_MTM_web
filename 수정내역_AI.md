@@ -26,7 +26,7 @@
    - 최상위 `index.html` (main 으로 이동)
 2. **웹별 보완 + 배운 기술** (아래 표)
 3. **코드 줄 80자 이내 정리** (prettier, 내용 변경 없음)
-4. **소통란 실시간 채팅** (`chat` 폴더, `chat/README.md` 참고)
+4. ~~**소통란 실시간 채팅** (`chat` 폴더)~~ → 12-01 팀 결정으로 삭제, `server` 폴더(파일 서버·후기 알림)로 대체
 5. **문서**: `common/README.md` 경로·출처·AI 표기 규칙, 이 파일
 
 ## 웹별로 바꾼 것
@@ -56,13 +56,12 @@
       화면으로도 입력 가능하지만, 브라우저에만 저장되므로 **최종본은
       data.js 에 직접** 적어야 다른 PC 에서도 보임
 - [ ] 취향 이미지 파일을 넣고 `img` 경로 적기 (예: `../common/img/food1.png`)
-- [ ] 금칙어 목록 정하기: `talk/talk.js` 의 `badWords`, `chat/config.js` 의
-      `BAD_WORDS`
+- [ ] 금칙어 목록 정하기: `talk/talk.js` 의 `badWords`
 - [ ] (선택) 연도별 명함을 따로 쓰고 싶으면 data.js 의 `futureVision` 에
       `cardByYear: { "2030": { job: "...", location: "..." } }` 추가
-- [ ] `chat` 폴더 `npm install` → `npm start` 실행 확인
-- [ ] 제출 zip 만들고 **풀어서 다시 실행** (`chat/node_modules`,
-      `chat/data/messages.json`, `.git` 제외)
+- [ ] `server` 폴더 `npm install` → `npm start` 실행 확인 (실제 패키지로)
+- [ ] 제출 zip 만들고 **풀어서 다시 실행** (`server/node_modules`,
+      `server/uploads` 안의 파일, `.git` 제외)
 - [ ] 보고서·ppt (외부 자료 출처는 `common/README.md` 표 사용)
 
 ## 발표 때 질문 대비 메모
@@ -74,7 +73,7 @@
 - **잘못된 ?id**: `?id=4` 처럼 없는 멤버면 `getMemberId()` 가 1번으로 처리
   (예외 처리).
 - **보안 한계**: 정적 페이지라 관리자 비밀번호가 data.js 에 보임 →
-  채팅 버전은 서버(config.js)에서만 확인하도록 개선.
+  파일 업로드는 서버(server/members.js)가 비밀번호를 다시 확인해서 보완.
 - **document.write**: 페이지 로딩이 끝난 뒤 현재 문서에 쓰면 내용이 지워지므로,
   새로 연 팝업 창에만 사용.
 
@@ -108,3 +107,29 @@ main 에 먼저 들어간 PR #4(관리자 편집·달력·공유 저장)와 PR #
 1. `admin/hideonweb.html?id=번호` → 비밀번호
 2. 고치고 **저장** → Firebase 에 올라가 모든 방문자에게 반영
 3. Reset 하기 전에는 "내보내기"로 백업 권장
+
+## 파일 서버 + 후기 승인 방명록 (claude/file-server, 26-12-01)
+요청: 글자는 base(Firebase), 사진·음악은 서버로 주고받기 / 실시간 채팅 삭제 /
+방명록은 쇼핑몰 후기처럼 주인이 수락한 글만 게시 / 파일 업로드·삭제는 페이지 주인만.
+
+| 구분 | 내용 |
+| --- | --- |
+| 삭제 | `chat` 폴더 전체, 소통란의 채팅 링크 |
+| 새 서버 (`server/`) | Express + body-parser + morgan + multer + socket.io. REST `/api/files` (GET 목록·1개, POST JSON·폼 업로드, DELETE), `/uploads` 정적 제공, 웹 전체도 함께 제공(localhost:5000) |
+| 업로드 방식 | 사진: 브라우저에서 줄인 뒤 JSON(base64) → body-parser / 음악: FormData → multer |
+| 권한 | 업로드는 페이지 주인 비밀번호만(서버에서 다시 확인, 마스터 불가) / 삭제는 비밀번호 검사 없음(요청) |
+| 웹 공통 (`common/server.js`) | 서버 확인, 업로드·목록·삭제, socket.io 클라이언트 붙이기. **localhost:5000 으로 열었을 때만** 동작 → 파일로 열면 서버를 찾지 않아 콘솔 오류 없음 |
+| 관리자 (`admin/admin-files.js`) | "내 파일" 목록(미리보기·사용 중 표시·삭제), 프로필·좋아하는 것 "자료 올리기"에서 사진/음악 업로드, 새 후기 실시간 알림 + 불러오기, 저장 후 소통란에 갱신 알림 |
+| 소통란 | 글은 `status: "pending"` 으로 저장, 쓴 사람에게만 "승인 대기" 표시, 주인이 수락하면 모두에게 보임, 수락 즉시 열린 화면 갱신(socket.io) |
+| 관리자 방명록 | 승인 대기 글을 위에 모아 "수락 / 거절" 버튼, 대기 건수 표시 |
+| 소개 | 좋아하는 것 카드에 음악 "▶ 들어보기" + 진행 막대 (Audio play/pause, ontimeupdate, onended, onerror) |
+| 대시보드 | 파일 서버 상태·멤버별 파일 수, 방명록 승인 대기 수, 기술 현황판에 **통신·서버** 분류 13개 추가 |
+| 버그 수정 | 파일 삭제 시 실시간 알림으로 목록이 먼저 다시 그려지면 삭제 후처리가 멈추던 문제 |
+
+### 시험
+- `server/test-store.js` 18개 통과 (실제 node 로 실행)
+- 인터넷이 막혀 npm 설치가 안 되므로 express·body-parser·morgan·multer·socket.io 와
+  같은 사용법의 간단한 대체 모듈 + 가짜 Firebase 로 브라우저 3개 통합 시험 27개 통과
+  (후기 등록→알림→수락→다른 화면 즉시 반영, 거절, 사진·음악 업로드, 음악 재생, 삭제, 마스터 업로드 차단, 대시보드)
+- 서버 없이 파일로 열었을 때 12개 페이지 콘솔 오류 없음
+- **실제 패키지로는 아직 실행 안 함 → 팀에서 `npm install && npm start` 확인 필요**

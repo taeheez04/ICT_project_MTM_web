@@ -170,6 +170,14 @@ function safeImageSrc(src) {
 // [AI] 화면에 쓸 이미지 주소 고르기
 // - 업로드한 사진(data:image), http(s) 주소, 폴더 안 상대 경로(../common/img/a.jpg)
 //   만 허용하고 javascript: 같은 위험한 주소는 빈 값으로
+// [AI] 음악 주소: http(s) 또는 폴더 안 경로(.mp3 등)만 허용
+function audioSrc(src) {
+  if (typeof src !== "string") return "";
+  if (/^https?:\/\//.test(src)) return src;
+  if (/^(\.\.?\/)*[\w\-./]+\.(mp3|m4a|wav|ogg)$/i.test(src)) return src;
+  return "";
+}
+
 function imageSrc(src) {
   if (safeImageSrc(src)) return src;
   if (typeof src !== "string") return "";

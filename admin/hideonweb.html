@@ -82,6 +82,19 @@
       <button class="pixel-btn" id="storyAdd" type="button">+ 단계 추가</button>
     </section>
 
+    <!-- [AI] 파일 서버: 사진·음악 (페이지 주인만 업로드·삭제) -->
+    <section class="pixel-box admin-sec">
+      <h3>내 파일 · 사진 / 음악 (파일 서버)</h3>
+      <p class="muted small" id="fileNote"></p>
+      <div class="row file-add">
+        <input type="file" id="fileInput" accept="image/*,audio/*">
+        <button class="pixel-btn" id="fileUpload" type="button">
+          서버에 올리기
+        </button>
+      </div>
+      <ul id="fileList" class="admin-list file-list"></ul>
+    </section>
+
     <section class="pixel-box admin-sec">
       <h3>Introduce · 좋아하는 것</h3>
       <div id="favEdit"></div>
@@ -118,7 +131,15 @@
     </section>
 
     <section class="pixel-box admin-sec">
-      <h3>방명록 관리</h3>
+      <h3>방명록 관리 · 후기 승인 <span id="pendingCount"></span></h3>
+      <p class="muted small">
+        방문자가 쓴 글은 '수락'해야 소통란에 보여요. (수락 후 저장)
+      </p>
+      <!-- [AI] socket.io 실시간 알림: 새 후기가 들어오면 표시 -->
+      <div class="live-banner hidden" id="liveBanner">
+        🔔 새 후기가 도착했어요.
+        <button class="pixel-btn" id="liveLoad" type="button">불러오기</button>
+      </div>
       <ul id="commentAdminList" class="admin-list"></ul>
     </section>
 
@@ -188,8 +209,11 @@
   <script src="../common/config.js"></script>
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
+  <script src="../common/server.js"></script>
   <script src="datepicker.js"></script>
   <script src="admin.js"></script>
+  <!-- [AI] 파일 서버(업로드·목록·삭제) + 후기 실시간 알림 -->
+  <script src="admin-files.js"></script>
   <!-- [AI] main 관리자에 없는 기능 (잠금·기본 정보·미래 계획·Reset 확인) -->
   <script src="admin-more.js"></script>
 </body>

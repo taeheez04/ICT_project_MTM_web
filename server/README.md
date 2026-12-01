@@ -1,0 +1,62 @@
+# MTM 파일 서버 (사진·음악 + 방명록 실시간 알림)
+
+글자(소개·목표·방명록 글)는 Firebase(공유 DB)에 저장하고,
+**사진·음악 파일은 이 서버**의 `uploads/<멤버번호>/` 폴더에 저장합니다.
+Firebase 에는 파일의 주소(`http://localhost:5000/uploads/1/...`)만 들어갑니다.
+
+## 실행
+
+```bash
+cd server
+npm install      # 처음 한 번 (express, body-parser, morgan, multer, socket.io)
+npm start        # → http://localhost:5000
+```
+
+브라우저에서 **http://localhost:5000** 으로 웹 전체를 엽니다.
+(index.html 을 파일로 직접 열면 파일·실시간 기능은 꺼지고 나머지는 그대로 동작)
+
+시험: `npm test` (파일 저장소·비밀번호 확인 18개 항목, 설치 없이도 실행됨)
+
+## 파일 구성
+
+| 파일 | 역할 |
+| --- | --- |
+| `app.js` | Express 서버: 미들웨어, REST API, socket.io |
+| `file-store.js` | 파일 저장·목록·찾기·삭제 (폴더를 읽어서 목록 생성) |
+| `members.js` | `common/data.js` 의 비밀번호·이름을 그대로 읽어 주인 확인 |
+| `config.js` | 포트(5000), 최대 크기(10MB), 받을 수 있는 파일 종류 |
+| `test-store.js` | 저장소 시험 |
+
+## REST API
+
+| 메서드 | 주소 | 하는 일 | 쓰는 값 |
+| --- | --- | --- | --- |
+| GET | `/api/health` | 서버 켜짐 확인 | — |
+| GET | `/api/files?member=1&kind=audio` | 목록 (kind 생략 시 전체) | `req.query` |
+| GET | `/api/files/:member/:name` | 파일 1개 정보 (없으면 404) | `req.params` |
+| POST | `/api/files` | 업로드 방법 1: JSON `{member, password, data}` (사진) | `req.body` + body-parser |
+| POST | `/api/files/upload` | 업로드 방법 2: 폼 `member, password, file` (음악) | `req.file` + multer |
+| DELETE | `/api/files/:member/:name` | 삭제 (요청에 따라 비밀번호 검사 없음) | `req.params` |
+| GET | `/uploads/1/...` | 파일 자체 | express.static |
+
+- 업로드는 **페이지 주인 비밀번호(1111/2222/3333)** 만 통과합니다. 마스터(0000)는 불가.
+- 사진 jpg·png·gif·webp, 음악 mp3·m4a·wav·ogg, 10MB 이하.
+- 응답 코드: 201 업로드 성공, 400 잘못된 값, 403 비밀번호 틀림, 404 없음, 413 너무 큼.
+
+## socket.io 이벤트 (방명록 후기 승인)
+
+수업 실습 구조 그대로: 클라이언트 emit → 서버 on → 서버 emit → 클라이언트 on
+
+| 보내는 쪽 | 이벤트 | 받는 쪽 | 결과 |
+| --- | --- | --- | --- |
+| 소통란·관리자 | `join` `{room}` | 서버 | 방 입장 (`talk-1`, `admin-1` …) |
+| 소통란(방문자 글 등록) | `guestbook:new` | 서버 → `admin-N` 방 `guestbook:pending` | 주인 관리자 화면에 "새 후기 도착" |
+| 관리자(수락·저장) | `guestbook:changed` | 서버 → `talk-N` 방 `guestbook:refresh` | 소통란이 새로고침 없이 목록 갱신 |
+| 서버(업로드·삭제) | `files:changed` | `admin-N` 방 | 관리자 파일 목록 갱신 |
+
+## 주의
+
+- 삭제는 요청대로 비밀번호를 묻지 않으므로, 서버 주소를 아는 사람은 삭제 요청을 보낼 수 있습니다.
+  발표 PC 안에서만 쓰는 전제입니다. 실제 서비스라면 삭제에도 인증이 필요합니다.
+- `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 제출 zip 에 사진을 넣으려면
+  `common/img/` 에 파일을 넣고 경로로 적는 방법도 있습니다.

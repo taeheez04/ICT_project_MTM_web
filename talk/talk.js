@@ -10,6 +10,16 @@ const LAST_POST_KEY = "mtmLastPost";
 let lastPostTime = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
 let cooldownTimer = null;
 
+// [AI] 내가 쓴 글 id 목록 → 승인 전이라도 '내 글'은 대기 중으로 보여 줌
+const MY_POSTS_KEY = "mtmMyPosts";
+let myPosts = [];
+try {
+  myPosts = JSON.parse(localStorage.getItem(MY_POSTS_KEY)) || [];
+} catch (e) {
+  myPosts = [];
+}
+let socket = null; // 파일 서버가 켜져 있을 때만 연결 (실시간 알림)
+
 const form = document.getElementById("talkForm");
 const nickInput = document.getElementById("nickname");
 const contentInput = document.getElementById("content");
@@ -46,12 +56,20 @@ function filterBadWords(text) {
 function renderComments() {
   const list = document.getElementById("commentList");
   list.innerHTML = "";
-  member.guestbook
+  // [AI] 승인된 글 + (승인 전인) 내가 쓴 글만 보여 줌 (배열 filter)
+  const shown = member.guestbook.filter(function (c) {
+    return c.status !== "pending" || myPosts.includes(c.id);
+  });
+  if (!shown.length) {
+    list.innerHTML = '<li class="muted">아직 게시된 글이 없어요.</li>';
+  }
+  shown
     .slice()
     .reverse()
     .forEach(function (c) {
       const li = document.createElement("li");
-      li.className = "pixel-box comment";
+      const pending = c.status === "pending";
+      li.className = "pixel-box comment" + (pending ? " pending" : "");
 
       const head = document.createElement("div");
       head.className = "comment-head";
@@ -70,13 +88,26 @@ function renderComments() {
       hideBtn.addEventListener("click", function (e) {
         e.stopPropagation(); // 이벤트 버블링 방지
         c.isHidden = !c.isHidden;
-        saveData(data).catch(function (err) {
-          // [AI] 서버(공유) 저장 실패 시 처리 안 된 오류가 나지 않게
-          console.warn("[MTM] 저장 실패:", err.message);
-        });
+        saveData(data)
+          .then(function () {
+            // [AI] 다른 방문자 화면에도 바로 반영
+            if (socket) socket.emit("guestbook:changed", { member: member.id });
+          })
+          .catch(function (err) {
+            // [AI] 서버(공유) 저장 실패 시 처리 안 된 오류가 나지 않게
+            console.warn("[MTM] 저장 실패:", err.message);
+          });
         renderComments();
       });
-      head.appendChild(hideBtn);
+      // [AI] 승인 전 내 글: 숨기기 대신 '승인 대기' 표시
+      if (pending) {
+        const badge = document.createElement("span");
+        badge.className = "pending-badge";
+        badge.textContent = "승인 대기 · 나만 보여요";
+        head.appendChild(badge);
+      } else {
+        head.appendChild(hideBtn);
+      }
 
       const body = document.createElement("p");
       body.className = "comment-body" + (c.isHidden ? " hidden-msg" : "");
@@ -90,7 +121,7 @@ function renderComments() {
         const count = document.createElement("span");
         count.className = "reply-count";
         count.textContent = "💬 답글 " + c.replies.length;
-        head.insertBefore(count, hideBtn);
+        head.insertBefore(count, head.lastChild);
 
         const ul = document.createElement("ul");
         ul.className = "replies";
@@ -182,23 +213,33 @@ form.onsubmit = function (e) {
     return;
   }
   // 3) 금칙어 필터
-  member.guestbook.push({
+  const post = {
     id: "c" + Date.now(),
     nickname: filterBadWords(nick),
     content: filterBadWords(content.trim()),
     createdAt: nowString(),
     isHidden: false,
+    status: "pending", // [AI] 주인이 수락하기 전까지 대기
     replies: []
-  });
+  };
+  member.guestbook.push(post);
   // [AI] 저장 실패 시 방금 넣은 글을 빼고, 입력한 내용은 지우지 않음
   if (!saveLocal(data)) {
     member.guestbook.pop();
     return;
   }
-  // 서버(공유) 저장 실패는 글쓰기를 막지 않고 콘솔에만 남김
-  pushRemote(data).catch(function (err) {
-    console.warn("[MTM] 서버 저장 실패:", err.message);
-  });
+  myPosts.push(post.id);
+  localStorage.setItem(MY_POSTS_KEY, JSON.stringify(myPosts));
+  // 서버(공유) 저장 후 주인 관리자 화면에 실시간 알림 (socket.emit)
+  pushRemote(data)
+    .then(function () {
+      if (socket) socket.emit("guestbook:new", { member: member.id });
+    })
+    .catch(function (err) {
+      console.warn("[MTM] 서버 저장 실패:", err.message);
+    });
+  document.getElementById("postMsg").textContent =
+    "✅ 접수됐어요! 페이지 주인이 수락하면 모두에게 보여요.";
   lastPostTime = Date.now();
   localStorage.setItem(LAST_POST_KEY, String(lastPostTime)); // [AI]
   startCooldown();
@@ -210,6 +251,22 @@ form.onsubmit = function (e) {
 renderComments();
 // [AI] 새로고침 직후에도 남은 쿨타임이 있으면 이어서 표시
 if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
-// [AI] 채팅 링크에 현재 멤버 id 붙이기 ([BOM] location)
-document.getElementById("chatLink").href =
-  "http://localhost:5000/?id=" + member.id;
+
+// [AI] socket.io: 주인이 수락·숨김·삭제를 저장하면 새로고침 없이 목록 갱신
+//   서버 emit("guestbook:refresh") → 여기 on → Firebase 에서 다시 받아 그림
+connectSocket("talk-" + member.id).then(function (s) {
+  socket = s;
+  if (!s) return; // 서버가 꺼져 있으면 예전처럼 새로고침으로 확인
+  document.getElementById("liveState").textContent = "· 🟢 실시간 반영 중";
+  s.on("guestbook:refresh", function () {
+    syncMember(member.id)
+      .then(function (fresh) {
+        member.guestbook = fresh.guestbook; // 같은 member 객체를 갱신
+        data[member.id] = member;
+        renderComments();
+      })
+      .catch(function (err) {
+        console.warn("[MTM] 새 목록을 받지 못했어요:", err.message);
+      });
+  });
+});

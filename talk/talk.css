@@ -82,10 +82,29 @@
   color: var(--member);
 }
 
-/* [AI] 채팅 링크, 안내 문구, 답글 접기 */
-.chat-link {
+/* [AI] 후기 승인 안내, 대기 표시, 답글 접기 */
+.review-note {
   margin-bottom: 12px;
   font-size: 0.85rem;
+}
+#liveState {
+  color: var(--member);
+}
+.ok-msg {
+  min-height: 1.2em;
+  margin-top: 12px;
+  color: var(--member);
+  font-size: 0.85rem;
+}
+.comment.pending {
+  border-style: dashed;
+  opacity: 0.75;
+}
+.pending-badge {
+  border: 2px solid var(--member);
+  color: var(--member);
+  padding: 0 6px;
+  font-size: 0.7rem;
 }
 .list-hint {
   margin-top: 20px;

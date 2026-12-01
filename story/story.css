@@ -156,3 +156,22 @@
   margin-top: 8px;
   font-size: 0.85rem;
 }
+
+/* [AI] 좋아하는 것: 음악 재생 */
+.fav-audio {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 12px;
+}
+.fav-audio .bar {
+  flex: 1;
+  height: 10px;
+  border: 2px solid var(--line);
+}
+.fav-audio .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--member);
+}

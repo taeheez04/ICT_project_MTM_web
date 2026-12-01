@@ -22,11 +22,16 @@ function renderStats() {
       m.color +
       '"></div></div></div>';
 
-    const total = m.guestbook.length;
-    const hidden = m.guestbook.filter(function (c) {
+    // [AI] 승인된 후기만 통계에 넣고, 대기 중은 따로 셈
+    const approved = m.guestbook.filter(function (c) {
+      return c.status !== "pending";
+    });
+    const waiting = m.guestbook.length - approved.length;
+    const total = approved.length;
+    const hidden = approved.filter(function (c) {
       return c.isHidden;
     }).length;
-    const replied = m.guestbook.filter(function (c) {
+    const replied = approved.filter(function (c) {
       return c.replies.length > 0;
     }).length;
     stats +=
@@ -38,6 +43,8 @@ function renderStats() {
       (total ? Math.round((replied / total) * 100) : 0) +
       "% · 숨김 " +
       hidden +
+      "개 · 승인 대기 " +
+      waiting +
       "개</p>";
   }
   document.getElementById("expBars").innerHTML = bars;
@@ -99,8 +106,14 @@ const TECHS = [
   {
     cat: "DOM",
     name: "removeChild · parentElement",
-    where: "관리자 목표·댓글 삭제",
+    where: "관리자 파일 삭제, 미래 목표 필터",
     link: "../admin/hideonweb.html"
+  },
+  {
+    cat: "DOM",
+    name: "createElement('script') · onload · onerror",
+    where: "socket.io 클라이언트를 서버에서 받아 붙이기",
+    link: "../talk/talk.html"
   },
   {
     cat: "DOM",
@@ -212,9 +225,87 @@ const TECHS = [
   },
   {
     cat: "BOM",
-    name: "alert · confirm · prompt",
-    where: "관리자 삭제 확인, 목표 수정",
+    name: "alert · confirm",
+    where: "관리자 삭제·거절 확인, 방명록 빈 글",
     link: "../admin/hideonweb.html"
+  },
+  {
+    cat: "이벤트",
+    name: "Audio · play/pause · ontimeupdate · onended",
+    where: "소개 좋아하는 것 음악 듣기",
+    link: "../story/story.html#favorites"
+  },
+  {
+    cat: "통신",
+    name: "fetch · Promise (then · catch)",
+    where: "Firebase 글 저장, 파일 서버 목록·삭제",
+    link: "../admin/hideonweb.html"
+  },
+  {
+    cat: "통신",
+    name: "FileReader · FormData · JSON.stringify",
+    where: "사진은 JSON(base64), 음악은 폼으로 업로드",
+    link: "../admin/hideonweb.html"
+  },
+  {
+    cat: "통신",
+    name: "socket.io 클라이언트 emit · on",
+    where: "새 후기 알림, 수락 즉시 소통란 갱신",
+    link: "../talk/talk.html"
+  },
+  {
+    cat: "서버",
+    name: "Express · express.static",
+    where: "server/app.js: 웹 전체 + uploads 제공",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "app.get / post / delete (REST)",
+    where: "/api/files 목록·업로드·삭제",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "req.params · req.query · req.body",
+    where: "/api/files/:member/:name, ?member=, 업로드 본문",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "res.status().json() · 404 · 미들웨어",
+    where: "오류 응답, 오류 처리 미들웨어",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "body-parser (json · urlencoded)",
+    where: "사진 업로드(JSON) 해석",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "morgan",
+    where: "서버 요청 로그 출력",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "multer (수업 외)",
+    where: "음악 파일 폼 업로드",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "socket.io 서버 on · join · to(room).emit",
+    where: "방(room)별 방명록 알림 중계",
+    link: "#serverBox"
+  },
+  {
+    cat: "서버",
+    name: "배열 find · filter",
+    where: "파일 1개 찾기, 종류별 목록",
+    link: "#serverBox"
   },
   {
     cat: "jQuery",
@@ -265,7 +356,48 @@ $(document).ready(function () {
   showCount();
 });
 
+// [AI] 파일 서버 상태 + 멤버별 올린 파일 수 (fetch → /api/files)
+function renderServerBox() {
+  const box = document.getElementById("serverInfo");
+  checkServer().then(function (on) {
+    if (!on) {
+      box.textContent =
+        (onServerPage()
+          ? "> 파일 서버 : OFF (server 폴더에서 npm start)\n"
+          : "> 파일 서버 : 확인 안 함 (파일로 열림)\n") +
+        "> 주소      : " +
+        serverUrl() +
+        "/dashboard/dashboard.html";
+      return;
+    }
+    Promise.all(
+      ["1", "2", "3"].map(function (id) {
+        return listFiles(id).catch(function () {
+          return [];
+        });
+      })
+    ).then(function (lists) {
+      let text = "> 파일 서버 : ON  " + serverUrl() + "\n";
+      lists.forEach(function (files, i) {
+        const audio = files.filter(function (f) {
+          return f.kind === "audio";
+        }).length;
+        text +=
+          "> " +
+          data[String(i + 1)].name +
+          " : 사진 " +
+          (files.length - audio) +
+          " · 음악 " +
+          audio +
+          "\n";
+      });
+      box.textContent = text;
+    });
+  });
+}
+
 renderStats();
+renderServerBox();
 renderSysInfo();
 setInterval(renderSysInfo, 1000);
 window.addEventListener("resize", renderSysInfo);

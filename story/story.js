@@ -55,7 +55,57 @@ function preloadImages() {
   }
 }
 
+// [AI] 음악 재생기: 카드마다 새로 만들지 않고 하나를 다시 씀
+const player = new Audio();
+player.preload = "none";
+
+// [AI] 카드에 음악이 있으면 재생 버튼 + 진행 막대 붙이기
+// play()/pause(), ontimeupdate(진행), onended(끝), onerror(서버 꺼짐)
+function setupFavAudio(src) {
+  const box = document.createElement("div");
+  box.className = "fav-audio";
+  box.innerHTML =
+    '<button class="pixel-btn" type="button" id="playBtn">▶ 들어보기</button>' +
+    '<div class="bar"><i id="playFill"></i></div>';
+  document.getElementById("favCard").appendChild(box);
+  const btn = document.getElementById("playBtn");
+  const fill = document.getElementById("playFill");
+  player.src = src;
+  btn.onclick = function () {
+    if (player.paused) {
+      player.play().catch(function () {
+        btn.textContent = "⚠ 재생 실패";
+      });
+    } else {
+      player.pause();
+    }
+  };
+  player.onplay = function () {
+    btn.textContent = "❚❚ 멈춤";
+  };
+  player.onpause = function () {
+    btn.textContent = "▶ 들어보기";
+  };
+  player.ontimeupdate = function () {
+    if (player.duration) {
+      fill.style.width = (player.currentTime / player.duration) * 100 + "%";
+    }
+  };
+  player.onended = function () {
+    fill.style.width = "0%";
+  };
+  player.onerror = function () {
+    btn.textContent = "⚠ 음악을 불러올 수 없어요";
+    btn.disabled = true;
+    document.getElementById("favMsg").textContent =
+      "음악은 파일 서버가 켜져 있어야 들을 수 있어요.";
+  };
+}
+
 function renderFav() {
+  // [AI] 다른 카드로 넘어가면 듣던 음악은 멈춤
+  player.pause();
+  player.onerror = null;
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
   // 관리자에서 항목을 모두 지운 경우 안내 문구 (main 브랜치에서 합침)
@@ -78,6 +128,8 @@ function renderFav() {
     "</p>";
   const src = imageSrc(item.img);
   if (src) loadFavImage(src);
+  const aSrc = audioSrc(item.audio);
+  if (aSrc) setupFavAudio(aSrc);
 
   // 인디케이터 점
   const dots = document.getElementById("dots");

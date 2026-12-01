@@ -1,3 +1,0 @@
-# [AI] 채팅 대화 기록은 실행할 때마다 바뀌므로 git 에 올리지 않음
-data/messages.json
-node_modules/

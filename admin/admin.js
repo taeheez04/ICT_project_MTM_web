@@ -7,6 +7,7 @@ let panelOpen = false;
 let dirty = false;
 let newGoalDate = "";
 let failCount = 0; // [AI] 로그인 실패 횟수
+let ownerPassword = ""; // [AI] 파일 업로드용 (페이지 주인 로그인일 때만)
 
 // 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
 window.mtmCanReload = function () {
@@ -57,6 +58,8 @@ $("loginForm").onsubmit = function (e) {
     return;
   }
   failCount = 0;
+  // [AI] 파일 업로드 때 서버가 다시 확인할 주인 비밀번호 (마스터는 업로드 불가)
+  ownerPassword = isMaster ? "" : pw;
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");
   panelOpen = true;
@@ -136,6 +139,7 @@ function renderAll() {
   renderGoals();
   renderComments();
   renderMore(); // [AI] 기본 정보·미래 계획 (admin-more.js)
+  renderFiles(); // [AI] 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
 // ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------
@@ -143,7 +147,7 @@ function renderAvatarPreview() {
   const m = data[currentId];
   const box = $("avatarPreview");
   box.innerHTML = "";
-  const src = safeImageSrc(m.avatar);
+  const src = imageSrc(m.avatar); // [AI] 서버에 올린 사진 주소도 허용
   if (src) {
     const img = document.createElement("img");
     img.src = src;
@@ -219,9 +223,11 @@ function renderProfile() {
     const file = this.files[0];
     this.value = "";
     if (!file) return;
-    resizeImageFile(file, 240)
-      .then(function (url) {
-        data[currentId].avatar = url;
+    // [AI] 주인 계정이면 파일 서버에 올리고 주소만 저장 (admin-files.js)
+    adminUpload(file, 240)
+      .then(function (f) {
+        if (f.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
+        data[currentId].avatar = f.url;
         renderAvatarPreview();
         $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
         markDirty();
@@ -305,16 +311,29 @@ function renderFavorites() {
         th.alt = "";
         act.appendChild(th);
       }
+      // [AI] 음악 미리듣기 (HTML5 audio)
+      const aSrc = audioSrc(f.audio);
+      if (aSrc) {
+        const au = document.createElement("audio");
+        au.controls = true;
+        au.preload = "none";
+        au.className = "mini-audio";
+        au.src = aSrc;
+        act.appendChild(au);
+      }
       const file = document.createElement("input");
       file.type = "file";
-      file.accept = "image/*";
+      file.accept = "image/*,audio/*"; // [AI] 사진 또는 음악
       file.className = "hidden";
       file.onchange = function () {
         const fl = this.files[0];
+        this.value = "";
         if (!fl) return;
-        resizeImageFile(fl, 320)
-          .then(function (url) {
-            f.img = url;
+        // [AI] 파일 서버에 올리고, 사진은 img / 음악은 audio 에 주소 저장
+        adminUpload(fl, 320)
+          .then(function (up) {
+            if (up.kind === "audio") f.audio = up.url;
+            else f.img = up.url;
             markDirty();
             renderFavorites();
           })
@@ -328,10 +347,11 @@ function renderFavorites() {
           file.click();
         }),
       );
-      if (f.img)
+      if (f.img || f.audio)
         act.appendChild(
           smallBtn("자료 빼기", "", function () {
             f.img = "";
+            f.audio = ""; // [AI] 음악도 함께 빼기 (서버 파일은 '내 파일'에서 삭제)
             markDirty();
             renderFavorites();
           }),
@@ -349,7 +369,7 @@ function renderFavorites() {
     group.appendChild(list);
     group.appendChild(
       smallBtn("+ 항목 추가", "", function () {
-        favs[cat].push({ title: "새 항목", desc: "", img: "" });
+        favs[cat].push({ title: "새 항목", desc: "", img: "", audio: "" });
         markDirty();
         renderFavorites();
       }),
@@ -457,9 +477,25 @@ function renderComments() {
     ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
     return;
   }
-  m.guestbook.forEach(function (c) {
+  // [AI] 승인 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
+  const waiting = m.guestbook.filter(function (c) {
+    return c.status === "pending";
+  });
+  $("pendingCount").textContent = waiting.length
+    ? "· 대기 " + waiting.length + "건"
+    : "";
+  const ordered = waiting.concat(
+    m.guestbook.filter(function (c) {
+      return c.status !== "pending";
+    }),
+  );
+  ordered.forEach(function (c) {
     const li = document.createElement("li");
+    if (c.status === "pending") li.className = "pending";
     li.innerHTML =
+      (c.status === "pending"
+        ? "<span class='pending-badge'>승인 대기</span> "
+        : "") +
       "<span><b>" +
       escapeHTML(c.nickname) +
       "</b>: " +
@@ -471,6 +507,29 @@ function renderComments() {
       c.replies.length +
       ")</small></span>";
     li.appendChild(replyList(c)); // [AI] 답글 개별 삭제 (admin-more.js)
+
+    // [AI] 쇼핑몰 후기처럼: 수락하면 게시, 거절하면 삭제
+    if (c.status === "pending") {
+      li.appendChild(
+        smallBtn("수락", "", function () {
+          c.status = "approved";
+          markDirty();
+          renderComments();
+        }),
+      );
+      li.appendChild(
+        smallBtn("거절", "danger", function () {
+          if (!confirm("이 후기를 거절할까요? (저장하면 삭제돼요)")) return;
+          m.guestbook = m.guestbook.filter(function (x) {
+            return x.id !== c.id;
+          });
+          markDirty();
+          renderComments();
+        }),
+      );
+      ul.appendChild(li);
+      return; // 승인 전 글에는 답글·숨기기 버튼을 두지 않음
+    }
 
     const replyInput = document.createElement("input");
     replyInput.placeholder = "대댓글";
@@ -530,6 +589,7 @@ $("saveBtn").addEventListener("click", function () {
     .then(function (r) {
       dirty = false;
       btn.classList.remove("dirty");
+      notifyGuestbook(); // [AI] 소통란 화면들에 실시간 반영 (admin-files.js)
       setStatus(
         r.remote
           ? "저장했어요. 모든 방문자에게 반영돼요."

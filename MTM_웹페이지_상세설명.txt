@@ -2,11 +2,11 @@
  MTM (Member Team Introduction) 동적 웹페이지 상세 설명서
  - 사용자가 보는 기능 기준 / 기능별 사용 코드 정리
  - 팀: 김태희 · 최민준 · 최명준   (ICT융합공학 기말 팀 과제)
- - 기준 브랜치: claude/merge-main (main 의 PR #4·#5 합침, 2026-12-01)
+ - 기준 브랜치: claude/file-server (파일 서버·후기 승인, 2026-12-01)
 ==============================================================================
 
 [표기 규칙]
-  - 사용 코드 앞의 분류: [DOM] [이벤트] [BOM] [jQuery] [서버] [저장]
+  - 사용 코드 앞의 분류: [DOM] [이벤트] [BOM] [jQuery] [통신] [서버] [저장]
   - "파일 > 함수"는 실제 구현 위치
   - (AI) 표시는 AI 가 추가·보완한 부분 (코드에는 // [AI] 주석)
 
@@ -26,10 +26,18 @@
 
 1.3 실행 방법
   - 최상위 index.html 을 브라우저로 열면 main/index.html 로 이동.
-  - 서버 설치 없이 동작. 데이터는 common/data.js 초기값 → 브라우저
+  - 서버 없이도 동작. 글자 데이터는 common/data.js 초기값 → 브라우저
     localStorage, 그리고 Firebase 공유 DB(common/config.js 주소)로 동기화.
-  - 실시간 채팅(chat 폴더)만 별도 실행:  cd chat → npm install → npm start
-    → http://localhost:5000
+  - 사진·음악 파일과 방명록 실시간 알림까지 쓰려면 파일 서버 실행:
+      cd server → npm install → npm start → http://localhost:5000
+    (서버가 웹 전체를 함께 제공. 발표 때는 이 주소로 접속)
+
+1.4 저장 구조 (글자는 base, 파일은 서버)
+  | 무엇                              | 어디에                           |
+  |-----------------------------------|----------------------------------|
+  | 소개·목표·명함·방명록 글(글자)    | Firebase 공유 DB (base)          |
+  | 사진·음악 파일                    | 파일 서버 server/uploads/        |
+  | 파일 위치                         | base 에 주소(URL)만 저장         |
 
 
 ------------------------------------------------------------------------------
@@ -43,7 +51,7 @@
   | 소통란(방명록)  | talk/talk.html?id=1~3        | 방명록 + 4대 방어       |
   | 관리자(숨김)    | admin/hideonweb.html?id=1~3  | 비밀번호 인증 후 수정   |
   | 발표 대시보드   | dashboard/dashboard.html     | 통계·시스템 정보        |
-  | 실시간 채팅     | chat/ (localhost:5000/?id=)  | Express + socket.io     |
+  | 파일 서버       | server/ (localhost:5000)     | 사진·음악 + 실시간 알림 |
 
   - id 는 멤버 번호(1 김태희, 2 최민준, 3 최명준). 없거나 잘못되면 1.
   - 사용 코드: [BOM] location.search + URLSearchParams
@@ -143,20 +151,24 @@
       함수: renderTimeline, updateTimeline, setupNextStage
 
   [서브 섹션 2] 좋아하는 것 (Favorites)
-    - 내용: 음식 / 음악 / 취미 탭, 각 탭마다 카드(이름·설명·사진).
+    - 내용: 음식 / 음악 / 취미 탭, 각 탭마다 카드(이름·설명·사진·음악).
     - 동작:
       1) 탭을 누르면 해당 분류로 바뀌고 누른 탭이 강조됨.
       2) ◀ ▶ 버튼과 아래 점(dot)으로 카드 넘기기(캐러셀).
       3) 사진은 미리 받아 두었다가(프리로딩) 다 받아지면 표시,
          실패하면 아이콘으로 대체. (AI)
       4) 사진에서 우클릭하면 저장이 막히고 안내 문구가 2초 뒤 사라짐. (AI)
+      5) 음악이 등록된 카드는 "▶ 들어보기" 버튼과 진행 막대가 나옴.
+         다른 카드로 넘기면 멈춤. 서버가 꺼져 있으면 안내 문구. (AI)
     - 사용 코드:
       [이벤트] new Image() 프리로딩, img.onload / img.onerror,
-              oncontextmenu + return false
+              oncontextmenu + return false,
+              new Audio() + play() / pause(), onplay / onpause,
+              ontimeupdate(진행 막대), onended, onerror
       [DOM]   this 로 클릭한 탭 활성화, innerHTML 로 카드 내용 교체
       [BOM]   setTimeout() 으로 안내 문구 지우기
       함수: preloadImages, renderFav, setupFavorites, loadFavImage,
-            blockRightClick
+            blockRightClick, setupFavAudio
 
   [서브 섹션 3] Deep한 나 (Deep)
     - 내용: MBTI↔혈액형, 강점↔단점, 고난↔행복한 기억,
@@ -201,38 +213,46 @@
       [DOM]   document.write() 로 팝업 내용 작성, innerHTML + escapeHTML
       함수: getMilestone, setupSlider, updateCardForYear, renderCard
 
-4.4 소통란 - 방명록  (talk/talk.html, talk/talk.js)
+4.4 소통란 - 방명록 (후기 승인 방식)  (talk/talk.html, talk/talk.js)
   ----------------------------------------------------------------------------
   - 내용: 방문자가 해당 멤버에게 응원·질문을 남기고, 당사자 답글이 달리는
-          방명록.
+          방명록. 쇼핑몰 후기처럼 페이지 주인이 수락한 글만 게시됨.
   - 동작:
     1) 닉네임·내용을 쓰고 등록 버튼 또는 Enter 로 등록
        (Shift+Enter 는 줄바꿈).
-    2) 닉네임 칸에 들어가면 안내 문구, 비워 두고 나가면 경고. (onfocus AI)
-    3) 입력하는 동안 "글자 수 / 200" 표시. (AI)
-    4) 댓글을 누르면 답글이 접히고 펼쳐짐. (AI)
-    5) 숨기기 버튼 → "숨겨진 메시지입니다."로 가림, 다시 누르면 보이기.
+    2) 등록하면 "접수됐어요" 안내. 글은 승인 대기(pending)로 저장되고,
+       쓴 사람 화면에만 점선 테두리 + "승인 대기 · 나만 보여요" 표시. (AI)
+    3) 주인이 관리자에서 수락하면 모두에게 보임. 파일 서버가 켜져 있으면
+       열려 있는 소통란 화면이 새로고침 없이 바로 갱신됨
+       (🟢 실시간 반영 중). (AI)
+    4) 닉네임 칸에 들어가면 안내 문구, 비워 두고 나가면 경고. (onfocus AI)
+    5) 입력하는 동안 "글자 수 / 200" 표시. (AI)
+    6) 댓글을 누르면 답글이 접히고 펼쳐짐. (AI)
+    7) 숨기기 버튼 → "숨겨진 메시지입니다."로 가림, 다시 누르면 보이기.
        숨기기 버튼을 눌러도 답글이 접히지 않도록 버블링 차단.
-    6) "실시간 채팅 버전" 링크 → 같은 멤버의 채팅방으로 이동. (AI)
   - 4대 방어 기능 (등록 시 검사):
     ① 닉네임 필수  : 비어 있으면 경고 + 닉네임 칸으로 포커스 이동
     ② 빈 글 금지   : 공백만 있으면 등록 안 됨
     ③ 도배 방지    : 등록 후 10초 쿨타임, 남은 초를 버튼에 표시.
                      새로고침해도 쿨타임 유지 (AI)
     ④ 금칙어 필터  : 금칙어를 ** 로 바꿔 저장
+    + 주인 승인    : 걸러지지 않은 글도 주인이 확인한 뒤에만 게시 (AI)
   - 사용 코드:
     [이벤트] onsubmit + e.preventDefault(), onkeydown(Enter·Shift),
             onkeyup, onfocus / onblur, click + e.stopPropagation()
     [DOM]   createElement / appendChild 로 댓글·답글 생성,
             textContent(사용자 글은 태그로 해석되지 않게), focus()
     [BOM]   setInterval / clearInterval 로 쿨타임 카운트다운
-    [저장]  saveData(), localStorage 에 마지막 작성 시각 보관
-            저장 공간이 가득 차면 안내 후 글·입력 내용 유지 (AI)
-    정규식(RegExp)으로 금칙어 치환
-    함수: renderComments, filterBadWords, startCooldown, form.onsubmit
+    [저장]  saveLocal() → pushRemote()(Firebase PUT),
+            localStorage 에 마지막 작성 시각·내가 쓴 글 id 보관
+    [통신]  socket.io: emit("guestbook:new") → 주인에게 알림,
+            on("guestbook:refresh") → syncMember() 로 다시 받아 그림
+    배열 filter() 로 "승인된 글 + 내 글"만 고르기
+    함수: renderComments, filterBadWords, startCooldown, form.onsubmit,
+          connectSocket(common/server.js), syncMember(common/data.js)
 
 4.5 관리자 페이지 - 숨김 수정 모드  (admin/hideonweb.html, admin/admin.js,
-                                     admin/admin-more.js, admin/datepicker.js)
+           admin/admin-more.js, admin/admin-files.js, admin/datepicker.js)
   ----------------------------------------------------------------------------
   - 접근: 메뉴에 없음. 서브 페이지 하단 "▲ MTM" 더블클릭 또는 주소 직접 입력.
   - 인증:
@@ -260,13 +280,16 @@
     | 기본 정보·연락처 (AI)   | 이름·닉네임·전화·이메일·GitHub·Instagram      |
     | 스토리 타임라인         | 시기·연도·제목·내용 수정, 단계 추가·삭제       |
     | 좋아하는 것             | 음식·음악·취미 항목 수정·추가·삭제,           |
-    |                         | 사진 올리기                                    |
+    |                         | 자료(사진·음악) 올리기·빼기 (음악 AI)          |
+    | 내 파일 (AI)            | 서버에 올린 사진·음악 목록(미리보기·듣기,      |
+    |                         | 크기·날짜·사용 중 표시), 직접 올리기, 삭제     |
     | Deep 카드               | 앞·뒷면 제목과 내용 수정                       |
     | 10년 후 명함·계획 (AI)  | 직업·사는 곳·하루 일과·편지 수정,              |
     |                         | 연도별(2026~2036) 문구 추가·수정·삭제          |
     | 목표 체크리스트         | 추가(달력으로 날짜 선택), 기간·내용·날짜 수정, |
     |                         | 달성 체크(AI), 삭제                            |
-    | 방명록 관리             | 답글 달기, 숨기기/보이기(AI),                  |
+    | 방명록 관리             | 후기 수락·거절(AI, 대기 글을 위에 모음),       |
+    |                         | 답글 달기, 숨기기/보이기(AI),                  |
     |                         | 답글 개별 삭제(AI), 댓글 영구 삭제(확인창)     |
     | 백업 (AI)               | 내 내용을 JSON 파일로 내보내기 / 가져오기      |
     |                         | (방명록·비밀번호 제외)                         |
@@ -279,8 +302,18 @@
     3) 이메일 형식 검사, 링크는 http(s):// 만 허용 (javascript: 차단). (AI)
     4) 비밀번호는 서버(Firebase)에 저장하지 않음.
        Firebase 규칙(common/firebase-rules.json)으로 이름 길이·색 형식 검사.
-  - 사진 올리기: 정사각형으로 잘라 작은 JPEG 로 줄여 저장
-    (프로필 240px, 취향 320px, 10MB 이하만). 저장 공간이 부족하면 안내.
+  - 파일 올리기 (AI, 페이지 주인 계정만 · 마스터 0000 은 불가):
+    1) 서버가 켜져 있고 localhost:5000 으로 열었으면 파일 서버에 저장,
+       base 에는 주소만 저장. 사진은 브라우저에서 정사각형으로 줄인 뒤
+       JSON 으로(body-parser), 음악은 그대로 폼으로(multer) 보냄.
+       서버도 주인 비밀번호를 다시 확인.
+    2) 서버가 꺼져 있으면 사진만 예전처럼 작게(프로필 240px, 취향 320px)
+       base 에 직접 저장, 음악은 올릴 수 없다는 안내.
+    3) 삭제는 비밀번호 확인 없이 확인창만(요청). 쓰고 있는 파일이면
+       그 자리(프로필·좋아하는 것)에서도 빠지고 "저장" 안내.
+  - 후기 실시간 알림 (AI): 방문자가 글을 쓰면 주인 관리자 화면에
+    "🔔 새 후기가 도착했어요 [불러오기]". 수락 후 저장하면 소통란 화면들에
+    갱신 알림을 보냄.
   - 달력: 년·월·일을 고르는 작은 날짜 선택기 (datepicker.js).
   - Reset 실수 방지 (AI): 마스터(0000) 로그인에서만 버튼이 보임.
     1단계 "⚠ 위험" 경고 창(지워지는 내용 안내, 기본 선택은 취소)
@@ -294,23 +327,32 @@
     [BOM]   confirm() / alert(), setTimeout()
     파일 API: FileReader, canvas.drawImage + toDataURL (사진 축소),
               Blob + URL.createObjectURL (백업 파일 내보내기)
+    [통신]  fetch: POST /api/files (JSON), POST /api/files/upload
+            (FormData), GET /api/files?member=, DELETE /api/files/:m/:name
+            socket.io: on("guestbook:pending"), on("files:changed"),
+            emit("guestbook:changed")
+    [DOM]   removeChild + parentElement 로 지운 파일 줄 빼기,
+            <audio controls> 미리듣기
     정규식: 이메일·색상·연도·주소·이미지 형식 검사
     [저장]  saveData() (fetch PUT) / resetData() / normalizeMember()
     함수: renderProfile, renderStory, renderFavorites, renderDeep,
           renderGoals, renderComments, createDatePicker, lockLogin,
-          renderInfo, renderVision, validateMore, openResetModal 등
+          renderInfo, renderVision, validateMore, openResetModal,
+          adminUpload, renderFiles, fileItem, joinAdminRoom,
+          notifyGuestbook (admin-files.js) 등
 
 4.6 발표 대시보드  (dashboard/dashboard.html, dashboard/dashboard.js)
   ----------------------------------------------------------------------------
   - 내용 및 동작:
     1) 멤버별 목표 달성률 막대(EXP).
-    2) 소통란 통계: 방명록 수, 답글률, 숨김 수.
+    2) 소통란 통계: 게시된 방명록 수, 답글률, 숨김 수, 승인 대기 수.
     3) System Info: 브라우저 정보, 언어, 온라인 여부, 화면 해상도,
        현재 주소(location), 방문 기록 수(history). 1초마다·창 크기를
        바꿀 때마다 갱신. (location·history AI)
-    4) 강의 핵심 기술 적용 현황판: 기술별로 어느 페이지에 썼는지 표.
-       DOM / 이벤트 / BOM / jQuery 버튼으로 걸러 보기. (AI)
-    5) "◀ 메인으로" 버튼.
+    4) FILE SERVER: 파일 서버 켜짐/꺼짐, 멤버별 사진·음악 개수. (AI)
+    5) 강의 핵심 기술 적용 현황판: 기술별로 어느 페이지에 썼는지 표.
+       DOM / 이벤트 / BOM / jQuery / 통신 / 서버 버튼으로 걸러 보기. (AI)
+    6) "◀ 메인으로" 버튼.
   - 사용 코드:
     [BOM]   navigator.userAgent / language / onLine,
             screen.width / height / colorDepth, location, history.length,
@@ -318,28 +360,46 @@
     [이벤트] window "resize"
     [jQuery] $(document).ready, $("#techFilter").on("click", "button", …),
             $(this).data(), .show() / .hide(), addClass / removeClass
+    [통신]  checkServer(), listFiles() + Promise.all (3명 목록 한 번에)
     배열 filter() 로 통계 계산
-    함수: renderStats, renderSysInfo, renderTechBoard
+    함수: renderStats, renderSysInfo, renderServerBox, renderTechBoard
 
-4.7 실시간 채팅 소통란 (선택 구현, AI)  (chat/)
+4.7 파일 서버 (AI)  (server/app.js, file-store.js, members.js, config.js)
   ----------------------------------------------------------------------------
-  - 내용: 기존 방명록과 별도로, 수업 socket.io 실습 구조로 만든 채팅.
-  - 동작:
-    1) 멤버별 방(탭)으로 나뉨, 들어가면 이전 대화 불러오기.
-    2) 보낸 메시지가 같은 방의 모든 접속자 화면에 즉시 표시.
-    3) 당사자 비밀번호로 "당사자 모드" → 답글·숨기기 가능.
-    4) 4대 방어(닉네임 필수, 빈 글, 10초 도배 방지, 금칙어)를
-       서버에서 검사 → 개발자 도구로도 우회 불가.
-    5) 대화는 data/messages.json 에 저장되어 서버를 껐다 켜도 유지.
+  - 역할: 사진·음악 파일 저장·제공 + 방명록 실시간 알림 중계.
+          웹 전체도 함께 제공(http://localhost:5000/main/index.html).
+  - REST API:
+    | 메서드 | 주소                          | 하는 일                     |
+    |--------|-------------------------------|-----------------------------|
+    | GET    | /api/health                   | 서버 켜짐 확인              |
+    | GET    | /api/files?member=1&kind=     | 목록 (req.query)            |
+    | GET    | /api/files/:member/:name      | 1개 정보, 없으면 404        |
+    | POST   | /api/files                    | JSON 업로드 (body-parser)   |
+    | POST   | /api/files/upload             | 폼 업로드 (multer)          |
+    | DELETE | /api/files/:member/:name      | 삭제 (req.params)           |
+    | GET    | /uploads/1/파일이름           | 파일 자체 (express.static)  |
+  - 검사: 주인 비밀번호(1111/2222/3333, 마스터 불가), 파일 종류
+          (jpg·png·gif·webp·mp3·m4a·wav·ogg), 10MB 이하, 파일 이름
+          규칙(../ 같은 경로 공격 차단). 응답 201/400/403/404/413.
+  - socket.io 방(room): talk-1~3(소통란), admin-1~3(주인 관리자)
+    | 보내는 쪽 → 이벤트            | 서버가 보내는 곳 → 이벤트            |
+    |-------------------------------|--------------------------------------|
+    | 소통란 → guestbook:new        | admin-N → guestbook:pending          |
+    | 관리자 → guestbook:changed    | talk-N → guestbook:refresh           |
+    | (업로드·삭제 시 서버)         | admin-N → files:changed              |
   - 사용 코드:
-    [서버]  Express (express.static 으로 화면 제공), socket.io
-            io.on("connection"), socket.join(room), io.to(room).emit(),
-            socket.emit(), ack 콜백(당사자 로그인 결과), fs 파일 저장
-    [클라이언트] socket.emit("join" / "chatting" / "toggle-hidden"),
-            socket.on("history" / "chatting" / "updated" / "chat-error"),
-            onkeydown(Enter), onkeyup, onblur, onsubmit + preventDefault
-    파일: chat/app.js, chat/chat-store.js, chat/config.js,
-          chat/src/js/chat.js
+    [서버]  express(), express.static, app.use(미들웨어),
+            app.get / post / delete, req.params / req.query / req.body,
+            res.status().json(), 오류 처리 미들웨어(인자 4개),
+            morgan("dev") 로그, bodyParser.json / urlencoded,
+            multer.memoryStorage + upload.single("file"),
+            socketIO(server), io.on("connection"), socket.on / join,
+            io.to(room).emit(), fs(readdirSync·writeFileSync·unlinkSync),
+            배열 find / filter / map / sort, vm 으로 data.js 비밀번호 읽기
+    [웹]    common/server.js: checkServer, uploadFile, uploadDataUrl,
+            uploadForm, listFiles, deleteFile, connectSocket
+            (script 태그를 만들어 socket.io 클라이언트를 받아 붙임)
+  - 시험: server/test-store.js (npm test, 18개 항목)
 
 
 ------------------------------------------------------------------------------
@@ -357,18 +417,20 @@
   - 사용 코드: localStorage.getItem / setItem, JSON.stringify / parse,
                fetch + Promise (then / catch), REST(GET / PUT)
     함수: loadData, saveLocal(AI), saveData, pushRemote(AI), resetData,
-          syncRemote, normalizeMember  (common/data.js)
+          syncRemote, syncMember(AI), normalizeMember  (common/data.js)
+  - 파일은 base 에 넣지 않고 파일 서버에 저장, base 에는 주소만. (AI)
 
 5.2 멤버 데이터 항목
   id, name, nickname, oneLineIntro, color, avatar, password,
   contact { phone, email, github, instagram },
   story [ { stage, year, title, desc } ],
-  favorites { food / music / hobby: [ { title, desc, img } ] },
+  favorites { food / music / hobby: [ { title, desc, img, audio } ] },
   deep [ { frontTitle, frontText, backTitle, backText } ],
   goals [ { id, term, text, targetDate, checked } ],
   futureVision { milestones { 연도: 문구 },
                  businessCard { job, location, routine, letterToSelf } },
   guestbook [ { id, nickname, content, createdAt, isHidden,
+                status("pending" 대기 / "approved" 게시),
                 replies [ { author, content, createdAt } ] } ]
 
 
@@ -379,13 +441,15 @@
   |--------|-----------------------------------|--------------------------|
   | DOM    | getElementById, getElementsBy-    | 전체                     |
   |        | TagName, innerHTML, style, this   |                          |
-  | DOM    | createElement, appendChild,       | 메인, 소통란, 관리자     |
-  |        | removeChild, parentElement        |                          |
+  | DOM    | createElement, appendChild        | 메인, 소통란, 관리자     |
+  | DOM    | removeChild, parentElement        | 관리자 파일, 미래 필터   |
+  | DOM    | createElement("script") + onload  | socket.io 붙이기         |
   | 이벤트 | onload, new Image, img.onload     | 메인, 소개               |
   | 이벤트 | mouseenter / mouseleave           | 메인                     |
   | 이벤트 | onclick + this (카드 뒤집기)      | 소개(Deep)               |
   | 이벤트 | onchange, checked, oninput        | 미래, 관리자             |
-  | 이벤트 | onfocus / onblur, onkeydown/keyup | 소통란, 메인, 채팅       |
+  | 이벤트 | onfocus / onblur, onkeydown/keyup | 소통란, 메인             |
+  | 이벤트 | Audio play/pause, ontimeupdate    | 소개 음악                |
   | 이벤트 | onsubmit, preventDefault,         | 소통란, 관리자, 메인     |
   |        | stopPropagation                   |                          |
   | 이벤트 | oncontextmenu                     | 소개                     |
@@ -396,10 +460,16 @@
   | BOM    | scrollTo / scrollBy               | 공통, 소개               |
   | BOM    | print, onbeforeprint/onafterprint | 미래                     |
   | BOM    | navigator, screen, history        | 대시보드                 |
-  | BOM    | alert / confirm / prompt          | 소통란, 관리자           |
+  | BOM    | alert / confirm                   | 소통란, 관리자           |
   | jQuery | ready, .on(), .show/.hide, .data  | 대시보드                 |
   | 통신   | fetch, Promise (Firebase REST)    | 공통 data.js, 관리자     |
-  | 서버   | Express, socket.io                | 채팅(chat 폴더, 선택)    |
+  | 통신   | FileReader, FormData, JSON        | 관리자 파일 업로드       |
+  | 통신   | socket.io 클라이언트 emit / on    | 소통란, 관리자           |
+  | 서버   | Express, express.static, 라우트   | server/app.js            |
+  | 서버   | req.params / query / body, 404    | server/app.js            |
+  | 서버   | body-parser, morgan 미들웨어      | server/app.js            |
+  | 서버   | multer (수업 외)                  | server/app.js 음악 업로드|
+  | 서버   | socket.io on / join / to().emit   | server/app.js            |
 
 
 ------------------------------------------------------------------------------
@@ -411,10 +481,12 @@
   future/               미래 설계 (목표 · 10년 후)
   talk/                 소통란 방명록
   admin/                숨은 관리자 (hideonweb.html, admin.js,
-                        admin-more.js, datepicker.js)
+                        admin-more.js, admin-files.js, datepicker.js)
   dashboard/            발표 대시보드
-  chat/                 실시간 채팅 (Express + socket.io, 선택)
-  common/               data.js(데이터), config.js(Firebase 주소),
+  server/               파일 서버 (app.js, file-store.js, members.js,
+                        config.js, test-store.js, uploads/)
+  common/               data.js(데이터), config.js(Firebase·서버 주소),
+                        server.js(파일 서버 연결),
                         firebase-rules.json, common.js/css(공통),
                         fonts(Galmuri), lib(jQuery), README.md, mtm.md(기획)
 
@@ -428,8 +500,14 @@
     인증이 더 필요함.
   - 비밀번호가 data.js 에 그대로 있어 실제 서비스 수준 보안은 아님
     (교육용 접근 제어 개념 시연).
-  - 방명록은 새로고침해야 다른 사람 글이 보임. 실시간 대화는
-    chat 폴더(서버)로 보완.
-  - 사진은 common/img/ 폴더에 넣고 경로를 적는 방식을 권장
-    (업로드 방식은 브라우저 저장 공간 약 5MB 제한).
+  - 파일 서버는 발표 PC 의 localhost:5000 에서 돌아가므로, 올린 사진·음악은
+    그 PC(서버가 켜진 곳)에서만 보임. 다른 PC 에서도 보려면 서버를
+    인터넷에 배포해야 함.
+  - 파일 삭제는 요청에 따라 비밀번호를 확인하지 않음 (발표 PC 안에서만 쓰는
+    전제). 실제 서비스라면 삭제에도 인증이 필요.
+  - 실시간 알림·파일 기능은 localhost:5000 으로 열었을 때만 켜짐.
+    파일(index.html)로 열면 서버를 찾지 않아 콘솔 오류가 없고,
+    방명록은 새로고침해야 갱신됨.
+  - 제출 zip 에는 server/node_modules, server/uploads 안의 파일을 넣지 않음.
+    사진을 함께 내려면 common/img/ 에 넣고 경로로 적는 방법도 있음.
 ==============================================================================

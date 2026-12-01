@@ -391,3 +391,42 @@ textarea:focus-visible {
   padding-left: 18px;
   color: var(--danger);
 }
+
+/* [AI] 파일 서버 · 후기 승인 */
+.file-list .file-item {
+  align-items: center;
+  gap: 8px;
+}
+.mini-audio {
+  height: 28px;
+  max-width: 220px;
+}
+.live-banner {
+  border: 3px dashed var(--member);
+  padding: 8px 12px;
+  margin: 8px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.live-banner.hidden {
+  display: none;
+}
+.admin-list li.pending {
+  border-left: 4px solid var(--member);
+  padding-left: 8px;
+}
+/* .admin-list li span 의 flex: 1 이 적용되지 않게 (글자 크기만큼만) */
+.admin-list li .pending-badge {
+  flex: 0 0 auto;
+}
+.pending-badge {
+  border: 2px solid var(--member);
+  color: var(--member);
+  padding: 0 6px;
+  font-size: 0.75rem;
+}
+#pendingCount {
+  color: var(--member);
+  font-size: 0.85rem;
+}

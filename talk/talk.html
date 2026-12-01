@@ -14,11 +14,10 @@
     <section class="section">
       <h2 class="section-title">TALK · 방명록 &amp; 질문</h2>
 
-      <!-- [AI] 실시간 채팅 버전 안내 (chat 폴더 서버를 켰을 때만 동작) -->
-      <p class="muted chat-link">
-        💬 실시간 채팅 버전:
-        <a id="chatLink" href="http://localhost:5000/">localhost:5000</a>
-        (chat 폴더에서 서버 실행 필요)
+      <!-- [AI] 후기 승인 안내 (쇼핑몰 후기처럼 주인이 수락해야 게시) -->
+      <p class="muted review-note">
+        📝 남긴 글은 페이지 주인이 확인·수락한 뒤 모두에게 보여요.
+        <span id="liveState"></span>
       </p>
 
       <form id="talkForm" class="pixel-box talk-form" novalidate>
@@ -38,6 +37,7 @@
 
       <!-- [AI] 답글 접기/펼치기 안내 -->
       <p class="muted list-hint">댓글을 누르면 답글을 접거나 펼칠 수 있어요</p>
+      <p class="ok-msg" id="postMsg" aria-live="polite"></p>
       <ul class="comment-list" id="commentList"></ul>
     </section>
   </div>
@@ -47,6 +47,7 @@
   <script src="../common/config.js"></script>
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
+  <script src="../common/server.js"></script>
   <script src="talk.js"></script>
 </body>
 </html>
