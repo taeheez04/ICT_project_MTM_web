@@ -21,6 +21,15 @@
   height: 20px;
   accent-color: var(--member);
 }
+/* [AI] 방문자용 읽기 전용 체크박스: 흐리게 하지 않고 색은 유지 */
+.goal-list input[type="checkbox"]:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+.goal-hint {
+  margin-top: 12px;
+  font-size: 0.85em;
+}
 .goal-list .term {
   color: var(--member);
   min-width: 40px;

@@ -21,7 +21,7 @@ function updateExp() {
   let total = 0,
     checked = 0;
   for (const b of boxes) {
-    if (b.type !== "checkbox") continue;
+    if (b.type !== "checkbox") continue; // 라디오(기간 필터)는 세지 않음
     total++;
     if (b.checked) checked++;
   }
@@ -37,10 +37,11 @@ function renderGoals() {
     const li = document.createElement("li");
     if (g.checked) li.className = "done";
     li.dataset.term = g.term; // [AI] 기간 필터에서 사용
+    // [AI] 방문자는 보기만: disabled 체크박스 (체크는 관리자 페이지에서만)
     li.innerHTML =
-      '<input type="checkbox"' +
+      '<input type="checkbox" disabled tabindex="-1"' +
       (g.checked ? " checked" : "") +
-      ">" +
+      ' title="달성 체크는 관리자 페이지에서만 할 수 있어요">' +
       '<span class="term">[' +
       escapeHTML(g.term) +
       "]</span>" +
@@ -50,15 +51,11 @@ function renderGoals() {
       '<span class="dday">' +
       calcDday(g.targetDate) +
       "</span>";
-    // [이벤트] onchange + checked: 체크 시 EXP 실시간 계산 및 저장
-    li.querySelector("input").onchange = function () {
-      g.checked = this.checked;
-      this.parentElement.classList.toggle("done", this.checked);
-      saveData(data).catch(function (err) {
-        // [AI] 서버(공유) 저장 실패 시 처리 안 된 오류가 나지 않게
-        console.warn("[MTM] 저장 실패:", err.message);
-      });
-      updateExp();
+    // [AI] [이벤트] onclick + preventDefault: 개발자 도구로 disabled 를
+    // 풀어도 체크 상태가 바뀌지 않게 막음. 이 페이지는 저장(saveData)도
+    // 하지 않으므로 방문자가 목표 달성 여부를 바꿀 수 없음
+    li.querySelector("input").onclick = function (e) {
+      e.preventDefault();
     };
     ul.appendChild(li);
   });
