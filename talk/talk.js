@@ -92,32 +92,12 @@ function renderComments() {
         escapeHTML(c.createdAt) +
         "</span>";
 
-      // 숨김 토글 버튼
-      const hideBtn = document.createElement("button");
-      hideBtn.className = "pixel-btn small-btn";
-      hideBtn.textContent = c.isHidden ? "보이기" : "숨기기";
-      hideBtn.addEventListener("click", function (e) {
-        e.stopPropagation(); // 이벤트 버블링 방지
-        c.isHidden = !c.isHidden;
-        saveData(data)
-          .then(function () {
-            // [AI] 다른 방문자 화면에도 바로 반영
-            if (socket) socket.emit("guestbook:changed", { member: member.id });
-          })
-          .catch(function (err) {
-            // [AI] 서버(공유) 저장 실패 시 처리 안 된 오류가 나지 않게
-            console.warn("[MTM] 저장 실패:", err.message);
-          });
-        renderComments();
-      });
-      // [AI] 승인 전 내 글: 숨기기 대신 '승인 대기' 표시
+      // [AI] 승인 전 내 글: '승인 대기' 표시 (숨기기·보이기 버튼은 삭제)
       if (pending) {
         const badge = document.createElement("span");
         badge.className = "pending-badge";
         badge.textContent = "승인 대기 · 나만 보여요";
         head.appendChild(badge);
-      } else {
-        head.appendChild(hideBtn);
       }
 
       const body = document.createElement("p");
@@ -132,7 +112,7 @@ function renderComments() {
         const count = document.createElement("span");
         count.className = "reply-count";
         count.textContent = "💬 답글 " + c.replies.length;
-        head.insertBefore(count, head.lastChild);
+        head.appendChild(count);
 
         const ul = document.createElement("ul");
         ul.className = "replies";
@@ -148,8 +128,7 @@ function renderComments() {
         li.appendChild(ul);
 
         // [AI] [이벤트] 댓글(li) 클릭 시 답글 접기/펼치기
-        // 숨기기 버튼의 stopPropagation() 덕분에 버튼을 눌러도
-        // 이 리스너까지 이벤트가 올라오지 않음 (버블링 차단)
+        // (예전 숨기기 버튼은 삭제했으므로 별도 버블링 차단 없음)
         li.addEventListener("click", function () {
           ul.classList.toggle("closed");
         });

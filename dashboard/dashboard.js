@@ -142,8 +142,8 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "stopPropagation (버블링)",
-    where: "방명록 숨기기 버튼 vs 답글 접기",
-    link: "../talk/talk.html"
+    where: "메인 카드 클릭 vs 바깥 클릭(선택 해제)",
+    link: "../main/index.html?skip=1"
   },
   {
     cat: "이벤트",
