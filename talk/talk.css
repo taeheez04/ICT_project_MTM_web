@@ -92,9 +92,6 @@
   margin-bottom: 12px;
   font-size: 0.85rem;
 }
-#liveState {
-  color: var(--member);
-}
 .ok-msg {
   min-height: 1.2em;
   margin-top: 12px;

@@ -268,7 +268,6 @@ if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
 connectSocket("talk-" + member.id).then(function (s) {
   socket = s;
   if (!s) return; // 서버가 꺼져 있으면 예전처럼 새로고침으로 확인
-  document.getElementById("liveState").textContent = "· 🟢 실시간 반영 중";
   s.on("guestbook:refresh", function () {
     syncMember(member.id)
       .then(function (fresh) {
