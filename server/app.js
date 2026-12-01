@@ -110,7 +110,7 @@ function saveFile(res, member, password, mime, buffer) {
   if (!members.checkOwner(member, password)) {
     return res
       .status(403)
-      .json({ error: "페이지 주인 비밀번호가 맞지 않아요." });
+      .json({ error: "페이지 주인(또는 마스터) 비밀번호가 맞지 않아요." });
   }
   const result = store.save(String(member), mime, buffer);
   if (result.error) return res.status(400).json({ error: result.error });

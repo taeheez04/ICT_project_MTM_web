@@ -11,23 +11,29 @@ function loadMembers(root) {
   const ctx = { window: {} };
   try {
     vm.runInNewContext(
-      fs.readFileSync(file, "utf8") + "\nthis.__m = initialMembersData;",
+      fs.readFileSync(file, "utf8") + "\nthis.__m = initialMembersData; this.__master = MASTER_PASSWORD;",
       ctx
     );
-    return ctx.__m;
+    return { members: ctx.__m, master: ctx.__master };
   } catch (e) {
     console.warn("data.js 를 읽지 못했어요:", e.message);
-    return {};
+    return { members: {}, master: undefined };
   }
 }
 
 function createMembers(root) {
-  const members = loadMembers(root);
+  const loaded = loadMembers(root);
+  const members = loaded.members;
   return {
-    // 페이지 주인 확인: 마스터 비밀번호(0000)는 일부러 인정하지 않음
+    // 페이지 주인 확인: 멤버 비밀번호 또는 마스터 비밀번호(0000, 모든 권한)
+    // [AI] 예전에는 마스터를 일부러 막았지만, 마스터도 사진을 올리고 내리도록 변경
     checkOwner: function (id, password) {
       const m = members[id];
-      return Boolean(m && password && m.password === String(password));
+      if (!m || !password) return false;
+      const pw = String(password);
+      return (
+        m.password === pw || (Boolean(loaded.master) && loaded.master === pw)
+      );
     },
     name: function (id) {
       return members[id] ? members[id].name : "멤버 " + id;

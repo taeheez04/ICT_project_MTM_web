@@ -14,17 +14,14 @@ let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
 // HTTP 503(Service Unavailable, 서비스 이용 불가)으로 표시
 const CLOSED_TEXT = "⚠ 서버 닫힘 (503)";
 const CLOSED_HELP =
-  "파일 서버가 닫혀 있어요 (503). server 폴더에서 npm start 후 " +
+  "파일 서버가 닫혀 있어요 (503). 프로젝트 폴더에서 npm start 후 " +
   "http://localhost:5000 으로 다시 여세요.";
 
-// 업로드 버튼 1개의 상태: 마스터·서버 닫힘이면 누를 수 없게
+// 업로드 버튼 1개의 상태: 서버 닫힘이면 누를 수 없게
+// [AI] 마스터(0000)도 주인 계정과 똑같이 올릴 수 있음
 function applyUploadState(btn) {
   const label = btn.dataset.label;
-  if (isMaster) {
-    btn.disabled = true;
-    btn.textContent = label;
-    btn.title = "파일 등록은 페이지 주인 계정으로만 할 수 있어요.";
-  } else if (serverOn !== true) {
+  if (serverOn !== true) {
     btn.disabled = true;
     btn.textContent = serverOn === null ? "서버 확인 중…" : CLOSED_TEXT;
     btn.title = serverOn === null ? "" : CLOSED_HELP;
@@ -89,11 +86,6 @@ function uploadBtn(label, accept, edit, onDone) {
 // 사진: 편집 창에서 자르기·크기 조절 → JSON(body-parser) 으로 전송
 // 음악: 그대로 폼(multer) 으로 전송
 function adminUpload(file, edit) {
-  if (isMaster) {
-    return Promise.reject(
-      new Error("파일 등록은 페이지 주인 계정으로 로그인해야 해요.")
-    );
-  }
   return updateServerState().then(function (on) {
     if (!on) throw new Error(CLOSED_HELP);
     let job;
@@ -174,12 +166,6 @@ function renderFiles() {
   const note = $("fileNote");
   const ul = $("fileList");
   ul.innerHTML = "";
-  if (isMaster) {
-    note.textContent =
-      "파일 등록·삭제는 페이지 주인 계정(멤버 비밀번호)으로만 할 수 있어요.";
-    refreshUploadButtons();
-    return;
-  }
   updateServerState().then(function (on) {
     if (!on) {
       note.textContent = onServerPage()

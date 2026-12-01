@@ -7,7 +7,7 @@ let panelOpen = false;
 let dirty = false;
 let newGoalDate = "";
 let failCount = 0; // [AI] 로그인 실패 횟수
-let ownerPassword = ""; // [AI] 파일 업로드용 (페이지 주인 로그인일 때만)
+let ownerPassword = ""; // [AI] 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
 
 // 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
 window.mtmCanReload = function () {
@@ -58,8 +58,9 @@ $("loginForm").onsubmit = function (e) {
     return;
   }
   failCount = 0;
-  // [AI] 파일 업로드 때 서버가 다시 확인할 주인 비밀번호 (마스터는 업로드 불가)
-  ownerPassword = isMaster ? "" : pw;
+  // [AI] 파일 업로드 때 서버가 다시 확인할 비밀번호
+  // (페이지 주인 비밀번호 또는 마스터 0000 — 마스터는 모든 페이지에 올리기·삭제 가능)
+  ownerPassword = pw;
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");
   panelOpen = true;
