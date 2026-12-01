@@ -6,13 +6,12 @@ window.onload = function () {
   const data = loadData();
   renderCards(data);
 
-  // ?skip=1 로 돌아온 경우 로딩 생략
+  // 다른 페이지 왼쪽 위 로고(?skip=1)로 돌아온 경우에만 로딩 생략 (처음 접속 땐 항상 로딩)
   if (new URLSearchParams(location.search).get("skip") === "1") {
     showMain();
     return;
   }
   startLoading();
-  document.getElementById("skipBtn").addEventListener("click", showMain);
 };
 
 // [BOM] setInterval() 로 로딩 게이지 채우기
