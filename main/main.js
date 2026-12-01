@@ -57,7 +57,7 @@ function renderCards(data) {
       escapeHTML(m.oneLineIntro) +
       "</p>" +
       '<div class="quick-menu">' +
-      '<a class="pixel-btn" href="../story/story.html?id=' +
+      '<a class="pixel-btn" href="../introduce/introduce.html?id=' +
       id +
       '">Intro</a>' +
       '<a class="pixel-btn" href="../future/future.html?id=' +

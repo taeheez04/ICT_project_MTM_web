@@ -1,5 +1,5 @@
-// ===== 소개 페이지: 타임라인 / Favorites / Deep =====
-const page = initPage("story");
+// ===== 소개 페이지: 타임라인 / Favorites / Personal 특징 =====
+const page = initPage("introduce");
 const member = page.member;
 
 // ---------- 1. 스토리 타임라인 ----------

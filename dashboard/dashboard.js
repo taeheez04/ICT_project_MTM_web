@@ -119,7 +119,7 @@ const TECHS = [
     cat: "DOM",
     name: "this",
     where: "소개 탭·플립 카드",
-    link: "../story/story.html#deep"
+    link: "../introduce/introduce.html#deep"
   },
   {
     cat: "DOM",
@@ -173,13 +173,13 @@ const TECHS = [
     cat: "이벤트",
     name: "onload · new Image() · img.onload",
     where: "메인 초기화, 좋아하는 것 이미지",
-    link: "../story/story.html#favorites"
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "이벤트",
     name: "oncontextmenu",
     where: "좋아하는 것 카드 우클릭 방지",
-    link: "../story/story.html#favorites"
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "BOM",
@@ -197,7 +197,7 @@ const TECHS = [
     cat: "BOM",
     name: "scrollTo",
     where: "TOP 버튼, 소개 하위 메뉴",
-    link: "../story/story.html"
+    link: "../introduce/introduce.html"
   },
   {
     cat: "BOM",
@@ -233,7 +233,7 @@ const TECHS = [
     cat: "이벤트",
     name: "Audio · play/pause · ontimeupdate · onended",
     where: "소개 좋아하는 것 음악 듣기",
-    link: "../story/story.html#favorites"
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "통신",

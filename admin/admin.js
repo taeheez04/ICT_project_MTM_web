@@ -131,7 +131,7 @@ function renderAll() {
   document.documentElement.style.setProperty("--member", m.color);
   $("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
   // 현재 선택한 멤버의 소개 창
-  $("introLink").href = "../story/story.html?id=" + currentId;
+  $("introLink").href = "../introduce/introduce.html?id=" + currentId;
   renderProfile();
   renderStory();
   renderFavorites();

@@ -19,7 +19,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 | 폴더 | 내용 |
 | --- | --- |
 | main | 로딩 화면 + 캐릭터 선택 (index.html, main.css, main.js) |
-| story | 스토리 / 좋아하는 것 / Deep (story.*) — `?id=1~3` |
+| introduce | 스토리 / 좋아하는 것 / Personal 특징 (introduce.*) — `?id=1~3` |
 | future | 목표 체크리스트 / 10년 후 (future.*) |
 | talk | 방명록(후기 승인 방식) + 방어 기능 (talk.*) |
 | admin | 숨은 수정 페이지 (hideonweb.html, admin.*, admin-more.js, admin-files.js, datepicker.js) — 서브 페이지 하단 "▲ MTM" 더블클릭 |
