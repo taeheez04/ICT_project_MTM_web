@@ -21,7 +21,7 @@ function escapeHTML(str) {
 function renderHeader(member, current) {
   const id = member.id;
   const menus = [
-    { key: "story", label: "Introduce", href: "../story/story.html?id=" + id },
+    { key: "introduce", label: "Introduce", href: "../introduce/introduce.html?id=" + id },
     { key: "future", label: "Future", href: "../future/future.html?id=" + id },
     { key: "talk", label: "Talk", href: "../talk/talk.html?id=" + id }
   ];

@@ -119,13 +119,7 @@ const TECHS = [
     cat: "DOM",
     name: "this",
     where: "소개 탭·플립 카드",
-    link: "../story/story.html#deep"
-  },
-  {
-    cat: "DOM",
-    name: "document.write()",
-    where: "미래 명함 팝업 내용",
-    link: "../future/future.html"
+    link: "../introduce/introduce.html#deep"
   },
   {
     cat: "이벤트",
@@ -136,7 +130,7 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "onkeydown · onkeyup · e.key",
-    where: "메인 1·2·3 선택, 방명록 Enter·글자 수",
+    where: "방명록 Enter·글자 수",
     link: "../talk/talk.html"
   },
   {
@@ -148,8 +142,8 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "stopPropagation (버블링)",
-    where: "방명록 숨기기 버튼 vs 답글 접기",
-    link: "../talk/talk.html"
+    where: "메인 카드 클릭 vs 바깥 클릭(선택 해제)",
+    link: "../main/index.html?skip=1"
   },
   {
     cat: "이벤트",
@@ -165,21 +159,15 @@ const TECHS = [
   },
   {
     cat: "이벤트",
-    name: "oninput (range)",
-    where: "미래 연도 슬라이더",
-    link: "../future/future.html#vision"
-  },
-  {
-    cat: "이벤트",
     name: "onload · new Image() · img.onload",
     where: "메인 초기화, 좋아하는 것 이미지",
-    link: "../story/story.html#favorites"
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "이벤트",
     name: "oncontextmenu",
     where: "좋아하는 것 카드 우클릭 방지",
-    link: "../story/story.html#favorites"
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "BOM",
@@ -197,19 +185,13 @@ const TECHS = [
     cat: "BOM",
     name: "scrollTo",
     where: "TOP 버튼, 소개 하위 메뉴",
-    link: "../story/story.html"
+    link: "../introduce/introduce.html"
   },
   {
     cat: "BOM",
-    name: "window.open · window.close",
-    where: "푸터 링크, 명함 팝업",
+    name: "window.open",
+    where: "푸터 링크(GitHub·Instagram)",
     link: "../future/future.html"
-  },
-  {
-    cat: "BOM",
-    name: "print · onbeforeprint · onafterprint",
-    where: "10년 후 명함 인쇄",
-    link: "../future/future.html#vision"
   },
   {
     cat: "BOM",
@@ -233,12 +215,12 @@ const TECHS = [
     cat: "이벤트",
     name: "Audio · play/pause · ontimeupdate · onended",
     where: "소개 좋아하는 것 음악 듣기",
-    link: "../story/story.html#favorites"
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "통신",
     name: "fetch · Promise (then · catch)",
-    where: "Firebase 글 저장, 파일 서버 목록·삭제",
+    where: "서버 글 저장, 파일 서버 목록·삭제",
     link: "../admin/hideonweb.html"
   },
   {
@@ -363,7 +345,7 @@ function renderServerBox() {
     if (!on) {
       box.textContent =
         (onServerPage()
-          ? "> 파일 서버 : OFF (server 폴더에서 npm start)\n"
+          ? "> 파일 서버 : OFF (프로젝트 폴더에서 npm start)\n"
           : "> 파일 서버 : 확인 안 함 (파일로 열림)\n") +
         "> 주소      : " +
         serverUrl() +

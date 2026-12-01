@@ -24,6 +24,9 @@
       <div class="admin-top">
         <h1 class="section-title">ADMIN · <span id="adminName"></span></h1>
         <select id="memberSelect" class="hidden"></select>
+        <!-- [AI] 대시보드는 마스터(0000)만: 상단 오른쪽 빈 자리 -->
+        <a class="pixel-btn dash-link hidden" id="dashLink"
+          href="../dashboard/dashboard.html">▶ SYSTEM DASHBOARD</a>
       </div>
 
       <p class="mode-note" id="modeNote"></p>
@@ -53,14 +56,17 @@
                 기본으로
               </button>
             </div>
-            <p class="muted small" id="avatarMsg">
-              사진이 없으면 성이 표시돼요.
-            </p>
+            <p class="muted small" id="avatarMsg"></p>
           </div>
           <div class="profile-fields">
             <label class="field"
               >한 줄 소개
               <input type="text" id="introInput" />
+            </label>
+            <!-- [AI] 후기 쓰러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
+            <label class="field"
+              >후기 인사 문구 (소통란 맨 위에 보여요, 비우면 기본 문구)
+              <input type="text" id="greetingInput" maxlength="80" />
             </label>
             <div class="field">
               배경색
@@ -116,8 +122,12 @@
       </section>
 
       <section class="pixel-box admin-sec">
-        <h3>Introduce · Deep 카드</h3>
+        <h3>Introduce · Personal 특징 카드</h3>
         <div id="deepEdit" class="edit-list"></div>
+        <!-- [AI] 카드 추가 (삭제는 카드마다 있음) -->
+        <button class="pixel-btn" id="deepAdd" type="button">
+          + 카드 추가
+        </button>
       </section>
 
       <!-- [AI] 미래 계획 (미래 페이지의 연도 슬라이더·명함·편지) -->
@@ -190,7 +200,7 @@
         <button class="pixel-btn save-btn" id="saveBtn" type="button">
           저장
         </button>
-        <a class="pixel-btn" id="introLink" href="../story/story.html"
+        <a class="pixel-btn" id="introLink" href="../introduce/introduce.html"
           >내 소개로</a
         >
         <span class="save-status" id="saveStatus" role="status"></span>
@@ -269,15 +279,6 @@
           <button class="pixel-btn" id="edRotate" type="button">↻ 회전</button>
         </div>
         <div class="row ed-row">
-          <label
-            >저장 크기
-            <select id="edSize">
-              <option value="480">작게 (가로 480)</option>
-              <option value="800">보통 (가로 800)</option>
-              <option value="1280">크게 (가로 1280)</option>
-              <option value="2000">최대 (가로 2000)</option>
-            </select>
-          </label>
           <span class="muted small" id="edInfo"></span>
         </div>
         <div class="row ed-row">

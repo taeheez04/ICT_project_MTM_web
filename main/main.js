@@ -6,13 +6,12 @@ window.onload = function () {
   const data = loadData();
   renderCards(data);
 
-  // ?skip=1 로 돌아온 경우 로딩 생략
+  // 다른 페이지 왼쪽 위 로고(?skip=1)로 돌아온 경우에만 로딩 생략 (처음 접속 땐 항상 로딩)
   if (new URLSearchParams(location.search).get("skip") === "1") {
     showMain();
     return;
   }
   startLoading();
-  document.getElementById("skipBtn").addEventListener("click", showMain);
 };
 
 // [BOM] setInterval() 로 로딩 게이지 채우기
@@ -47,9 +46,6 @@ function renderCards(data) {
       '<div class="avatar">' +
       avatarInner(m) +
       "</div>" +
-      '<p class="p-label">' +
-      escapeHTML(m.nickname) +
-      "</p>" +
       "<h2>" +
       escapeHTML(m.name) +
       "</h2>" +
@@ -57,7 +53,7 @@ function renderCards(data) {
       escapeHTML(m.oneLineIntro) +
       "</p>" +
       '<div class="quick-menu">' +
-      '<a class="pixel-btn" href="../story/story.html?id=' +
+      '<a class="pixel-btn" href="../introduce/introduce.html?id=' +
       id +
       '">Intro</a>' +
       '<a class="pixel-btn" href="../future/future.html?id=' +
@@ -90,21 +86,9 @@ function renderCards(data) {
 
   // [AI] 카드 바깥을 누르면 선택 해제
   document.addEventListener("click", clearFocus);
-
-  // [AI] [이벤트] onkeydown + e.key: 1·2·3 으로 카드 선택, Esc 해제
-  document.onkeydown = function (e) {
-    if (document.getElementById("main").classList.contains("hidden")) {
-      return; // 로딩 중에는 무시
-    }
-    if (e.key === "1" || e.key === "2" || e.key === "3") {
-      focusCard(cards[Number(e.key) - 1]);
-    } else if (e.key === "Escape") {
-      clearFocus();
-    }
-  };
 }
 
-// [AI] 호버·클릭·키보드가 같이 쓰도록 기존 호버 코드를 함수로 분리
+// [AI] 호버·클릭이 같이 쓰도록 기존 호버 코드를 함수로 분리
 // 프로필 사진이 있으면 사진, 없으면 이름 첫 글자 (main 브랜치에서 합침)
 function avatarInner(m) {
   const src = imageSrc(m.avatar);

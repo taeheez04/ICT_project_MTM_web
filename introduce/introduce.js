@@ -1,5 +1,5 @@
-// ===== 소개 페이지: 타임라인 / Favorites / Deep =====
-const page = initPage("story");
+// ===== 소개 페이지: 타임라인 / Favorites / Personal 특징 =====
+const page = initPage("introduce");
 const member = page.member;
 
 // ---------- 1. 스토리 타임라인 ----------
@@ -29,18 +29,155 @@ function renderTimeline() {
   });
 }
 
-// [BOM] window.scrollY + innerHeight 로 화면 중앙에 온 노드 활성화
+// [AI] 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
+function stepOffset() {
+  const gnb = document.getElementById("gnb").offsetHeight;
+  const nav = document.getElementById("subNav").offsetHeight;
+  return gnb + nav + 24;
+}
+
+// [BOM] window.scrollY 로 위쪽에 맞춰진 노드까지 활성화
+// [AI] 예전에는 화면 중앙 기준이라 한 번에 여러 칸이 한꺼번에 열렸음
 function updateTimeline() {
   const nodes = document.getElementsByClassName("tl-node");
-  const center = window.scrollY + window.innerHeight / 2;
+  const line = window.scrollY + stepOffset() + 40;
   let activeIdx = 0;
   for (let i = 0; i < nodes.length; i++) {
     const top = nodes[i].getBoundingClientRect().top + window.scrollY;
-    if (top < center) activeIdx = i;
+    if (top < line) activeIdx = i;
   }
+  // 화면이 커서 맨 아래까지 내려도 마지막 칸이 위쪽 기준선에 못 닿는 경우
+  const maxY = document.documentElement.scrollHeight - window.innerHeight;
+  if (nodes.length && window.scrollY >= maxY - 2) activeIdx = nodes.length - 1;
   for (let i = 0; i < nodes.length; i++) {
     nodes[i].classList.toggle("active", i <= activeIdx);
   }
+}
+
+// [AI] 한 칸씩 멈추며 스크롤: 휠·터치·방향키로 빠르게 내려도
+// 다음 칸(예: 초등학교 → 중학교)에서 멈추고, 그 칸의 이벤트가 열리는 걸 볼 수 있음
+// 타임라인 끝(마지막 칸)을 지나면 평소처럼 자유롭게 스크롤됨
+let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
+let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
+
+function lockFor(ms) {
+  stepLocked = true;
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(function () {
+    stepLocked = false;
+  }, ms);
+}
+let lastWheelTime = 0;
+let lastWheelDelta = 0;
+
+// 각 칸이 맞춰질 스크롤 위치들
+function stepAnchors() {
+  const nodes = document.getElementsByClassName("tl-node");
+  const out = [];
+  for (const n of nodes) {
+    out.push(n.getBoundingClientRect().top + window.scrollY - stepOffset());
+  }
+  return out;
+}
+
+// dir: 1(아래로) / -1(위로). 이동할 위치를 돌려주고, 평소 스크롤이면 null
+function stepTarget(dir) {
+  // 페이지 맨 아래보다 더 내려갈 수 없으므로 그 안으로 맞춤
+  const maxY = document.documentElement.scrollHeight - window.innerHeight;
+  const a = stepAnchors().map(function (v) {
+    return Math.max(0, Math.min(v, maxY));
+  });
+  if (!a.length) return null;
+  const y = window.scrollY;
+  const EPS = 8;
+  if (dir > 0) {
+    const next = a.find(function (v) {
+      return v > y + EPS;
+    });
+    return next === undefined ? null : next;
+  }
+  // 위로: 타임라인에서 멀리 내려가 있으면(Favorites·Deep) 평소대로
+  if (y > a[a.length - 1] + window.innerHeight * 0.6) return null;
+  const prev = a.filter(function (v) {
+    return v < y - EPS;
+  });
+  return prev.length ? prev[prev.length - 1] : null;
+}
+
+// 한 칸 이동 (smooth) 후 잠깐 잠금
+function goStep(target) {
+  lockFor(700);
+  window.scrollTo({ top: target, behavior: "smooth" });
+}
+
+function setupStepScroll() {
+  // [이벤트] wheel: 휠·트랙패드 (preventDefault 를 쓰려면 passive:false)
+  window.addEventListener(
+    "wheel",
+    function (e) {
+      if (e.ctrlKey || !e.deltaY) return; // 확대(Ctrl+휠)·가로 스크롤은 그대로
+      const now = Date.now();
+      const gap = now - lastWheelTime;
+      const size = Math.abs(e.deltaY);
+      const decaying = gap < 150 && size <= lastWheelDelta; // 관성으로 약해지는 중
+      lastWheelTime = now;
+      lastWheelDelta = size;
+      const target = stepTarget(e.deltaY > 0 ? 1 : -1);
+      if (stepLocked) {
+        if (target !== null) e.preventDefault();
+        return;
+      }
+      if (target === null) return;
+      e.preventDefault();
+      if (!decaying) goStep(target);
+    },
+    { passive: false },
+  );
+
+  // [이벤트] keydown: 방향키·PageUp/Down·스페이스도 한 칸씩
+  window.addEventListener("keydown", function (e) {
+    const down = ["ArrowDown", "PageDown", " "];
+    const up = ["ArrowUp", "PageUp"];
+    const isDown = down.includes(e.key) && !e.shiftKey;
+    const isUp = up.includes(e.key) || (e.key === " " && e.shiftKey);
+    if (!isDown && !isUp) return;
+    const t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA" || t === "BUTTON") return;
+    const target = stepTarget(isDown ? 1 : -1);
+    if (target === null) return;
+    e.preventDefault();
+    if (!stepLocked) goStep(target);
+  });
+
+  // [이벤트] touchstart / touchmove / touchend: 휴대폰은 손가락을 밀면 한 칸
+  let touchY = null;
+  let touchTarget = null;
+  window.addEventListener(
+    "touchstart",
+    function (e) {
+      touchY = e.touches[0].clientY;
+      touchTarget = null;
+    },
+    { passive: true },
+  );
+  window.addEventListener(
+    "touchmove",
+    function (e) {
+      if (touchY === null) return;
+      const dy = touchY - e.touches[0].clientY; // 양수: 아래로 스크롤
+      touchTarget = stepTarget(dy > 0 ? 1 : -1);
+      if (touchTarget !== null) e.preventDefault(); // 기본 스크롤 막기
+    },
+    { passive: false },
+  );
+  window.addEventListener("touchend", function (e) {
+    if (touchY === null) return;
+    const dy = touchY - e.changedTouches[0].clientY;
+    touchY = null;
+    if (Math.abs(dy) < 40 || stepLocked) return; // 살짝 닿은 건 무시
+    const target = stepTarget(dy > 0 ? 1 : -1);
+    if (target !== null) goStep(target);
+  });
 }
 
 // ---------- 2. Favorites (탭 + 캐러셀) ----------
@@ -219,6 +356,7 @@ function setupSubNav() {
       // GNB + 하위 메뉴 높이만큼 덜 내려가야 제목이 가려지지 않음
       const offset = gnbHeight + nav.offsetHeight + 8;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      lockFor(800); // [AI] 이동하는 동안 한 칸 스크롤이 끼어들지 않게
       window.scrollTo({ top: top, behavior: "smooth" });
     });
   }
@@ -258,5 +396,6 @@ renderFav();
 renderDeep();
 setupSubNav(); // [AI]
 blockRightClick(); // [AI]
+setupStepScroll(); // [AI]
 window.addEventListener("scroll", updateTimeline);
 updateTimeline();

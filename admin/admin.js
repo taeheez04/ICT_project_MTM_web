@@ -7,7 +7,7 @@ let panelOpen = false;
 let dirty = false;
 let newGoalDate = "";
 let failCount = 0; // [AI] 로그인 실패 횟수
-let ownerPassword = ""; // [AI] 파일 업로드용 (페이지 주인 로그인일 때만)
+let ownerPassword = ""; // [AI] 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
 
 // 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
 window.mtmCanReload = function () {
@@ -58,15 +58,23 @@ $("loginForm").onsubmit = function (e) {
     return;
   }
   failCount = 0;
-  // [AI] 파일 업로드 때 서버가 다시 확인할 주인 비밀번호 (마스터는 업로드 불가)
-  ownerPassword = isMaster ? "" : pw;
+  // [AI] 파일 업로드 때 서버가 다시 확인할 비밀번호
+  // (페이지 주인 비밀번호 또는 마스터 0000 — 마스터는 모든 페이지에 올리기·삭제 가능)
+  ownerPassword = pw;
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");
   panelOpen = true;
   $("modeNote").textContent = REMOTE_ON
     ? "저장하면 모든 방문자에게 반영돼요."
-    : "공유 서버가 설정되지 않아 이 브라우저에만 저장돼요. (common/config.js 참고)";
+    : "서버 주소(http://localhost:5000)로 열지 않아 이 브라우저에만 저장돼요. (npm start 후 접속)";
   $("modeNote").classList.toggle("local", !REMOTE_ON);
+  // [AI] 마스터(0000)만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
+  // (sessionStorage: 이 탭을 닫으면 사라짐, 비밀번호는 저장하지 않음)
+  $("dashLink").classList.toggle("hidden", !isMaster);
+  try {
+    if (isMaster) sessionStorage.setItem("mtmMaster", "1");
+    else sessionStorage.removeItem("mtmMaster");
+  } catch (err) {}
   setupMemberSelect();
   renderAll();
 };
@@ -131,7 +139,7 @@ function renderAll() {
   document.documentElement.style.setProperty("--member", m.color);
   $("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
   // 현재 선택한 멤버의 소개 창
-  $("introLink").href = "../story/story.html?id=" + currentId;
+  $("introLink").href = "../introduce/introduce.html?id=" + currentId;
   renderProfile();
   renderStory();
   renderFavorites();
@@ -184,6 +192,14 @@ function renderProfile() {
     markDirty();
   };
 
+  // [AI] 후기 인사 문구 (소통란 맨 위에 표시)
+  const greeting = $("greetingInput");
+  greeting.value = m.greeting || "";
+  greeting.oninput = function () {
+    m.greeting = cleanLive(this.value);
+    markDirty();
+  };
+
   applyColor(m.color);
   $("colorPicker").oninput = function () {
     applyColor(this.value);
@@ -215,7 +231,6 @@ function renderProfile() {
   };
 
   renderAvatarPreview();
-  $("avatarMsg").textContent = "사진이 없으면 성(姓)이 표시돼요.";
   $("avatarPick").onclick = function () {
     $("avatarFile").click();
   };
@@ -391,15 +406,41 @@ function renderFavorites() {
 function renderDeep() {
   const box = $("deepEdit");
   box.innerHTML = "";
-  data[currentId].deep.forEach(function (d) {
+  const list = data[currentId].deep;
+  if (!list.length) {
+    box.innerHTML = '<p class="muted small">카드가 없어요. 아래에서 추가하세요.</p>';
+  }
+  list.forEach(function (d, i) {
     const item = document.createElement("div");
     item.className = "edit-item";
     item.appendChild(textInput(d, "frontTitle", "앞면 제목"));
     item.appendChild(textInput(d, "backTitle", "뒷면 제목"));
     item.appendChild(areaInput(d, "frontText", "앞면 내용"));
     item.appendChild(areaInput(d, "backText", "뒷면 내용"));
+    // [AI] 카드 삭제 (스토리·좋아하는 것과 같은 방식)
+    const act = document.createElement("div");
+    act.className = "row";
+    act.appendChild(
+      smallBtn("삭제", "danger", function () {
+        list.splice(i, 1);
+        markDirty();
+        renderDeep();
+      }),
+    );
+    item.appendChild(act);
     box.appendChild(item);
   });
+  // [AI] 카드 추가: 새 카드를 맨 뒤에 넣고 다시 그림 (저장해야 소개 페이지에 반영)
+  $("deepAdd").onclick = function () {
+    list.push({
+      frontTitle: "새 카드",
+      frontText: "",
+      backTitle: "",
+      backText: "",
+    });
+    markDirty();
+    renderDeep();
+  };
 }
 
 // ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
@@ -582,6 +623,7 @@ function renderComments() {
 $("saveBtn").addEventListener("click", function () {
   const m = data[currentId];
   m.oneLineIntro = sanitize(m.oneLineIntro);
+  m.greeting = sanitize(m.greeting || "");
   if (!m.oneLineIntro) {
     setStatus("한 줄 소개를 입력하세요.", "err");
     return;

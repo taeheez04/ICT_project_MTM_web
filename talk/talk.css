@@ -62,12 +62,6 @@
   color: var(--muted);
   font-style: italic;
 }
-.small-btn {
-  padding: 2px 8px;
-  font-size: 0.75rem;
-  box-shadow: 2px 2px 0 #000;
-  border-width: 2px;
-}
 .replies {
   list-style: none;
   margin: 10px 0 0 20px;
@@ -83,12 +77,14 @@
 }
 
 /* [AI] 후기 승인 안내, 대기 표시, 답글 접기 */
+.greeting {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  color: var(--member);
+}
 .review-note {
   margin-bottom: 12px;
   font-size: 0.85rem;
-}
-#liveState {
-  color: var(--member);
 }
 .ok-msg {
   min-height: 1.2em;

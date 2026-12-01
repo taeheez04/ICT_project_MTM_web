@@ -9,6 +9,8 @@ function makeMember(id, name, nickname, intro, color) {
     oneLineIntro: intro,
     color: color,
     avatar: "",
+    // [AI] 후기 쓰러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
+    greeting: "",
     password: String(id).repeat(4), // 1111, 2222, 3333
     contact: {
       phone: "010-0000-000" + id,
@@ -172,10 +174,18 @@ const initialMembersData = {
 const MASTER_PASSWORD = "0000";
 const STORAGE_KEY = "mtmData";
 
-// ===== 저장소: localStorage(캐시) + 공유 서버(Firebase Realtime Database REST) =====
-const REMOTE_ON = typeof MTM_DB_URL === "string" && MTM_DB_URL.trim() !== "";
-const REMOTE_BASE = REMOTE_ON ? MTM_DB_URL.trim().replace(/\/+$/, "") : "";
+// ===== 저장소: localStorage(캐시) + MTM 서버(server/data/mtmData.json) =====
+// [AI] 웹을 서버 주소(http://localhost:5000)로 열면 서버에 저장·공유하고,
+// 파일(file://)로 열면 이 브라우저에만 저장한다. (Firebase 는 사용하지 않음)
+// server/members.js 가 이 파일을 vm 으로 읽을 때는 location 이 없어 꺼짐
+const REMOTE_ON =
+  typeof location !== "undefined" &&
+  /^https?:$/.test(location.protocol) &&
+  location.port === "5000"; // MTM 서버 주소일 때만 (common/server.js 와 같은 기준)
+const REMOTE_BASE = REMOTE_ON ? location.origin + "/api/data" : "";
 let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
+let syncDone = false; // 첫 동기화가 끝났는지
+let seeding = false; // 서버가 비어 있어 처음 채우는 중
 
 // 키 순서와 상관없이 같은 내용이면 같은 문자열
 function stableStringify(v) {
@@ -195,7 +205,7 @@ function stableStringify(v) {
   return JSON.stringify(v);
 }
 
-// Firebase 는 빈 배열/빈 값을 저장하지 않으므로 불러올 때 기본 구조를 복원
+// 저장된 값에 빠진 항목이 있어도 기본 구조를 복원 (기본값은 위 makeMember)
 function normalizeMember(m, id) {
   const base = initialMembersData[id];
   const out = Object.assign({}, base, m);
@@ -273,12 +283,19 @@ function saveData(data) {
 // 로컬 저장 성공 여부를 먼저 확인해야 하는 곳에서 따로 호출)
 function pushRemote(data) {
   if (!REMOTE_ON) return Promise.resolve({ remote: false });
+  // [AI] 첫 동기화가 끝나기 전에 저장하면 오래된 브라우저 내용이 서버를 덮을 수
+  // 있으므로, 동기화가 끝난 뒤에 보냄 (서버를 처음 채우는 중은 예외)
+  if (!syncDone && !seeding && window.mtmSyncReady) {
+    return window.mtmSyncReady.then(function () {
+      return pushRemote(data);
+    });
+  }
   const jobs = [];
   for (const id of ["1", "2", "3"]) {
     const snap = stableStringify(data[id]);
     if (snap === syncedSnapshot[id]) continue;
     jobs.push(
-      fetch(REMOTE_BASE + "/mtmData/" + id + ".json", {
+      fetch(REMOTE_BASE + "/" + id, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(withoutSecrets(data[id]))
@@ -304,7 +321,7 @@ window.mtmCanReload = function () {
 };
 function syncRemote() {
   if (!REMOTE_ON) return Promise.resolve(false);
-  return fetch(REMOTE_BASE + "/mtmData.json", { cache: "no-store" })
+  return fetch(REMOTE_BASE, { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
@@ -312,7 +329,9 @@ function syncRemote() {
     .then(function (remote) {
       if (!remote) {
         // 서버가 비어 있으면 현재 내용으로 채움
+        seeding = true;
         return saveData(loadData()).then(function () {
+          seeding = false;
           return false;
         });
       }
@@ -331,8 +350,13 @@ function syncRemote() {
       return changed;
     })
     .catch(function (err) {
+      seeding = false;
       console.warn("[MTM] 서버 동기화 실패:", err);
       return false;
+    })
+    .then(function (changed) {
+      syncDone = true;
+      return changed;
     });
 }
 window.mtmSyncReady = syncRemote();
@@ -341,7 +365,7 @@ window.mtmSyncReady = syncRemote();
 // 소통란이 실시간 알림(socket.io)을 받았을 때 사용 → Promise<member>
 function syncMember(id) {
   if (!REMOTE_ON) return Promise.resolve(loadData()[id]);
-  return fetch(REMOTE_BASE + "/mtmData/" + id + ".json", { cache: "no-store" })
+  return fetch(REMOTE_BASE + "/" + id, { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();

@@ -34,17 +34,8 @@
     <!-- 섹션 2: 10년 후 -->
     <section class="section" id="vision">
       <h2 class="section-title">10-YEAR VISION · 10년 후 나의 미래</h2>
-      <div class="pixel-box slider-box">
-        <label for="yearSlider">
-          YEAR: <strong id="yearText">2026</strong>
-        </label>
-        <input type="range" id="yearSlider" min="2026" max="2036" value="2026">
-        <p id="milestoneText" class="milestone"></p>
-      </div>
-
       <div class="card-wrap">
         <div class="biz-card" id="bizCard">
-          <p class="watermark">▲ MTM</p>
           <p class="biz-year" id="bizYear">2036</p>
           <h3 id="bizName"></h3>
           <p id="bizJob"></p>
@@ -52,14 +43,17 @@
           <p class="muted" id="bizRoutine"></p>
         </div>
       </div>
+      <!-- [AI] 명함을 내 컴퓨터에 그림 파일(PNG)로 저장 (인쇄·팝업은 삭제) -->
+      <button class="pixel-btn" id="saveBtn">💾 저장하기</button>
+      <p class="muted" id="saveMsg" aria-live="polite"></p>
+    </section>
+
+    <!-- [AI] 편지: 명함과 따로 떨어진 독립 칸 (저장하기는 명함만 저장) -->
+    <section class="section" id="letter">
+      <h2 class="section-title">LETTER · 미래의 나에게 보내는 편지</h2>
       <div class="pixel-box letter">
-        <h3>미래의 나에게 보내는 편지</h3>
         <p id="letterText"></p>
       </div>
-      <button class="pixel-btn" id="printBtn">🖨 10년 후 명함 인쇄하기</button>
-      <!-- [AI] 명함 팝업 미리보기 (window.open) -->
-      <button class="pixel-btn" id="popupBtn">🪪 명함 팝업으로 보기</button>
-      <p class="muted" id="popupMsg"></p>
     </section>
   </div>
 
