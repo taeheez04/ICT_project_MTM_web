@@ -189,7 +189,6 @@ function editImage(file, opts) {
         document.getElementById("edTitle").textContent =
           (opts && opts.title) || "사진 편집";
         document.getElementById("edZoom").value = 1;
-        document.getElementById("edSize").value = String(editor.size);
         renderRatioButtons(editor);
         document.getElementById("imgEditor").classList.remove("hidden");
         document.addEventListener("keydown", editorKeys);
@@ -277,12 +276,8 @@ function editImage(file, opts) {
     drawEditor();
   };
 
-  // [폼 이벤트] select 로 저장 크기 고르기
-  document.getElementById("edSize").onchange = function () {
-    if (!editor) return;
-    editor.size = Number(this.value);
-    drawEditor();
-  };
+  // [AI] 저장 크기 선택란은 삭제: 용도별 크기 고정 (프로필 480, 스토리 1280,
+  // 좋아하는 것 800 — admin-files.js 의 EDIT_* 설정)
 
   document.getElementById("edCancel").onclick = function () {
     closeEditor(null);
