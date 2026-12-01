@@ -68,6 +68,13 @@ $("loginForm").onsubmit = function (e) {
     ? "저장하면 모든 방문자에게 반영돼요."
     : "서버 주소(http://localhost:5000)로 열지 않아 이 브라우저에만 저장돼요. (npm start 후 접속)";
   $("modeNote").classList.toggle("local", !REMOTE_ON);
+  // [AI] 마스터(0000)만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
+  // (sessionStorage: 이 탭을 닫으면 사라짐, 비밀번호는 저장하지 않음)
+  $("dashLink").classList.toggle("hidden", !isMaster);
+  try {
+    if (isMaster) sessionStorage.setItem("mtmMaster", "1");
+    else sessionStorage.removeItem("mtmMaster");
+  } catch (err) {}
   setupMemberSelect();
   renderAll();
 };
