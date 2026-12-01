@@ -40,6 +40,17 @@
 }
 .tl-node.active .detail {
   display: block;
+  animation: tl-pop 0.5s steps(6); /* [AI] 칸이 열릴 때 눈에 띄는 등장 효과 */
+}
+@keyframes tl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ===== Favorites ===== */
