@@ -195,8 +195,8 @@ const TECHS = [
   },
   {
     cat: "BOM",
-    name: "scrollTo · scrollBy",
-    where: "TOP 버튼, 소개 하위 메뉴, 다음 시기",
+    name: "scrollTo",
+    where: "TOP 버튼, 소개 하위 메뉴",
     link: "../story/story.html"
   },
   {

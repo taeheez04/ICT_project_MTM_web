@@ -202,11 +202,46 @@
     </div>
   </div>
 
+  <!-- [AI] 사진 편집 창: 올리기 전에 자르기·확대·회전·크기 고르기 -->
+  <div class="modal-back hidden" id="imgEditor">
+    <div class="pixel-box editor-box">
+      <h2 class="editor-title" id="edTitle">사진 편집</h2>
+      <div class="ed-ratios" id="edRatios"></div>
+      <canvas id="edCanvas" class="ed-canvas" width="320" height="320"></canvas>
+      <p class="muted small">사진을 끌어서 위치를, 휠·슬라이더로 크기를 맞추세요.</p>
+      <div class="row ed-row">
+        <label class="ed-zoom">확대
+          <input type="range" id="edZoom" min="1" max="4" step="0.05"
+            value="1">
+        </label>
+        <button class="pixel-btn" id="edRotate" type="button">↻ 회전</button>
+      </div>
+      <div class="row ed-row">
+        <label>저장 크기
+          <select id="edSize">
+            <option value="480">작게 (가로 480)</option>
+            <option value="800">보통 (가로 800)</option>
+            <option value="1280">크게 (가로 1280)</option>
+            <option value="2000">최대 (가로 2000)</option>
+          </select>
+        </label>
+        <span class="muted small" id="edInfo"></span>
+      </div>
+      <div class="row ed-row">
+        <button class="pixel-btn" id="edCancel" type="button">취소</button>
+        <button class="pixel-btn" id="edApply" type="button">
+          적용해서 올리기 ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script src="../common/config.js"></script>
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
   <script src="../common/server.js"></script>
   <script src="datepicker.js"></script>
+  <script src="image-editor.js"></script>
   <script src="admin.js"></script>
   <!-- [AI] 파일 서버(업로드·목록·삭제) + 후기 실시간 알림 -->
   <script src="admin-files.js"></script>

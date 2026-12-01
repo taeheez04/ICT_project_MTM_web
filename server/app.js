@@ -176,10 +176,28 @@ io.on("connection", function (socket) {
 });
 
 // node app.js 로 실행할 때만 서버 시작 (시험 코드에서 불러올 때는 시작 안 함)
+// "0.0.0.0": 이 컴퓨터의 모든 네트워크 주소로 접속을 받음
+// → 같은 와이파이의 다른 컴퓨터도 http://<이 컴퓨터 IP>:5000 으로 접속 가능
 if (require.main === module) {
-  server.listen(config.PORT, function () {
-    console.log("MTM 서버 실행: http://localhost:" + config.PORT);
+  server.listen(config.PORT, "0.0.0.0", function () {
+    console.log("MTM 서버 실행");
+    console.log("  이 컴퓨터     : http://localhost:" + config.PORT);
+    lanAddresses().forEach(function (ip) {
+      console.log("  다른 컴퓨터   : http://" + ip + ":" + config.PORT);
+    });
   });
+}
+
+// 같은 네트워크에서 쓸 수 있는 이 컴퓨터의 IPv4 주소 목록 (os 모듈)
+function lanAddresses() {
+  const nets = require("os").networkInterfaces();
+  const out = [];
+  Object.keys(nets).forEach(function (name) {
+    nets[name].forEach(function (n) {
+      if (n.family === "IPv4" && !n.internal) out.push(n.address);
+    });
+  });
+  return out;
 }
 
 module.exports = { app, server, io };

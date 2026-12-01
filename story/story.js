@@ -224,25 +224,6 @@ function setupSubNav() {
   }
 }
 
-// [AI] "다음 시기" 버튼: 화면 중앙 아래의 첫 노드까지 [BOM] scrollBy
-function setupNextStage() {
-  document
-    .getElementById("nextStageBtn")
-    .addEventListener("click", function () {
-      const nodes = document.getElementsByClassName("tl-node");
-      const center = window.innerHeight / 2;
-      for (const node of nodes) {
-        const y = node.getBoundingClientRect().top;
-        if (y > center + 5) {
-          window.scrollBy({ top: y - center + 10, behavior: "smooth" });
-          return;
-        }
-      }
-      // 마지막 시기까지 봤으면 Favorites 로 이동
-      document.querySelector('#subNav [data-target="favorites"]').click();
-    });
-}
-
 // ---------- 3. Deep 플립 카드 ----------
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
@@ -276,7 +257,6 @@ setupFavorites();
 renderFav();
 renderDeep();
 setupSubNav(); // [AI]
-setupNextStage(); // [AI]
 blockRightClick(); // [AI]
 window.addEventListener("scroll", updateTimeline);
 updateTimeline();

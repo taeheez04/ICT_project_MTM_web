@@ -224,7 +224,7 @@ function renderProfile() {
     this.value = "";
     if (!file) return;
     // [AI] 주인 계정이면 파일 서버에 올리고 주소만 저장 (admin-files.js)
-    adminUpload(file, 240)
+    adminUpload(file, EDIT_AVATAR) // [AI] 편집 창(1:1)에서 자른 뒤 업로드
       .then(function (f) {
         if (f.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         data[currentId].avatar = f.url;
@@ -233,7 +233,7 @@ function renderProfile() {
         markDirty();
       })
       .catch(function (err) {
-        $("avatarMsg").textContent = err.message;
+        if (!err.cancel) $("avatarMsg").textContent = err.message; // [AI]
       });
   };
   $("avatarClear").onclick = function () {
@@ -271,7 +271,7 @@ function renderStory() {
       act.appendChild(th);
     }
     act.appendChild(
-      uploadBtn("사진 올리기", "image/*", 480, function (up) {
+      uploadBtn("사진 올리기", "image/*", EDIT_STORY, function (up) {
         if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         s.img = up.url;
         markDirty();
@@ -349,7 +349,7 @@ function renderFavorites() {
       }
       // [AI] 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
-        uploadBtn("자료 올리기", "image/*,audio/*", 320, function (up) {
+        uploadBtn("자료 올리기", "image/*,audio/*", EDIT_FAV, function (up) {
           if (up.kind === "audio") f.audio = up.url;
           else f.img = up.url;
           markDirty();

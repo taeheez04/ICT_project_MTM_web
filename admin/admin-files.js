@@ -49,8 +49,9 @@ function updateServerState() {
 
 // [AI] 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
 // accept: "image/*" 또는 "image/*,audio/*"
+// edit : 사진 편집 창 설정 { title, ratios, size } (image-editor.js)
 // onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
-function uploadBtn(label, accept, photoSize, onDone) {
+function uploadBtn(label, accept, edit, onDone) {
   const wrap = document.createElement("span");
   const file = document.createElement("input");
   file.type = "file";
@@ -69,10 +70,10 @@ function uploadBtn(label, accept, photoSize, onDone) {
     if (!fl) return;
     btn.disabled = true;
     btn.textContent = "올리는 중…";
-    adminUpload(fl, photoSize)
+    adminUpload(fl, edit)
       .then(onDone)
       .catch(function (err) {
-        alert(err.message);
+        if (!err.cancel) alert(err.message); // 편집 창 '취소'는 조용히
       })
       .then(function () {
         applyUploadState(btn);
@@ -85,7 +86,9 @@ function uploadBtn(label, accept, photoSize, onDone) {
 }
 
 // 업로드 공통 → Promise<{ url, kind }>  (서버가 닫혀 있으면 올리지 않음)
-function adminUpload(file, photoSize) {
+// 사진: 편집 창에서 자르기·크기 조절 → JSON(body-parser) 으로 전송
+// 음악: 그대로 폼(multer) 으로 전송
+function adminUpload(file, edit) {
   if (isMaster) {
     return Promise.reject(
       new Error("파일 등록은 페이지 주인 계정으로 로그인해야 해요.")
@@ -93,7 +96,17 @@ function adminUpload(file, photoSize) {
   }
   return updateServerState().then(function (on) {
     if (!on) throw new Error(CLOSED_HELP);
-    return uploadFile(currentId, ownerPassword, file, photoSize * 2)
+    let job;
+    if (/^image\//.test(file.type)) {
+      job = editImage(file, edit).then(function (dataUrl) {
+        return uploadDataUrl(currentId, ownerPassword, dataUrl);
+      });
+    } else if (/^audio\//.test(file.type)) {
+      job = uploadForm(currentId, ownerPassword, file);
+    } else {
+      throw new Error("사진이나 음악 파일만 올릴 수 있어요.");
+    }
+    return job
       .then(function (f) {
         renderFiles();
         return f;
@@ -110,18 +123,39 @@ function adminUpload(file, photoSize) {
   });
 }
 
+// 사진 편집 창 설정: 쓰이는 곳마다 비율·크기를 다르게
+const EDIT_AVATAR = { title: "프로필 사진 편집", ratios: [1], size: 480 };
+const EDIT_STORY = {
+  title: "스토리 사진 편집",
+  ratios: [16 / 9, 4 / 3, 1, "orig"],
+  size: 1280
+};
+// 좋아하는 것 카드의 그림 칸이 정사각형이라 1:1
+const EDIT_FAV = { title: "좋아하는 것 사진 편집", ratios: [1], size: 800 };
+
 // 이 주소를 지금 쓰고 있는 곳 (삭제할 때 같이 비우기 위해)
+// 예전 방식 전체 주소(http://localhost:5000/uploads/..)도 같은 파일로 봄
+function sameFile(a, b) {
+  return (
+    Boolean(a) &&
+    serverFileSrc(a) !== "" &&
+    serverFileSrc(a) === serverFileSrc(b)
+  );
+}
 function usagesOf(url) {
   const m = data[currentId];
   const out = [];
-  if (m.avatar === url) out.push({ obj: m, key: "avatar", label: "프로필" });
+  if (sameFile(m.avatar, url))
+    out.push({ obj: m, key: "avatar", label: "프로필" });
   m.story.forEach(function (st) {
-    if (st.img === url) out.push({ obj: st, key: "img", label: st.stage });
+    if (sameFile(st.img, url))
+      out.push({ obj: st, key: "img", label: st.stage });
   });
   ["food", "music", "hobby"].forEach(function (cat) {
     m.favorites[cat].forEach(function (f) {
       ["img", "audio"].forEach(function (key) {
-        if (f[key] === url) out.push({ obj: f, key: key, label: f.title });
+        if (sameFile(f[key], url))
+          out.push({ obj: f, key: key, label: f.title });
       });
     });
   });
@@ -190,7 +224,7 @@ function fileItem(f) {
     preview.className = "thumb";
     preview.alt = "";
   }
-  preview.src = f.url;
+  preview.src = f.src;
   li.appendChild(preview);
 
   const used = usagesOf(f.url);

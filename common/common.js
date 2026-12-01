@@ -170,9 +170,30 @@ function safeImageSrc(src) {
 // [AI] 화면에 쓸 이미지 주소 고르기
 // - 업로드한 사진(data:image), http(s) 주소, 폴더 안 상대 경로(../common/img/a.jpg)
 //   만 허용하고 javascript: 같은 위험한 주소는 빈 값으로
-// [AI] 음악 주소: http(s) 또는 폴더 안 경로(.mp3 등)만 허용
+// [AI] 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
+// base 에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (다른 컴퓨터에서 열어도
+// 그 컴퓨터가 접속한 서버 주소가 붙도록). 예전에 저장된
+// "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
+function serverFileSrc(src) {
+  if (typeof src !== "string") return "";
+  const old = /^https?:\/\/(localhost|127\.0\.0\.1):5000(\/uploads\/.+)$/.exec(
+    src
+  );
+  const path = old ? old[2] : src;
+  if (!/^\/uploads\/[\w\-./]+$/.test(path) || path.indexOf("..") !== -1) {
+    return "";
+  }
+  // 서버로 연 화면(http://IP:5000/...)이면 경로 그대로 = 같은 서버
+  const onServer =
+    /^https?:$/.test(location.protocol) && location.port === "5000";
+  const base = typeof MTM_SERVER === "string" ? MTM_SERVER : "";
+  return onServer ? path : base.replace(/\/+$/, "") + path;
+}
+
+// [AI] 음악 주소: 서버 파일, http(s) 또는 폴더 안 경로(.mp3 등)만 허용
 function audioSrc(src) {
   if (typeof src !== "string") return "";
+  if (serverFileSrc(src)) return serverFileSrc(src);
   if (/^https?:\/\//.test(src)) return src;
   if (/^(\.\.?\/)*[\w\-./]+\.(mp3|m4a|wav|ogg)$/i.test(src)) return src;
   return "";
@@ -181,6 +202,7 @@ function audioSrc(src) {
 function imageSrc(src) {
   if (safeImageSrc(src)) return src;
   if (typeof src !== "string") return "";
+  if (serverFileSrc(src)) return serverFileSrc(src); // [AI] 파일 서버
   if (/^https?:\/\//.test(src)) return src;
   if (/^(\.\.?\/)*[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(src)) return src;
   return "";

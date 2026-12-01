@@ -31,13 +31,16 @@
   - 사진·음악 파일과 방명록 실시간 알림까지 쓰려면 파일 서버 실행:
       cd server → npm install → npm start → http://localhost:5000
     (서버가 웹 전체를 함께 제공. 발표 때는 이 주소로 접속)
+  - 다른 컴퓨터: 같은 와이파이(또는 휴대폰 핫스팟)에서
+    http://<서버 컴퓨터 IP>:5000 으로 접속. 서버를 켜면 주소가 화면에
+    나옴. 처음 실행 때 방화벽 창에서 "개인 네트워크" 허용. (AI)
 
 1.4 저장 구조 (글자는 base, 파일은 서버)
   | 무엇                              | 어디에                           |
   |-----------------------------------|----------------------------------|
   | 소개·목표·명함·방명록 글(글자)    | Firebase 공유 DB (base)          |
   | 사진·음악 파일                    | 파일 서버 server/uploads/        |
-  | 파일 위치                         | base 에 주소(URL)만 저장         |
+  | 파일 위치                         | base 에 경로(/uploads/..)만 저장 |
 
 
 ------------------------------------------------------------------------------
@@ -143,18 +146,17 @@
             시기·연도·제목·내용으로 된 타임라인.
     - 동작:
       1) 스크롤해서 화면 가운데에 온 시기까지 노드가 차례로 켜짐.
-      2) "다음 시기 ▼" 버튼으로 다음 노드까지 한 칸씩 내려감. (AI)
-      3) 단계마다 사진을 넣을 수 있음. 사진이 있으면 사진 → 글 순서,
+      2) 단계마다 사진을 넣을 수 있음. 사진이 있으면 사진 → 글 순서,
          없으면 사진란이 아예 없어 글만 보임(빈칸 없음). 서버가 꺼져
          사진을 못 받아도 사진란을 지움. (AI)
     - 사용 코드:
-      [BOM]   window.scrollY, window.innerHeight, window.scrollBy()
+      [BOM]   window.scrollY, window.innerHeight
       [이벤트] window "scroll" 이벤트, img.onerror
       [DOM]   classList.toggle("active", 조건),
               <template> + content.cloneNode(true) 로 한 칸 복사,
               textContent 로 채우기, img.remove() 로 사진란 지우기
       HTML: story.html 의 <template id="tlTemplate"> 에 사진란(img.tl-photo)
-      함수: renderTimeline, updateTimeline, setupNextStage
+      함수: renderTimeline, updateTimeline
 
   [서브 섹션 2] 좋아하는 것 (Favorites)
     - 내용: 음식 / 음악 / 취미 탭, 각 탭마다 카드(이름·설명·사진·음악).
@@ -260,7 +262,8 @@
           connectSocket(common/server.js), syncMember(common/data.js)
 
 4.5 관리자 페이지 - 숨김 수정 모드  (admin/hideonweb.html, admin/admin.js,
-           admin/admin-more.js, admin/admin-files.js, admin/datepicker.js)
+           admin/admin-more.js, admin/admin-files.js, admin/image-editor.js,
+           admin/datepicker.js)
   ----------------------------------------------------------------------------
   - 접근: 메뉴에 없음. 서브 페이지 하단 "▲ MTM" 더블클릭 또는 주소 직접 입력.
   - 인증:
@@ -319,10 +322,23 @@
       | 스토리 단계 "사진 올리기"   | 소개 > 스토리 타임라인 (사진→글)   |
       | 좋아하는 것 "자료 올리기"   | 소개 > 좋아하는 것 카드            |
       |   (음식·음악·취미)          |   사진은 카드 그림, 음악은 듣기    |
-    1) 서버가 켜져 있고 localhost:5000 으로 열었으면 파일 서버에 저장,
-       base 에는 주소만 저장. 사진은 브라우저에서 정사각형으로 줄인 뒤
+    1) 서버가 켜져 있고 서버 주소(:5000)로 열었으면 파일 서버에 저장,
+       base 에는 경로(/uploads/1/...)만 저장 → 다른 컴퓨터에서 열어도
+       그 컴퓨터가 접속한 서버에서 파일을 받음. 사진은 편집 창을 거쳐
        JSON 으로(body-parser), 음악은 그대로 폼으로(multer) 보냄.
        서버도 주인 비밀번호를 다시 확인.
+    + 사진 편집 창 (AI, 카카오톡처럼 올리기 전에 직접 조절):
+       - 비율: 스토리 16:9 / 4:3 / 1:1 / 원본, 프로필·좋아하는 것 1:1
+       - 사진을 마우스로 끌어 위치 맞추기, 휠·슬라이더로 확대(최대 4배)
+       - ↻ 90° 회전, 저장 크기(가로 480 / 800 / 1280 / 2000) 선택,
+         "저장 크기 857 × 482 px" 처럼 미리 안내 (원본보다 크게 늘리지 않음)
+       - 3분할 안내선, Esc·바깥 클릭 취소, Enter 적용
+       사용 코드: [이벤트] mousedown / mousemove / mouseup + clientX·Y,
+                  onwheel + preventDefault, range oninput, select onchange,
+                  touchstart / touchmove, keydown(Esc·Enter)
+                  canvas drawImage / rotate / toDataURL, FileReader, Image
+                  함수: editImage, drawEditor, setZoom, clampOffset,
+                        outputSize, rotatedSource (admin/image-editor.js)
     2) 서버가 닫혀 있으면 모든 올리기 버튼이 "⚠ 서버 닫힘 (503)"으로
        바뀌고 흐려져 눌리지 않음. 올리는 도중 서버가 꺼져도 같은 표시.
        (404 는 "주소 없음", 서버가 응답하지 않는 경우는 503 "서비스
@@ -386,6 +402,8 @@
   ----------------------------------------------------------------------------
   - 역할: 사진·음악 파일 저장·제공 + 방명록 실시간 알림 중계.
           웹 전체도 함께 제공(http://localhost:5000/main/index.html).
+  - 접속: "0.0.0.0" 으로 실행해 같은 네트워크의 다른 컴퓨터도 접속 가능.
+          켤 때 os.networkInterfaces() 로 찾은 접속 주소를 화면에 출력.
   - REST API:
     | 메서드 | 주소                          | 하는 일                     |
     |--------|-------------------------------|-----------------------------|
@@ -468,6 +486,7 @@
   | 이벤트 | onchange, checked, oninput        | 미래, 관리자             |
   | 이벤트 | onfocus / onblur, onkeydown/keyup | 소통란, 메인             |
   | 이벤트 | Audio play/pause, ontimeupdate    | 소개 음악                |
+  | 이벤트 | mousedown/move/up, onwheel        | 관리자 사진 편집 창      |
   | 이벤트 | onsubmit, preventDefault,         | 소통란, 관리자, 메인     |
   |        | stopPropagation                   |                          |
   | 이벤트 | oncontextmenu                     | 소개                     |
@@ -475,7 +494,7 @@
   | BOM    | setTimeout                        | 소개, 관리자             |
   | BOM    | location (href, search)           | 전체                     |
   | BOM    | window.open / close               | 공통 푸터, 미래          |
-  | BOM    | scrollTo / scrollBy               | 공통, 소개               |
+  | BOM    | scrollTo                          | 공통, 소개               |
   | BOM    | print, onbeforeprint/onafterprint | 미래                     |
   | BOM    | navigator, screen, history        | 대시보드                 |
   | BOM    | alert / confirm                   | 소통란, 관리자           |
@@ -499,7 +518,8 @@
   future/               미래 설계 (목표 · 10년 후)
   talk/                 소통란 방명록
   admin/                숨은 관리자 (hideonweb.html, admin.js,
-                        admin-more.js, admin-files.js, datepicker.js)
+                        admin-more.js, admin-files.js, image-editor.js,
+                        datepicker.js)
   dashboard/            발표 대시보드
   server/               파일 서버 (app.js, file-store.js, members.js,
                         config.js, test-store.js, uploads/)
@@ -518,9 +538,9 @@
     인증이 더 필요함.
   - 비밀번호가 data.js 에 그대로 있어 실제 서비스 수준 보안은 아님
     (교육용 접근 제어 개념 시연).
-  - 파일 서버는 발표 PC 의 localhost:5000 에서 돌아가므로, 올린 사진·음악은
-    그 PC(서버가 켜진 곳)에서만 보임. 다른 PC 에서도 보려면 서버를
-    인터넷에 배포해야 함.
+  - 다른 컴퓨터에서는 서버 컴퓨터와 같은 와이파이(또는 핫스팟)에 있어야
+    사진·음악이 보임. 학교 와이파이는 기기끼리 접속을 막는 경우가 많음.
+    와이파이가 다른 곳에서도 보려면 서버를 인터넷에 배포해야 함.
   - 파일 삭제는 요청에 따라 비밀번호를 확인하지 않음 (발표 PC 안에서만 쓰는
     전제). 실제 서비스라면 삭제에도 인증이 필요.
   - 실시간 알림·파일 기능은 localhost:5000 으로 열었을 때만 켜짐.

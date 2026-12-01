@@ -15,9 +15,9 @@ function onServerPage() {
   return /^https?:$/.test(location.protocol) && location.port === "5000";
 }
 
-// 서버에 저장된 파일 주소(/uploads/...)를 어디서든 열리는 전체 주소로
+// 서버에 저장된 파일 경로(/uploads/...)를 미리보기용 주소로
 function fileUrl(path) {
-  return serverUrl() + path;
+  return serverFileSrc(path);
 }
 
 // [fetch + Promise] 서버가 켜져 있는지 확인 (1.5초 안에 대답 없으면 꺼짐)
@@ -72,7 +72,8 @@ function uploadForm(member, password, file) {
   }).then(readJSON);
 }
 
-// 파일 종류에 맞게 골라서 올리기 → { url(전체 주소), kind, name ... }
+// 파일 종류에 맞게 골라서 올리기 → { url("/uploads/..." 경로), kind, ... }
+// base 에는 이 경로만 저장 → 다른 컴퓨터에서도 그 컴퓨터가 접속한 서버로 열림
 // 사진은 먼저 줄여서(common.js resizeImageFile) JSON 으로, 음악은 폼으로
 function uploadFile(member, password, file, photoSize) {
   let job;
@@ -85,10 +86,7 @@ function uploadFile(member, password, file, photoSize) {
   } else {
     return Promise.reject(new Error("사진이나 음악 파일만 올릴 수 있어요."));
   }
-  return job.then(function (f) {
-    f.url = fileUrl(f.url);
-    return f;
-  });
+  return job;
 }
 
 // [GET] 목록 (query 로 멤버·종류 전달)
@@ -97,8 +95,9 @@ function listFiles(member, kind) {
   return fetch(serverUrl() + "/api/files" + q)
     .then(readJSON)
     .then(function (list) {
+      // url 은 base 와 비교할 경로 그대로, src 는 화면 표시용 주소
       list.forEach(function (f) {
-        f.url = fileUrl(f.url);
+        f.src = fileUrl(f.url);
       });
       return list;
     });
