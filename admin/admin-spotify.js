@@ -4,12 +4,12 @@
 
 // 장르별 탐색 버튼 (Spotify 공식 차트가 아니라 장르 검색 결과예요)
 const SP_GENRES = [
-  { label: "K-POP", q: 'genre:"k-pop" year:2024-2026' },
-  { label: "POP", q: "genre:pop year:2024-2026" },
-  { label: "HIP-HOP", q: "genre:hip-hop year:2024-2026" },
-  { label: "R&B", q: 'genre:"r&b" year:2024-2026' },
-  { label: "ROCK", q: "genre:rock year:2024-2026" },
-  { label: "발라드", q: "genre:k-ballad" }
+  { label: "K-POP", q: 'genre:"k-pop" year:2024-2026', tag: "k-pop" },
+  { label: "POP", q: "genre:pop year:2024-2026", tag: "pop" },
+  { label: "HIP-HOP", q: "genre:hip-hop year:2024-2026", tag: "hip-hop" },
+  { label: "R&B", q: 'genre:"r&b" year:2024-2026', tag: "r&b" },
+  { label: "ROCK", q: "genre:rock year:2024-2026", tag: "rock" },
+  { label: "발라드", q: "genre:k-ballad", tag: "k-ballad" }
 ];
 
 function spotifyPicker(onPick) {
@@ -34,9 +34,14 @@ function spotifyPicker(onPick) {
   let lastQ = "";
   let offset = 0;
   let busy = false;
+  let demo = false; // true: 서버·키 없음 → 샘플 곡만 검색
 
+  const DEMO_NOTE =
+    "데모 모드: 서버나 Spotify 키가 없어 샘플 곡 " +
+    SPOTIFY_DEMO_TRACKS.length +
+    "개 안에서만 찾아요. 진짜 검색은 server/README.md 를 보세요.";
   function say(t, bad) {
-    msg.textContent = t;
+    msg.textContent = t || (demo ? DEMO_NOTE : "");
     msg.classList.toggle("warn", !!bad);
   }
 
@@ -76,7 +81,7 @@ function spotifyPicker(onPick) {
       more.classList.add("hidden");
     }
     say("검색 중…");
-    spotifySearch(lastQ, offset)
+    (demo ? spotifyDemoSearch(lastQ) : spotifySearch(lastQ, offset))
       .then(function (tracks) {
         tracks.forEach(function (t) {
           list.appendChild(row(t));
@@ -109,18 +114,17 @@ function spotifyPicker(onPick) {
     b.textContent = g.label;
     b.onclick = function () {
       input.value = "";
-      run(g.q, false);
+      run(demo ? "tag:" + g.tag : g.q, false);
     };
     genres.appendChild(b);
   });
 
-  // 서버에 Spotify 키가 없으면 미리 알려 주기
+  // 서버에 Spotify 키가 없으면 데모 모드(샘플 곡)로 전환하고 알려 줌
   spotifyConfigured().then(function (ok) {
-    if (!ok)
-      say(
-        "Spotify 검색을 쓰려면 서버를 켜고(npm start) Spotify 키를 설정해야 해요. server/README.md 를 보세요.",
-        true
-      );
+    if (ok) return;
+    demo = true;
+    wrap.classList.add("sp-demo");
+    say("");
   });
   setTimeout(function () {
     input.focus();

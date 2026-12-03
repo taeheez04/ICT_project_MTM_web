@@ -18,6 +18,35 @@ function spotifyTrack(sp) {
   };
 }
 
+
+// ===== [AI] 데모 모드 (서버·키·인터넷이 없을 때 화면만 확인하는 용도) =====
+// 진짜 Spotify 검색 대신 아래 샘플 곡 안에서만 찾고, 재생은 가짜 진행 막대로 보여 줌.
+// 서버를 켜고 Spotify 키를 넣으면 자동으로 진짜 검색·재생으로 바뀜.
+const SPOTIFY_DEMO_TRACKS = [
+  { id: "0VjIjW4GlUZAMYd2vXMi3b", name: "Blinding Lights", artist: "The Weeknd", album: "After Hours", tags: ["pop", "r&b"] },
+  { id: "7qiZfU4dY1lWllzX7mPBI3", name: "Shape of You", artist: "Ed Sheeran", album: "÷", tags: ["pop"] },
+  { id: "5ChkMS8OtdzJeqyybCc9R5", name: "Billie Jean", artist: "Michael Jackson", album: "Thriller", tags: ["pop", "r&b"] },
+  { id: "003vvx7Niy0yvhvHt4a68B", name: "Mr. Brightside", artist: "The Killers", album: "Hot Fuss", tags: ["rock"] },
+  { id: "7tFiyTwD0nx5a1eklYtX2J", name: "Bohemian Rhapsody", artist: "Queen", album: "A Night at the Opera", tags: ["rock"] },
+  { id: "4saklk6nie3yiGePpBwUoc", name: "Dynamite", artist: "BTS", album: "Dynamite", tags: ["k-pop", "pop"] },
+  { id: "2tpWsVSb9UEmDRxAl1zhX1", name: "Sicko Mode", artist: "Travis Scott", album: "Astroworld", tags: ["hip-hop"] },
+  { id: "1BxfuPKGuaTgP7aM0Bbdwr", name: "Cruel Summer", artist: "Taylor Swift", album: "Lover", tags: ["pop"] }
+];
+
+// 데모 검색: 제목·가수에 검색어가 들어 있거나, 장르 태그가 같은 곡 (태그는 'tag:' 로 전달)
+function spotifyDemoSearch(q) {
+  const m = /^tag:(.+)$/.exec(q);
+  const word = q.toLowerCase();
+  return Promise.resolve(
+    SPOTIFY_DEMO_TRACKS.filter(function (t) {
+      if (m) return t.tags.indexOf(m[1]) !== -1;
+      return (t.name + " " + t.artist).toLowerCase().indexOf(word) !== -1;
+    }).map(function (t) {
+      return { id: t.id, name: t.name, artist: t.artist, album: t.album, img: "" };
+    })
+  );
+}
+
 // [fetch] 서버에 곡 검색을 부탁 → Promise<[{id,name,artist,album,img}]>
 function spotifySearch(q, offset) {
   if (typeof onServerPage === "function" && !onServerPage()) {

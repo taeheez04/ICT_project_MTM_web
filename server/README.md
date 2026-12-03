@@ -106,3 +106,14 @@ npm start        # → http://localhost:5000
 - '장르별 탐색'은 Spotify 공식 차트가 아니라 장르·연도 검색 결과입니다
   (공식 차트 플레이리스트는 현재 API 로 곡 목록을 읽을 수 없어요).
 - 저장 형태: `favorites.music[].spotify = { id, name, artist, img }`
+
+### 서버·키·인터넷 없이 화면만 확인하기 (데모 모드)
+
+서버가 꺼져 있거나 키가 없어도 화면 동작은 볼 수 있어요. (Windows 기준)
+1. 폴더에서 `admin\hideonweb.html` 을 더블클릭(크롬/엣지) → 비밀번호 `1111`(1번 멤버) 입력
+2. 좋아하는 것 → 🎵 음악 → **🎧 Spotify에서 찾기** → 샘플 곡 8개 중 검색 또는 장르 버튼 → **선택** → 맨 아래 저장
+3. `introduce\introduce.html` 을 더블클릭 → 🎵 음악 탭 → **▶ 재생 / ■ 정지** 버튼과 진행 막대 확인
+   (인터넷이 없으면 소리는 나지 않는 데모 재생기가, 인터넷이 되면 진짜 Spotify 플레이어가 나와요)
+
+파일로 열면 데이터는 그 브라우저(localStorage)에만 저장돼요. 서버를 켜고(`npm install` 후 `npm start`,
+http://localhost:5000) 키를 넣으면 진짜 검색으로 자동 전환돼요.

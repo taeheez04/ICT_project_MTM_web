@@ -358,10 +358,56 @@ function setupSpotify(sp) {
         },
       );
     })
-    .catch(function (err) {
+    .catch(function () {
       if (my !== spToken) return;
-      note.textContent = "⚠ " + err.message;
+      demoSpotify(play, stop, fill, note);
     });
+}
+
+// [AI] 데모 재생기: 인터넷·Spotify 가 없을 때 버튼 모양과 진행 막대만 보여 줌 (소리는 안 남)
+function demoSpotify(play, stop, fill, note) {
+  const my = spToken;
+  const LEN = 30000; // 미리듣기 길이(30초)와 같게
+  let timer = null;
+  let pos = 0;
+  document.querySelector(".sp-embed").hidden = true; // 빈 플레이어 칸 숨김
+  play.disabled = false;
+  stop.disabled = false;
+  note.textContent =
+    "데모 모드: Spotify 에 연결할 수 없어 소리는 나지 않아요. 인터넷이 되면 진짜 플레이어가 나와요.";
+  function paint(on) {
+    play.textContent = on ? "❚❚ 일시정지" : "▶ 재생";
+    play.setAttribute("aria-label", on ? "일시정지" : "재생");
+    play.classList.toggle("active", on);
+    fill.style.width = (pos / LEN) * 100 + "%";
+  }
+  function halt() {
+    clearInterval(timer);
+    timer = null;
+  }
+  play.onclick = function () {
+    if (timer) {
+      halt();
+      return paint(false);
+    }
+    if (pos >= LEN) pos = 0;
+    timer = setInterval(function () {
+      if (my !== spToken) return halt(); // 다른 카드로 넘어가면 멈춤
+      pos += 250;
+      if (pos >= LEN) {
+        halt();
+        pos = 0;
+        return paint(false);
+      }
+      paint(true);
+    }, 250);
+    paint(true);
+  };
+  stop.onclick = function () {
+    halt();
+    pos = 0;
+    paint(false);
+  };
 }
 
 function renderFav() {

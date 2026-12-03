@@ -78,7 +78,8 @@ function createSpotify(fetchImpl) {
       }
       const url =
         "https://api.spotify.com/v1/search?type=track&limit=10&market=KR" +
-        "&offset=" + (Math.max(0, parseInt(offset, 10)) || 0) +
+        "&offset=" + Math.min(1000, Math.max(0, parseInt(offset, 10) || 0)) + // 문서: offset 0~1000
+        
         "&q=" + encodeURIComponent(q);
       let r = await doFetch(url, {
         headers: { Authorization: "Bearer " + (await getToken(keys)) }
@@ -90,7 +91,11 @@ function createSpotify(fetchImpl) {
         });
       }
       if (r.status === 429) {
-        const err = new Error("요청이 많아요. 잠시 후 다시 시도하세요.");
+        // 문서: 429 응답의 Retry-After 헤더 = 기다릴 초
+        const wait = r.headers && r.headers.get && r.headers.get("Retry-After");
+        const err = new Error(
+          "요청이 많아요. " + (wait ? wait + "초 뒤에" : "잠시 후") + " 다시 시도하세요."
+        );
         err.status = 429;
         throw err;
       }
