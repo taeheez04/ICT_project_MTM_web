@@ -142,6 +142,7 @@ function makeMember(id, name, intro, color, extra) {
     if (extra.avatar) member.avatar = extra.avatar;
     if (extra.contact) Object.assign(member.contact, extra.contact);
     if (extra.story) member.story = extra.story;
+    if (extra.favorites) member.favorites = extra.favorites;
   }
   return member;
 }
@@ -197,7 +198,40 @@ const initialMembersData = {
           title: "정신차리고 현생살기",
           desc: "현재 2학년 복학 후, 살아남은 동기들과 앞으로 취업을 어떻게 할지 고민의 늪에 빠짐"
         }
-      ]
+      ],
+      // [AI] 사진·음원은 저장소 안 파일 (common/assets). 관리자 '자료 빼기'로 뺄 수 있음
+      favorites: {
+        food: [
+          {
+            title: "김치찌개",
+            desc: "엄마가 가장 많이해준 음식",
+            img: "../common/assets/kimchi-jjigae.jpg"
+          },
+          {
+            title: "부산 밀면",
+            desc: "솔직히 겨울에도 있다면 먹을 수 있음",
+            img: "../common/assets/milmyeon.jpg"
+          }
+        ],
+        music: [
+          {
+            title: "그대라는 사치",
+            desc: "발라드 중에서 가장 많이 들은 곡",
+            img: "",
+            audio: "../common/assets/geudaeraneun-sachi.mp3"
+          },
+          {
+            title: "갈매기의 꿈",
+            desc: "랩 노래 중에서 밝아서 좋은 곡",
+            img: "",
+            audio: "../common/assets/wing-wing.mp3"
+          }
+        ],
+        hobby: [
+          { title: "취미 1", desc: "좋아하는 취미 설명", img: "" },
+          { title: "취미 2", desc: "좋아하는 취미 설명", img: "" }
+        ]
+      }
     }
   ),
   3: makeMember(
@@ -262,6 +296,19 @@ function normalizeMember(m, id) {
       : m.favorites
         ? []
         : base.favorites[c];
+  });
+  // [AI] 저장된 항목에 사진·음원이 비어 있으면 같은 제목의 기본 자료로 채움
+  // (관리자가 '자료 빼기'로 일부러 뺀 항목은 noDefault 표시로 제외)
+  ["food", "music", "hobby"].forEach(function (c) {
+    out.favorites[c].forEach(function (f) {
+      if (f.noDefault) return;
+      const d = base.favorites[c].find(function (b) {
+        return b.title === f.title;
+      });
+      if (!d) return;
+      if (!f.img && d.img) f.img = d.img;
+      if (!f.audio && d.audio) f.audio = d.audio;
+    });
   });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];

@@ -407,6 +407,7 @@ function renderFavorites() {
         uploadBtn("자료 올리기", "image/*,audio/*", EDIT_FAV, function (up) {
           if (up.kind === "audio") f.audio = up.url;
           else f.img = up.url;
+          f.noDefault = false;
           markDirty();
           renderFavorites();
         }),
@@ -415,6 +416,7 @@ function renderFavorites() {
         act.appendChild(
           smallBtn("자료 빼기", "", function () {
             f.img = "";
+            f.noDefault = true; // [AI] 기본 자료로 다시 채워지지 않게
             f.audio = ""; // [AI] 음악도 함께 빼기 (서버 파일은 '내 파일'에서 삭제)
             markDirty();
             renderFavorites();
