@@ -347,6 +347,11 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+/* [AI] 순서 바꾸기 버튼: 끝 칸에서는 흐리게 */
+.move-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .reply-admin {
   flex-basis: 100%;
   font-size: 0.85rem;

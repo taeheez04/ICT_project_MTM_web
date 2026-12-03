@@ -301,6 +301,18 @@ function renderStory() {
           renderStory();
         }),
       );
+    // [AI] 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
+    [
+      ["▲ 위로", -1],
+      ["▼ 아래로", 1],
+    ].forEach(function (move) {
+      const b = smallBtn(move[0], "move-btn", function () {
+        moveStory(i, move[1]);
+      });
+      b.dataset.dir = move[1];
+      b.disabled = !list[i + move[1]];
+      act.appendChild(b);
+    });
     act.appendChild(
       smallBtn("삭제", "danger", function () {
         list.splice(i, 1);
@@ -322,6 +334,23 @@ function renderStory() {
     markDirty();
     renderStory();
   };
+}
+
+// [AI] 스토리 i번째 칸을 dir(-1: 위, 1: 아래) 방향의 칸과 자리 바꿈
+// 소개 타임라인은 배열 순서대로 그리므로 저장하면 순서가 그대로 반영됨
+function moveStory(i, dir) {
+  const list = data[currentId].story;
+  const j = i + dir;
+  const moved = list[i];
+  list[i] = list[j];
+  list[j] = moved;
+  markDirty();
+  renderStory();
+  // [DOM] 옮긴 칸이 화면 밖으로 나가면 따라 스크롤 (연속으로 누르기 편하게)
+  const item = $("storyEdit").children[j];
+  const same = item.querySelector('.move-btn[data-dir="' + dir + '"]');
+  if (!same.disabled) same.focus({ preventScroll: true });
+  item.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 // ---------- Introduce: 좋아하는 것 ----------
