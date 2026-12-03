@@ -37,9 +37,9 @@ select {
   text-decoration: none;
   font-size: 0.85rem;
 }
-/* [AI] 간격: 페이지 묶음 사이는 크게(80px), 묶음 안 칸 사이는 작게(24px) */
+/* [AI] 간격: 페이지 묶음 사이는 크게(112px), 묶음 안 칸 사이는 작게(56px) */
 .admin-page {
-  margin-top: 80px;
+  margin-top: 112px;
 }
 .mode-note + .admin-page {
   margin-top: 24px;
@@ -59,7 +59,7 @@ select {
 }
 .admin-sec {
   padding: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 56px;
 }
 .admin-page .admin-sec:last-child {
   margin-bottom: 0;
