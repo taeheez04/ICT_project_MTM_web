@@ -1,13 +1,13 @@
 // ===== [AI] 사진 편집 창 (카카오톡처럼 올리기 전에 자르기·크기 조절) =====
 // editImage(file, opts) → Promise<"data:image/jpeg;base64,...">
 //   opts.ratios : 고를 수 있는 비율 목록 (숫자 = 가로/세로, "orig" = 원본 비율)
-//   opts.size   : 처음 선택된 저장 가로 크기(px)
+//   opts.size   : 저장 가로 크기(px, 용도별 고정)
 // 취소하면 { cancel: true } 로 실패(reject) → 부르는 쪽에서 조용히 무시
 //
 // 수업 내용 적용
 //  - 마우스 이벤트: mousedown / mousemove / mouseup 으로 사진 끌어 옮기기,
 //    wheel(onwheel) 로 확대·축소, 이벤트 객체의 clientX / clientY
-//  - 폼 이벤트: range(oninput) 확대, select(onchange) 크기
+//  - 폼 이벤트: range(oninput) 확대
 //  - 키 이벤트: Esc 취소, Enter 적용 / canvas 로 그리기
 
 const EDIT_W = 320; // 편집 화면(자르는 틀)의 가로 크기
@@ -102,7 +102,7 @@ function drawEditor() {
     "저장 크기 " + out.w + " × " + out.h + " px";
 }
 
-// 저장될 크기: 고른 가로 크기, 단 원본보다 크게 늘리지는 않음
+// 저장될 크기: 정해진 가로 크기, 단 원본보다 크게 늘리지는 않음
 function outputSize(e) {
   const f = frameSize(e);
   const scale = baseScale(e) * e.zoom;
@@ -276,9 +276,6 @@ function editImage(file, opts) {
     drawEditor();
   };
 
-  // [AI] 저장 크기 선택란은 삭제: 용도별 크기 고정 (프로필 480, 스토리 1280,
-  // 좋아하는 것 800 — admin-files.js 의 EDIT_* 설정)
-
   document.getElementById("edCancel").onclick = function () {
     closeEditor(null);
   };
@@ -286,7 +283,7 @@ function editImage(file, opts) {
     if (ev.target === this) closeEditor(null); // 바깥 어두운 곳 클릭 = 취소
   });
 
-  // 적용: 보이는 틀 그대로 잘라서 고른 크기의 JPEG 로
+  // 적용: 보이는 틀 그대로 잘라서 정해진 크기의 JPEG 로
   document.getElementById("edApply").onclick = function () {
     const e = editor;
     if (!e) return;

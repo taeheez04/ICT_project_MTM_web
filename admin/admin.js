@@ -146,7 +146,7 @@ function renderAll() {
   renderDeep();
   renderGoals();
   renderComments();
-  renderMore(); // [AI] 기본 정보·미래 계획 (admin-more.js)
+  renderMore(); // [AI] 기본 정보·10년 후 명함 (admin-more.js)
   renderFiles(); // [AI] 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
@@ -597,7 +597,7 @@ function renderComments() {
         renderComments();
       }),
     );
-    // [AI] 숨기기/보이기 (소통란의 숨기기 버튼과 같은 isHidden 값)
+    // [AI] 숨기기/보이기 (숨긴 글은 소통란에서 내용이 가려짐)
     li.appendChild(
       smallBtn(c.isHidden ? "보이기" : "숨기기", "", function () {
         c.isHidden = !c.isHidden;
@@ -628,7 +628,7 @@ $("saveBtn").addEventListener("click", function () {
     setStatus("한 줄 소개를 입력하세요.", "err");
     return;
   }
-  const extraErr = validateMore(); // [AI] 이름·연락처·연도 문구 검사
+  const extraErr = validateMore(); // [AI] 이름·연락처 검사
   if (extraErr) {
     setStatus(extraErr, "err");
     return;

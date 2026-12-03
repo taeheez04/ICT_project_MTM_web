@@ -1,11 +1,10 @@
 // ===== 팀원 3명 초기 데이터 + LocalStorage 유틸 =====
 // 내용은 모두 임시(placeholder)입니다. 각자 실제 내용으로 바꿔주세요.
 
-function makeMember(id, name, nickname, intro, color) {
+function makeMember(id, name, intro, color) {
   return {
     id: id,
     name: name,
-    nickname: nickname,
     oneLineIntro: intro,
     color: color,
     avatar: "",
@@ -114,13 +113,6 @@ function makeMember(id, name, nickname, intro, color) {
       }
     ],
     futureVision: {
-      milestones: {
-        2026: "현재 대학생, 웹 개발 기초 다지기",
-        2028: "졸업 및 첫 취업 준비",
-        2030: "주니어 개발자로 첫 프로젝트 리딩",
-        2033: "팀의 핵심 개발자로 성장",
-        2036: "시니어 ICT 융합 엔지니어"
-      },
       businessCard: {
         job: "Senior Software Engineer",
         location: "Seoul / Pangyo",
@@ -151,21 +143,18 @@ const initialMembersData = {
   1: makeMember(
     1,
     "김태희",
-    "Player 1",
     "한 줄 자기소개를 적어주세요.",
     "#ef7d57"
   ),
   2: makeMember(
     2,
     "최민준",
-    "Player 2",
     "한 줄 자기소개를 적어주세요.",
     "#41a6f6"
   ),
   3: makeMember(
     3,
     "최명준",
-    "Player 3",
     "한 줄 자기소개를 적어주세요.",
     "#a7f070"
   )
@@ -176,7 +165,7 @@ const STORAGE_KEY = "mtmData";
 
 // ===== 저장소: localStorage(캐시) + MTM 서버(server/data/mtmData.json) =====
 // [AI] 웹을 서버 주소(http://localhost:5000)로 열면 서버에 저장·공유하고,
-// 파일(file://)로 열면 이 브라우저에만 저장한다. (Firebase 는 사용하지 않음)
+// 파일(file://)로 열면 이 브라우저에만 저장한다.
 // server/members.js 가 이 파일을 vm 으로 읽을 때는 location 이 없어 꺼짐
 const REMOTE_ON =
   typeof location !== "undefined" &&

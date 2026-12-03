@@ -27,9 +27,6 @@
   --accent: #ffcd75;
   --danger: #ef7d57;
   --ok: #a7f070;
-  --m1: #ef7d57; /* 멤버1 색 */
-  --m2: #41a6f6; /* 멤버2 색 */
-  --m3: #a7f070; /* 멤버3 색 */
   --member: var(--accent);
   --font: "Galmuri11", "Galmuri9", monospace;
   /* [AI] 모니터 폭에 맞춰 본문 폭을 늘림 (작은 화면 960px, 와이드 최대 1600px) */

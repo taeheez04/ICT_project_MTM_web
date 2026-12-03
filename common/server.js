@@ -72,23 +72,6 @@ function uploadForm(member, password, file) {
   }).then(readJSON);
 }
 
-// 파일 종류에 맞게 골라서 올리기 → { url("/uploads/..." 경로), kind, ... }
-// base 에는 이 경로만 저장 → 다른 컴퓨터에서도 그 컴퓨터가 접속한 서버로 열림
-// 사진은 먼저 줄여서(common.js resizeImageFile) JSON 으로, 음악은 폼으로
-function uploadFile(member, password, file, photoSize) {
-  let job;
-  if (/^image\//.test(file.type)) {
-    job = resizeImageFile(file, photoSize || 480).then(function (dataUrl) {
-      return uploadDataUrl(member, password, dataUrl);
-    });
-  } else if (/^audio\//.test(file.type)) {
-    job = uploadForm(member, password, file);
-  } else {
-    return Promise.reject(new Error("사진이나 음악 파일만 올릴 수 있어요."));
-  }
-  return job;
-}
-
 // [GET] 목록 (query 로 멤버·종류 전달)
 function listFiles(member, kind) {
   const q = "?member=" + member + (kind ? "&kind=" + kind : "");
@@ -109,11 +92,6 @@ function deleteFile(member, name) {
     serverUrl() + "/api/files/" + member + "/" + encodeURIComponent(name),
     { method: "DELETE" }
   ).then(readJSON);
-}
-
-// 이 서버에 올린 파일 주소인지 (삭제할 때 다른 곳의 사진은 건드리지 않게)
-function isServerFile(url) {
-  return typeof url === "string" && url.indexOf("/uploads/") !== -1;
 }
 
 // [DOM] socket.io 클라이언트를 서버에서 받아 붙이기 → Promise<socket|null>

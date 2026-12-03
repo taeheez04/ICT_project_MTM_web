@@ -96,7 +96,7 @@ function stepTarget(dir) {
     });
     return next === undefined ? null : next;
   }
-  // 위로: 타임라인에서 멀리 내려가 있으면(Favorites·Deep) 평소대로
+  // 위로: 타임라인에서 멀리 내려가 있으면(Favorites·Personal 특징) 평소대로
   if (y > a[a.length - 1] + window.innerHeight * 0.6) return null;
   const prev = a.filter(function (v) {
     return v < y - EPS;
@@ -362,7 +362,7 @@ function setupSubNav() {
   }
 }
 
-// ---------- 3. Deep 플립 카드 ----------
+// ---------- 3. Personal 특징 플립 카드 ----------
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
   member.deep.forEach(function (d) {

@@ -106,7 +106,7 @@ const TECHS = [
   {
     cat: "DOM",
     name: "removeChild · parentElement",
-    where: "관리자 파일 삭제, 미래 목표 필터",
+    where: "관리자 파일 삭제",
     link: "../admin/hideonweb.html"
   },
   {

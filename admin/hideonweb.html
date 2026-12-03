@@ -95,7 +95,7 @@
         </div>
       </section>
 
-      <!-- [AI] 기본 정보 (이름·닉네임·연락처 → 메인 카드·푸터) -->
+      <!-- [AI] 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
       <section class="pixel-box admin-sec">
         <h3>기본 정보 · 연락처</h3>
         <div id="infoEdit" class="info-grid"></div>
@@ -109,7 +109,7 @@
         </button>
       </section>
 
-      <!-- [AI] 파일 서버: 사진·음악 (페이지 주인만 업로드·삭제) -->
+      <!-- [AI] 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
       <section class="pixel-box admin-sec">
         <h3>내 파일 · 등록한 사진 / 음악 (파일 서버)</h3>
         <p class="muted small" id="fileNote"></p>
@@ -130,21 +130,10 @@
         </button>
       </section>
 
-      <!-- [AI] 미래 계획 (미래 페이지의 연도 슬라이더·명함·편지) -->
+      <!-- [AI] 미래 페이지의 10년 후 명함·편지 -->
       <section class="pixel-box admin-sec">
         <h3>Future · 10년 후 명함</h3>
         <div id="visionEdit"></div>
-        <div class="row goal-add">
-          <input
-            type="number"
-            id="msYear"
-            min="2026"
-            max="2036"
-            placeholder="연도"
-          />
-          <input type="text" id="msText" placeholder="그 해의 계획" />
-          <button class="pixel-btn" id="msAdd" type="button">연도 추가</button>
-        </div>
       </section>
 
       <section class="pixel-box admin-sec">
@@ -217,7 +206,7 @@
             돌아갑니다.
           </p>
           <ul class="reset-list">
-            <li>3명 전원의 소개·사진·취향·Deep·미래 계획·목표</li>
+            <li>3명 전원의 소개·사진·취향·Personal 특징·10년 후 명함·목표</li>
             <li>소통란 방명록과 답글 전체</li>
           </ul>
           <p class="muted">먼저 "내보내기"로 백업해 두는 것을 권장합니다.</p>
@@ -250,7 +239,7 @@
       </div>
     </div>
 
-    <!-- [AI] 사진 편집 창: 올리기 전에 자르기·확대·회전·크기 고르기 -->
+    <!-- [AI] 사진 편집 창: 올리기 전에 자르기·확대·회전 -->
     <div class="modal-back hidden" id="imgEditor">
       <div class="pixel-box editor-box">
         <h2 class="editor-title" id="edTitle">사진 편집</h2>
@@ -299,7 +288,7 @@
     <script src="admin.js"></script>
     <!-- [AI] 파일 서버(업로드·목록·삭제) + 후기 실시간 알림 -->
     <script src="admin-files.js"></script>
-    <!-- [AI] main 관리자에 없는 기능 (잠금·기본 정보·미래 계획·Reset 확인) -->
+    <!-- [AI] main 관리자에 없는 기능 (잠금·기본 정보·10년 후 명함·Reset 확인) -->
     <script src="admin-more.js"></script>
   </body>
 </html>
