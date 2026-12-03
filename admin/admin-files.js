@@ -189,36 +189,42 @@ function renderFiles() {
   });
 }
 
-// 목록의 묶음 이름 (위에서부터 이 순서로 보여 줌)
+// 목록의 묶음 (위에서부터 이 순서). sub 는 좋아하는 것 안의 작은 소제목
+const FAV_TITLE = "Favorites · 좋아하는 것";
 const FILE_GROUPS = [
-  "프로필",
-  "Story · 생애 타임라인",
-  "Favorites · 좋아하는 것",
-  "사용 안 하는 파일"
+  { title: "프로필" },
+  { title: "Story · 생애 타임라인" },
+  { title: FAV_TITLE, sub: "🍔 음식" },
+  { title: FAV_TITLE, sub: "🎵 음악" },
+  { title: FAV_TITLE, sub: "🎮 취미" },
+  { title: "사용 안 하는 파일" }
 ];
+const G_FOOD = 2;
+const G_MUSIC = 3;
+const G_UNUSED = 5;
 
-// 정렬: 묶음별(프로필 → 스토리 → 좋아하는 것 → 안 쓰는 파일), 묶음 안에서는
-// 사진 먼저 그다음 음악, 각각 소개 페이지의 위 → 아래 순서
+// 정렬: 묶음별(프로필 → 스토리 → 음식 → 음악 → 취미 → 안 쓰는 파일),
+// 묶음 안에서는 사진 먼저 그다음 음원, 각각 소개 페이지의 위 → 아래 순서.
+// 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음에 모음
 // 반환: [{ file, group }] (group 은 FILE_GROUPS 의 번호)
 function sortFiles(files) {
   const m = data[currentId];
-  const order = [m.avatar];
+  const order = [{ url: m.avatar, group: 0 }];
   m.story.forEach(function (st) {
-    order.push(st.img);
+    order.push({ url: st.img, group: 1 });
   });
-  const favStart = order.length;
-  ["food", "music", "hobby"].forEach(function (cat) {
+  ["food", "music", "hobby"].forEach(function (cat, n) {
     m.favorites[cat].forEach(function (f) {
-      order.push(f.img, f.audio);
+      order.push({ url: f.img, group: G_FOOD + n });
+      order.push({ url: f.audio, group: G_MUSIC });
     });
   });
   return files
     .map(function (f) {
-      const i = order.findIndex(function (url) {
-        return sameFile(url, f.url);
+      const i = order.findIndex(function (o) {
+        return sameFile(o.url, f.url);
       });
-      const group = i === -1 ? 3 : i === 0 ? 0 : i < favStart ? 1 : 2;
-      return { file: f, group: group, rank: i };
+      return { file: f, group: i === -1 ? G_UNUSED : order[i].group, rank: i };
     })
     .sort(function (a, b) {
       return (
@@ -227,6 +233,14 @@ function sortFiles(files) {
         a.rank - b.rank
       );
     });
+}
+
+// 목록에 소제목 한 줄 넣기
+function addGroupTitle(ul, text, cls) {
+  const li = document.createElement("li");
+  li.className = cls;
+  li.textContent = text;
+  ul.appendChild(li);
 }
 
 // 받아 둔 목록을 지금 작업본 순서로 그리기 (순서·사용처를 바꾸면 다시 부름)
@@ -238,15 +252,16 @@ function drawFiles() {
     ul.innerHTML =
       '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
   }
-  let last = -1;
+  let lastGroup = -1;
+  let lastTitle = "";
   sortFiles(shownFiles.files).forEach(function (x) {
     // 묶음이 바뀌는 곳에 소제목 (파일이 없는 묶음은 건너뜀)
-    if (x.group !== last) {
-      last = x.group;
-      const title = document.createElement("li");
-      title.className = "file-group";
-      title.textContent = FILE_GROUPS[x.group];
-      ul.appendChild(title);
+    if (x.group !== lastGroup) {
+      const g = FILE_GROUPS[x.group];
+      if (g.title !== lastTitle) addGroupTitle(ul, g.title, "file-group");
+      if (g.sub) addGroupTitle(ul, g.sub, "file-sub");
+      lastGroup = x.group;
+      lastTitle = g.title;
     }
     ul.appendChild(fileItem(x.file));
   });

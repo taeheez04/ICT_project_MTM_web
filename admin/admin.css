@@ -447,6 +447,16 @@ textarea:focus-visible {
 .admin-list li.file-group:first-child {
   margin-top: 0;
 }
+/* [AI] 좋아하는 것 안의 음식·음악·취미 소제목 */
+.admin-list li.file-sub {
+  margin-top: 20px;
+  padding-left: 12px;
+  color: var(--member);
+  border-bottom: 2px solid var(--member);
+}
+.admin-list li.file-group + li.file-sub {
+  margin-top: 8px;
+}
 .mini-audio {
   height: 28px;
   max-width: 220px;
