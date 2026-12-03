@@ -5,7 +5,7 @@
   "main": "server/app.js",
   "scripts": {
     "start": "node server/app.js",
-    "test": "node server/test-store.js"
+    "test": "node server/test-store.js && node server/test-spotify.js"
   },
   "author": "MTM (김태희, 최민준, 최명준)",
   "license": "ISC",

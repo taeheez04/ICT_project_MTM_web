@@ -201,3 +201,44 @@
   margin-bottom: 10px;
   image-rendering: auto;
 }
+
+/* [AI] 좋아하는 것: Spotify 재생 (재생·정지 버튼 + 공식 임베드 막대) */
+.fav-spotify {
+  margin-top: 12px;
+}
+.fav-spotify .sp-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.fav-spotify .sp-controls .bar {
+  flex: 1;
+  height: 10px;
+  border: 2px solid var(--line);
+  min-width: 60px;
+}
+.fav-spotify .sp-controls .bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--member);
+}
+.fav-spotify .pixel-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fav-spotify .sp-embed {
+  margin-top: 10px;
+  min-height: 80px;
+  border: 3px solid var(--line);
+  background: #000;
+}
+.fav-spotify .sp-embed iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+.fav-spotify .small {
+  margin-top: 6px;
+  font-size: 0.8rem;
+}

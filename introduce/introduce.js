@@ -286,10 +286,89 @@ function setupFavAudio(src) {
   };
 }
 
+// [AI] Spotify 곡 재생: 공식 임베드 플레이어(작은 막대)를 카드 안에 두고,
+// 재생(▶)·정지(■) 버튼으로 켜고 끔. 로그인 안 한 브라우저는 30초 미리듣기,
+// Spotify 에 로그인(Premium)한 브라우저는 전곡이 재생됨
+let spController = null; // 지금 카드의 컨트롤러 (카드를 넘기면 없앰)
+let spToken = 0; // 카드가 바뀐 뒤 늦게 도착한 응답을 무시하기 위한 번호
+
+function stopSpotify() {
+  spToken++;
+  if (spController) {
+    try {
+      spController.destroy();
+    } catch (e) {}
+    spController = null;
+  }
+}
+
+function setupSpotify(sp) {
+  const my = ++spToken;
+  const box = document.createElement("div");
+  box.className = "fav-spotify";
+  box.innerHTML =
+    '<div class="sp-controls">' +
+    '<button class="pixel-btn" type="button" id="spPlay" disabled aria-label="재생">▶ 재생</button>' +
+    '<button class="pixel-btn" type="button" id="spStop" disabled aria-label="정지">■ 정지</button>' +
+    '<div class="bar"><i id="spFill"></i></div>' +
+    "</div>" +
+    '<div class="sp-embed"><div id="spHost"></div></div>' +
+    '<p class="muted small" id="spNote">Spotify 플레이어를 불러오는 중…</p>';
+  document.getElementById("favCard").appendChild(box);
+  const play = document.getElementById("spPlay");
+  const stop = document.getElementById("spStop");
+  const fill = document.getElementById("spFill");
+  const note = document.getElementById("spNote");
+
+  loadSpotifyApi()
+    .then(function (api) {
+      if (my !== spToken) return; // 그 사이 다른 카드로 넘어감
+      api.createController(
+        document.getElementById("spHost"),
+        { uri: "spotify:track:" + sp.id, width: "100%", height: 80 },
+        function (ctrl) {
+          if (my !== spToken) {
+            ctrl.destroy();
+            return;
+          }
+          spController = ctrl;
+          play.disabled = false;
+          stop.disabled = false;
+          note.textContent =
+            "로그인하지 않으면 30초 미리듣기, Spotify에 로그인하면 전곡이 재생돼요.";
+          // [이벤트] 버튼 클릭 → 재생/정지 (사용자가 직접 누르므로 브라우저가 허용)
+          play.onclick = function () {
+            ctrl.togglePlay();
+          };
+          stop.onclick = function () {
+            ctrl.pause();
+            ctrl.seek(0);
+            fill.style.width = "0%";
+          };
+          ctrl.addListener("playback_update", function (e) {
+            const d = e.data;
+            const playing = !d.isPaused && !d.isBuffering;
+            play.textContent = playing ? "❚❚ 일시정지" : "▶ 재생";
+            play.setAttribute("aria-label", playing ? "일시정지" : "재생");
+            play.classList.toggle("active", playing);
+            if (d.duration) {
+              fill.style.width = (d.position / d.duration) * 100 + "%";
+            }
+          });
+        },
+      );
+    })
+    .catch(function (err) {
+      if (my !== spToken) return;
+      note.textContent = "⚠ " + err.message;
+    });
+}
+
 function renderFav() {
   // [AI] 다른 카드로 넘어가면 듣던 음악은 멈춤
   player.pause();
   player.onerror = null;
+  stopSpotify();
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
   // 관리자에서 항목을 모두 지운 경우 안내 문구 (main 브랜치에서 합침)
@@ -312,8 +391,16 @@ function renderFav() {
     "</p>";
   const src = imageSrc(item.img);
   if (src) loadFavImage(src);
-  const aSrc = audioSrc(item.audio);
-  if (aSrc) setupFavAudio(aSrc);
+  // [AI] Spotify 로 고른 곡이면 Spotify 플레이어, 아니면 올린 음악 파일 재생기
+  const sp = currentCat === "music" ? spotifyTrack(item.spotify) : null;
+  if (sp) {
+    // 사진을 따로 올리지 않았으면 앨범 표지를 그림 칸에 사용
+    if (!src && sp.img) loadFavImage(sp.img);
+    setupSpotify(sp);
+  } else {
+    const aSrc = audioSrc(item.audio);
+    if (aSrc) setupFavAudio(aSrc);
+  }
 
   // 인디케이터 점
   const dots = document.getElementById("dots");
