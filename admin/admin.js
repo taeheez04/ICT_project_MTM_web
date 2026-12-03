@@ -329,6 +329,7 @@ function renderStory() {
     item.appendChild(act);
     box.appendChild(item);
   });
+  drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
   $("storyAdd").onclick = function () {
     list.push({
       stage: "새 단계",
@@ -435,6 +436,7 @@ function renderFavorites() {
     );
     box.appendChild(group);
   });
+  drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
 }
 
 // ---------- Introduce: Deep 카드 ----------

@@ -8,6 +8,7 @@
 let adminSocket = null;
 let joinedRoom = "";
 let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
+let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
 // 서버가 응답하지 않을 때 보여 줄 표시
 // 404 는 "서버는 켜져 있는데 주소가 없음"이라, 서버가 아예 닫힌 경우에는
@@ -174,23 +175,55 @@ function renderFiles() {
           "/admin/hideonweb.html 로 열어야 할 수 있어요. (503)";
       return;
     }
-    note.textContent =
-      "🟢 파일 서버 연결됨 · 프로필, 스토리, 좋아하는 것의 " +
-      "'사진·자료 올리기'로 등록한 파일이 여기 모여요. (10MB 이하)";
-    listFiles(currentId)
+    note.textContent = "";
+    const member = currentId;
+    listFiles(member)
       .then(function (files) {
-        ul.innerHTML = "";
-        if (!files.length) {
-          ul.innerHTML =
-            '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
-        }
-        files.forEach(function (f) {
-          ul.appendChild(fileItem(f));
-        });
+        if (member !== currentId) return; // 그사이 멤버를 바꿨으면 버림
+        shownFiles = { member: member, files: files };
+        drawFiles();
       })
       .catch(function (err) {
         note.textContent = "목록을 받지 못했어요: " + err.message;
       });
+  });
+}
+
+// 정렬: 사진 먼저, 그다음 음악. 각 안에서는 소개 페이지의 위 → 아래 순서
+// (스토리 → 좋아하는 것: 음식·음악·취미. 프로필은 맨 앞, 안 쓰는 파일은 맨 뒤)
+function sortFiles(files) {
+  const m = data[currentId];
+  const order = [m.avatar];
+  m.story.forEach(function (st) {
+    order.push(st.img);
+  });
+  ["food", "music", "hobby"].forEach(function (cat) {
+    m.favorites[cat].forEach(function (f) {
+      order.push(f.img, f.audio);
+    });
+  });
+  function rank(f) {
+    const i = order.findIndex(function (url) {
+      return sameFile(url, f.url);
+    });
+    return i === -1 ? order.length : i;
+  }
+  return files.slice().sort(function (a, b) {
+    return (a.kind === "audio") - (b.kind === "audio") || rank(a) - rank(b);
+  });
+}
+
+// 받아 둔 목록을 지금 작업본 순서로 그리기 (순서·사용처를 바꾸면 다시 부름)
+function drawFiles() {
+  if (!shownFiles || shownFiles.member !== currentId) return;
+  const ul = $("fileList");
+  ul.innerHTML = "";
+  if (!shownFiles.files.length) {
+    ul.innerHTML =
+      '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
+  }
+  sortFiles(shownFiles.files).forEach(function (f) {
+    ul.appendChild(fileItem(f));
   });
 }
 
@@ -241,6 +274,11 @@ function fileItem(f) {
           // [DOM] removeChild + parentElement: 지운 파일 줄만 바로 빼기
           // (실시간 알림으로 목록이 먼저 다시 그려졌으면 이미 빠져 있음)
           if (li.parentElement) li.parentElement.removeChild(li);
+          if (shownFiles) {
+            shownFiles.files = shownFiles.files.filter(function (x) {
+              return x.name !== f.name;
+            });
+          }
           if (used.length) {
             used.forEach(function (u) {
               u.obj[u.key] = "";
