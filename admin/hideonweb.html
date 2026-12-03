@@ -31,155 +31,209 @@
 
       <p class="mode-note" id="modeNote"></p>
 
-      <section class="pixel-box admin-sec">
-        <h3>프로필</h3>
-        <div class="profile-grid">
-          <div class="avatar-edit">
-            <div class="avatar-preview" id="avatarPreview"></div>
-            <input
-              type="file"
-              id="avatarFile"
-              accept="image/*"
-              class="hidden"
-            />
-            <div class="row">
-              <!-- [AI] upload-btn: 서버가 닫히면 503 표시로 막힘 -->
-              <button
-                class="pixel-btn upload-btn"
-                id="avatarPick"
-                type="button"
-                data-label="사진 올리기"
-              >
-                사진 올리기
-              </button>
-              <button class="pixel-btn" id="avatarClear" type="button">
-                기본으로
-              </button>
+      <div class="admin-page">
+        <h2 class="page-title">MAIN · 메인 / 공통 <small>메인 카드와 모든 페이지에 보이는 내용</small></h2>
+        <section class="pixel-box admin-sec">
+          <h3>프로필</h3>
+          <p class="muted small sec-desc">
+            메인 카드의 사진·한 줄 소개와, 내 페이지 전체의 강조색이에요.
+          </p>
+          <div class="profile-grid">
+            <div class="avatar-edit">
+              <div class="avatar-preview" id="avatarPreview"></div>
+              <input
+                type="file"
+                id="avatarFile"
+                accept="image/*"
+                class="hidden"
+              />
+              <div class="row">
+                <!-- [AI] upload-btn: 서버가 닫히면 503 표시로 막힘 -->
+                <button
+                  class="pixel-btn upload-btn"
+                  id="avatarPick"
+                  type="button"
+                  data-label="사진 올리기"
+                >
+                  사진 올리기
+                </button>
+                <button class="pixel-btn" id="avatarClear" type="button">
+                  기본으로
+                </button>
+              </div>
+              <p class="muted small" id="avatarMsg"></p>
             </div>
-            <p class="muted small" id="avatarMsg"></p>
-          </div>
-          <div class="profile-fields">
-            <label class="field"
-              >한 줄 소개
-              <input type="text" id="introInput" />
-            </label>
-            <!-- [AI] 후기 쓰러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
-            <label class="field"
-              >후기 인사 문구 (소통란 맨 위에 보여요, 비우면 기본 문구)
-              <input type="text" id="greetingInput" maxlength="80" />
-            </label>
-            <div class="field">
-              배경색
-              <div class="row color-row">
-                <input type="color" id="colorPicker" aria-label="색상 선택" />
-                <label class="rgb"
-                  >R
-                  <input type="number" id="rgbR" min="0" max="255" />
-                </label>
-                <label class="rgb"
-                  >G
-                  <input type="number" id="rgbG" min="0" max="255" />
-                </label>
-                <label class="rgb"
-                  >B
-                  <input type="number" id="rgbB" min="0" max="255" />
-                </label>
-                <label class="rgb hex"
-                  >HEX
-                  <input type="text" id="hexInput" maxlength="7" />
-                </label>
-                <span class="swatch" id="colorSwatch"></span>
+            <div class="profile-fields">
+              <label class="field"
+                >한 줄 소개
+                <input type="text" id="introInput" />
+              </label>
+              <div class="field">
+                배경색
+                <div class="row color-row">
+                  <input type="color" id="colorPicker" aria-label="색상 선택" />
+                  <label class="rgb"
+                    >R
+                    <input type="number" id="rgbR" min="0" max="255" />
+                  </label>
+                  <label class="rgb"
+                    >G
+                    <input type="number" id="rgbG" min="0" max="255" />
+                  </label>
+                  <label class="rgb"
+                    >B
+                    <input type="number" id="rgbB" min="0" max="255" />
+                  </label>
+                  <label class="rgb hex"
+                    >HEX
+                    <input type="text" id="hexInput" maxlength="7" />
+                  </label>
+                  <span class="swatch" id="colorSwatch"></span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- [AI] 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
-      <section class="pixel-box admin-sec">
-        <h3>기본 정보 · 연락처</h3>
-        <div id="infoEdit" class="info-grid"></div>
-      </section>
+        <!-- [AI] 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
+        <section class="pixel-box admin-sec">
+          <h3>기본 정보 · 연락처</h3>
+          <p class="muted small sec-desc">
+            이름은 메인 카드와 상단 메뉴에, 연락처는 페이지 맨 아래에 보여요.
+          </p>
+          <div id="infoEdit" class="info-grid"></div>
+        </section>
+      </div>
 
-      <section class="pixel-box admin-sec">
-        <h3>Introduce · 스토리 타임라인</h3>
-        <div id="storyEdit" class="edit-list"></div>
-        <button class="pixel-btn" id="storyAdd" type="button">
-          + 단계 추가
-        </button>
-      </section>
-
-      <!-- [AI] 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
-      <section class="pixel-box admin-sec">
-        <h3>내 파일 · 등록한 사진 / 음악 (파일 서버)</h3>
-        <p class="muted small" id="fileNote"></p>
-        <ul id="fileList" class="admin-list file-list"></ul>
-      </section>
-
-      <section class="pixel-box admin-sec">
-        <h3>Introduce · 좋아하는 것</h3>
-        <div id="favEdit"></div>
-      </section>
-
-      <section class="pixel-box admin-sec">
-        <h3>Introduce · Personal 특징 카드</h3>
-        <div id="deepEdit" class="edit-list"></div>
-        <!-- [AI] 카드 추가 (삭제는 카드마다 있음) -->
-        <button class="pixel-btn" id="deepAdd" type="button">
-          + 카드 추가
-        </button>
-      </section>
-
-      <!-- [AI] 미래 페이지의 10년 후 명함·편지 -->
-      <section class="pixel-box admin-sec">
-        <h3>Future · 10년 후 명함</h3>
-        <div id="visionEdit"></div>
-      </section>
-
-      <section class="pixel-box admin-sec">
-        <h3>목표 체크리스트</h3>
-        <ul id="goalAdminList" class="admin-list"></ul>
-        <div class="row goal-add">
-          <select id="goalTerm">
-            <option>단기</option>
-            <option>중기</option>
-            <option>장기</option>
-          </select>
-          <input type="text" id="goalText" placeholder="목표 내용" />
-          <span id="goalDateSlot"></span>
-          <button class="pixel-btn" id="goalAdd" type="button">추가</button>
-        </div>
-      </section>
-
-      <section class="pixel-box admin-sec">
-        <h3>방명록 관리 · 후기 승인 <span id="pendingCount"></span></h3>
-        <p class="muted small">
-          방문자가 쓴 글은 '수락'해야 소통란에 보여요. (수락 후 저장)
-        </p>
-        <!-- [AI] socket.io 실시간 알림: 새 후기가 들어오면 표시 -->
-        <div class="live-banner hidden" id="liveBanner">
-          🔔 새 후기가 도착했어요.
-          <button class="pixel-btn" id="liveLoad" type="button">
-            불러오기
+      <div class="admin-page">
+        <h2 class="page-title">INTRODUCE · 소개 <small>소개 페이지</small></h2>
+        <section class="pixel-box admin-sec">
+          <h3>Story · 생애 타임라인</h3>
+          <p class="muted small sec-desc">
+            위에서부터 순서대로 보여요. ▲ ▼ 로 순서를 바꿀 수 있어요.
+          </p>
+          <div id="storyEdit" class="edit-list"></div>
+          <button class="pixel-btn" id="storyAdd" type="button">
+            + 단계 추가
           </button>
-        </div>
-        <ul id="commentAdminList" class="admin-list"></ul>
-      </section>
+        </section>
 
-      <!-- [AI] 백업: Reset 전에 내 내용을 파일로 보관 -->
-      <section class="pixel-box admin-sec">
-        <h3>백업 · 내보내기 / 가져오기</h3>
-        <p class="muted small">
-          방명록·비밀번호는 빼고 내 내용만 JSON 파일로 저장합니다. 가져온 뒤
-          저장을 눌러야 반영돼요.
-        </p>
-        <div class="row">
-          <button class="pixel-btn" id="exportBtn" type="button">
-            내보내기 (.json)
+        <section class="pixel-box admin-sec">
+          <h3>Favorites · 좋아하는 것</h3>
+          <p class="muted small sec-desc">
+            음식·음악·취미 카드예요. 카드마다 사진이나 음악을 올릴 수 있어요.
+          </p>
+          <div id="favEdit"></div>
+        </section>
+
+        <section class="pixel-box admin-sec">
+          <h3>Personal 특징</h3>
+          <p class="muted small sec-desc">
+            누르면 뒤집히는 카드의 앞면과 뒷면 내용이에요.
+          </p>
+          <div id="deepEdit" class="edit-list"></div>
+          <!-- [AI] 카드 추가 (삭제는 카드마다 있음) -->
+          <button class="pixel-btn" id="deepAdd" type="button">
+            + 카드 추가
           </button>
-          <input type="file" id="importFile" accept=".json,application/json" />
-        </div>
-      </section>
+        </section>
+      </div>
+
+      <div class="admin-page">
+        <h2 class="page-title">FUTURE · 미래 <small>미래 설계 페이지</small></h2>
+        <section class="pixel-box admin-sec">
+          <h3>Future Quest · 목표 체크리스트</h3>
+          <p class="muted small sec-desc">
+            단기·중기·장기 목표예요. 달성 체크는 여기에서만 할 수 있어요.
+          </p>
+          <ul id="goalAdminList" class="admin-list"></ul>
+          <div class="row goal-add">
+            <select id="goalTerm">
+              <option>단기</option>
+              <option>중기</option>
+              <option>장기</option>
+            </select>
+            <input type="text" id="goalText" placeholder="목표 내용" />
+            <span id="goalDateSlot"></span>
+            <button class="pixel-btn" id="goalAdd" type="button">추가</button>
+          </div>
+        </section>
+
+        <!-- [AI] 미래 페이지의 10년 후 명함 -->
+        <section class="pixel-box admin-sec">
+          <h3>10-Year Vision · 10년 후 명함</h3>
+          <p class="muted small sec-desc">
+            2036년 명함에 들어가는 직업·사는 곳·하루 일과예요.
+          </p>
+          <div id="visionEdit"></div>
+        </section>
+
+        <section class="pixel-box admin-sec">
+          <h3>Letter · 미래의 나에게 보내는 편지</h3>
+          <p class="muted small sec-desc">
+            명함 아래에 따로 보이는 편지예요.
+          </p>
+          <div id="letterEdit"></div>
+        </section>
+      </div>
+
+      <div class="admin-page">
+        <h2 class="page-title">TALK · 소통란 <small>방명록 페이지</small></h2>
+        <!-- [AI] 후기 쓰러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
+        <section class="pixel-box admin-sec">
+          <h3>후기 인사 문구</h3>
+          <p class="muted small sec-desc">
+            소통란 맨 위에 보여요. 비우면 기본 문구가 나와요.
+          </p>
+          <label class="field"
+            >인사 문구
+            <input type="text" id="greetingInput" maxlength="80" />
+          </label>
+        </section>
+
+        <section class="pixel-box admin-sec">
+          <h3>방명록 관리 · 후기 승인 <span id="pendingCount"></span></h3>
+          <p class="muted small sec-desc">
+            방문자가 쓴 글은 '수락'해야 소통란에 보여요. (수락 후 저장)
+          </p>
+          <!-- [AI] socket.io 실시간 알림: 새 후기가 들어오면 표시 -->
+          <div class="live-banner hidden" id="liveBanner">
+            🔔 새 후기가 도착했어요.
+            <button class="pixel-btn" id="liveLoad" type="button">
+              불러오기
+            </button>
+          </div>
+          <ul id="commentAdminList" class="admin-list"></ul>
+        </section>
+      </div>
+
+      <div class="admin-page">
+        <h2 class="page-title">MANAGE · 관리 <small>파일과 백업</small></h2>
+        <!-- [AI] 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
+        <section class="pixel-box admin-sec">
+          <h3>내 파일 · 사진 / 음악</h3>
+          <p class="muted small sec-desc">
+            위 칸들에서 서버에 올린 파일 목록이에요. 여기서 삭제할 수 있어요.
+          </p>
+          <p class="muted small" id="fileNote"></p>
+          <ul id="fileList" class="admin-list file-list"></ul>
+        </section>
+
+        <!-- [AI] 백업: Reset 전에 내 내용을 파일로 보관 -->
+        <section class="pixel-box admin-sec">
+          <h3>백업 · 내보내기 / 가져오기</h3>
+          <p class="muted small sec-desc">
+            방명록·비밀번호는 빼고 내 내용만 JSON 파일로 저장합니다. 가져온 뒤
+            저장을 눌러야 반영돼요.
+          </p>
+          <div class="row">
+            <button class="pixel-btn" id="exportBtn" type="button">
+              내보내기 (.json)
+            </button>
+            <input type="file" id="importFile" accept=".json,application/json" />
+          </div>
+        </section>
+      </div>
 
       <section class="admin-sec savebar">
         <!-- [AI] 마스터 로그인 때만 보임 (admin-more.js renderMore) -->

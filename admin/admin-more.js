@@ -71,16 +71,22 @@ function renderVision() {
   const box = $("visionEdit");
   box.innerHTML = "";
 
-  // 명함 + 편지
+  // 명함
   const card = document.createElement("div");
   card.className = "edit-item";
   CARD_FIELDS.forEach(function (f) {
     card.appendChild(textInput(fv.businessCard, f[0], f[1]));
   });
-  card.appendChild(
+  box.appendChild(card);
+
+  // 편지는 따로 떨어진 칸에 (미래 페이지와 같은 구성)
+  const letter = document.createElement("div");
+  letter.className = "edit-item";
+  letter.appendChild(
     areaInput(fv.businessCard, "letterToSelf", "미래의 나에게 편지", "wide")
   );
-  box.appendChild(card);
+  $("letterEdit").innerHTML = "";
+  $("letterEdit").appendChild(letter);
 }
 
 // ---------- 4. 방명록 답글 개별 삭제 ----------

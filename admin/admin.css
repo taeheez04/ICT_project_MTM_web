@@ -37,9 +37,38 @@ select {
   text-decoration: none;
   font-size: 0.85rem;
 }
+/* [AI] 간격: 페이지 묶음 사이는 크게(80px), 묶음 안 칸 사이는 작게(24px) */
+.admin-page {
+  margin-top: 80px;
+}
+.mode-note + .admin-page {
+  margin-top: 24px;
+}
+.page-title {
+  background: var(--member);
+  color: #000;
+  font-size: 1.25rem;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+}
+.page-title small {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.8rem;
+  font-weight: normal;
+}
 .admin-sec {
   padding: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
+}
+.admin-page .admin-sec:last-child {
+  margin-bottom: 0;
+}
+.sec-desc {
+  margin-bottom: 12px;
+}
+.savebar {
+  margin-top: 48px;
 }
 .admin-sec h3 {
   color: var(--member);
