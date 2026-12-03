@@ -189,28 +189,44 @@ function renderFiles() {
   });
 }
 
-// 정렬: 사진 먼저, 그다음 음악. 각 안에서는 소개 페이지의 위 → 아래 순서
-// (스토리 → 좋아하는 것: 음식·음악·취미. 프로필은 맨 앞, 안 쓰는 파일은 맨 뒤)
+// 목록의 묶음 이름 (위에서부터 이 순서로 보여 줌)
+const FILE_GROUPS = [
+  "프로필",
+  "Story · 생애 타임라인",
+  "Favorites · 좋아하는 것",
+  "사용 안 하는 파일"
+];
+
+// 정렬: 묶음별(프로필 → 스토리 → 좋아하는 것 → 안 쓰는 파일), 묶음 안에서는
+// 사진 먼저 그다음 음악, 각각 소개 페이지의 위 → 아래 순서
+// 반환: [{ file, group }] (group 은 FILE_GROUPS 의 번호)
 function sortFiles(files) {
   const m = data[currentId];
   const order = [m.avatar];
   m.story.forEach(function (st) {
     order.push(st.img);
   });
+  const favStart = order.length;
   ["food", "music", "hobby"].forEach(function (cat) {
     m.favorites[cat].forEach(function (f) {
       order.push(f.img, f.audio);
     });
   });
-  function rank(f) {
-    const i = order.findIndex(function (url) {
-      return sameFile(url, f.url);
+  return files
+    .map(function (f) {
+      const i = order.findIndex(function (url) {
+        return sameFile(url, f.url);
+      });
+      const group = i === -1 ? 3 : i === 0 ? 0 : i < favStart ? 1 : 2;
+      return { file: f, group: group, rank: i };
+    })
+    .sort(function (a, b) {
+      return (
+        a.group - b.group ||
+        (a.file.kind === "audio") - (b.file.kind === "audio") ||
+        a.rank - b.rank
+      );
     });
-    return i === -1 ? order.length : i;
-  }
-  return files.slice().sort(function (a, b) {
-    return (a.kind === "audio") - (b.kind === "audio") || rank(a) - rank(b);
-  });
 }
 
 // 받아 둔 목록을 지금 작업본 순서로 그리기 (순서·사용처를 바꾸면 다시 부름)
@@ -222,8 +238,17 @@ function drawFiles() {
     ul.innerHTML =
       '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
   }
-  sortFiles(shownFiles.files).forEach(function (f) {
-    ul.appendChild(fileItem(f));
+  let last = -1;
+  sortFiles(shownFiles.files).forEach(function (x) {
+    // 묶음이 바뀌는 곳에 소제목 (파일이 없는 묶음은 건너뜀)
+    if (x.group !== last) {
+      last = x.group;
+      const title = document.createElement("li");
+      title.className = "file-group";
+      title.textContent = FILE_GROUPS[x.group];
+      ul.appendChild(title);
+    }
+    ul.appendChild(fileItem(x.file));
   });
 }
 
@@ -287,6 +312,7 @@ function fileItem(f) {
             setStatus("파일을 지웠어요. 저장을 눌러 반영하세요.", "");
           }
           if (used.length) renderAll(); // 프로필·좋아하는 것 화면도 갱신
+          else drawFiles(); // 빈 묶음의 소제목 정리
         })
         .catch(function (err) {
           alert("삭제하지 못했어요: " + err.message);

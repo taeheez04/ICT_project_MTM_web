@@ -438,6 +438,15 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
 }
+/* [AI] 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
+.admin-list li.file-group {
+  margin-top: 40px;
+  color: var(--accent);
+  border-bottom: 4px solid var(--accent);
+}
+.admin-list li.file-group:first-child {
+  margin-top: 0;
+}
 .mini-audio {
   height: 28px;
   max-width: 220px;
