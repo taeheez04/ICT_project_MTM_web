@@ -268,7 +268,9 @@ function normalizeMember(m, id) {
     // [AI] 후기 승인: "pending"(대기)만 따로 표시, 예전 글은 승인된 것으로
     c.status = c.status === "pending" ? "pending" : "approved";
   });
-  out.avatar = m.avatar || "";
+  // [AI] 사진이 비어 있어도 관리자가 일부러 지운 게 아니면(avatarRemoved) 기본 사진 사용
+  out.avatarRemoved = !!m.avatarRemoved;
+  out.avatar = m.avatar || (m.avatarRemoved ? "" : base.avatar || "");
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
   out.futureVision = m.futureVision || base.futureVision;
   return out;

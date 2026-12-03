@@ -243,6 +243,7 @@ function renderProfile() {
       .then(function (f) {
         if (f.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         data[currentId].avatar = f.url;
+        data[currentId].avatarRemoved = false;
         renderAvatarPreview();
         drawFiles();
         $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
@@ -254,6 +255,7 @@ function renderProfile() {
   };
   $("avatarClear").onclick = function () {
     data[currentId].avatar = "";
+    data[currentId].avatarRemoved = true; // [AI] 기본 사진으로 되돌아가지 않게 표시
     renderAvatarPreview();
     drawFiles();
     $("avatarMsg").textContent = "기본 프로필(성)로 돌아갔어요.";
