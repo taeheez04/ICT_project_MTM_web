@@ -25,14 +25,18 @@
         <h1 class="section-title">ADMIN · <span id="adminName"></span></h1>
         <select id="memberSelect" class="hidden"></select>
         <!-- [AI] 대시보드는 마스터(0000)만: 상단 오른쪽 빈 자리 -->
-        <a class="pixel-btn dash-link hidden" id="dashLink"
-          href="../dashboard/dashboard.html">▶ SYSTEM DASHBOARD</a>
+        <a
+          class="pixel-btn dash-link hidden"
+          id="dashLink"
+          href="../dashboard/dashboard.html"
+          >▶ SYSTEM DASHBOARD</a
+        >
       </div>
 
       <p class="mode-note" id="modeNote"></p>
 
       <div class="admin-page">
-        <h2 class="page-title">MAIN · 메인 / 공통 <small>메인 카드와 모든 페이지에 보이는 내용</small></h2>
+        <h2 class="page-title">MAIN · 메인 / 공통</h2>
         <section class="pixel-box admin-sec">
           <h3>프로필</h3>
           <p class="muted small sec-desc">
@@ -106,7 +110,7 @@
       </div>
 
       <div class="admin-page">
-        <h2 class="page-title">INTRODUCE · 소개 <small>소개 페이지</small></h2>
+        <h2 class="page-title">INTRODUCE · 소개</h2>
         <section class="pixel-box admin-sec">
           <h3>Story · 생애 타임라인</h3>
           <p class="muted small sec-desc">
@@ -140,7 +144,7 @@
       </div>
 
       <div class="admin-page">
-        <h2 class="page-title">FUTURE · 미래 <small>미래 설계 페이지</small></h2>
+        <h2 class="page-title">FUTURE · 미래</h2>
         <section class="pixel-box admin-sec">
           <h3>Future Quest · 목표 체크리스트</h3>
           <p class="muted small sec-desc">
@@ -170,15 +174,13 @@
 
         <section class="pixel-box admin-sec">
           <h3>Letter · 미래의 나에게 보내는 편지</h3>
-          <p class="muted small sec-desc">
-            명함 아래에 따로 보이는 편지예요.
-          </p>
+          <p class="muted small sec-desc">명함 아래에 따로 보이는 편지예요.</p>
           <div id="letterEdit"></div>
         </section>
       </div>
 
       <div class="admin-page">
-        <h2 class="page-title">TALK · 소통란 <small>방명록 페이지</small></h2>
+        <h2 class="page-title">TALK · 소통란</h2>
         <!-- [AI] 후기 쓰러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
         <section class="pixel-box admin-sec">
           <h3>후기 인사 문구</h3>
@@ -208,7 +210,7 @@
       </div>
 
       <div class="admin-page">
-        <h2 class="page-title">MANAGE · 관리 <small>파일과 백업</small></h2>
+        <h2 class="page-title">MANAGE · 관리</h2>
         <!-- [AI] 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
         <section class="pixel-box admin-sec">
           <h3>내 파일 · 사진 / 음악</h3>
@@ -230,7 +232,11 @@
             <button class="pixel-btn" id="exportBtn" type="button">
               내보내기 (.json)
             </button>
-            <input type="file" id="importFile" accept=".json,application/json" />
+            <input
+              type="file"
+              id="importFile"
+              accept=".json,application/json"
+            />
           </div>
         </section>
       </div>
