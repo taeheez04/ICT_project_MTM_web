@@ -400,49 +400,6 @@ function renderFavorites() {
         au.src = aSrc;
         act.appendChild(au);
       }
-      // [AI] 음악: Spotify 에서 곡 찾기 (검색 / 장르별 탐색) → f.spotify 에 저장
-      if (cat === "music") {
-        const sp = spotifyTrack(f.spotify);
-        if (sp) {
-          const chip = document.createElement("span");
-          chip.className = "sp-chip";
-          if (sp.img) {
-            const cover = document.createElement("img");
-            cover.className = "thumb";
-            cover.src = sp.img;
-            cover.alt = "";
-            chip.appendChild(cover);
-          }
-          const t = document.createElement("span");
-          t.textContent = "🎧 " + sp.name + " - " + sp.artist;
-          chip.appendChild(t);
-          act.appendChild(chip);
-        }
-        act.appendChild(
-          smallBtn(sp ? "곡 바꾸기" : "🎧 Spotify에서 찾기", "", function () {
-            const old = item.querySelector(".sp-panel");
-            if (old) return old.remove(); // 한 번 더 누르면 닫기
-            item.appendChild(
-              spotifyPicker(function (picked) {
-                f.spotify = picked;
-                // 제목·설명이 비었거나 처음 문구면 곡 정보로 채움
-                if (!f.title || /^(음악 \d+|새 항목)$/.test(f.title)) f.title = picked.name;
-                if (!f.desc || f.desc === "좋아하는 음악 설명") f.desc = picked.artist;
-                markDirty();
-                renderFavorites();
-              }),
-            );
-          }),
-        );
-        if (sp)
-          act.appendChild(
-            smallBtn("Spotify 빼기", "", function () {
-              f.spotify = null;
-              markDirty();
-              renderFavorites();
-            }),
-          );
-      }
       // [AI] 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
         uploadBtn("자료 올리기", "image/*,audio/*", EDIT_FAV, function (up) {

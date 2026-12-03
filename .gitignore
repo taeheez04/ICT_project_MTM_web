@@ -3,6 +3,3 @@ node_modules/
 server/uploads/*
 !server/uploads/.gitkeep
 server/data/
-
-# Spotify 키 (비밀)
-server/spotify-keys.json
