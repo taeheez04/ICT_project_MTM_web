@@ -86,3 +86,34 @@ npm start        # → http://localhost:5000
 - `data/mtmData.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
 - `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 제출 zip 에 사진을 넣으려면
   `common/img/` 에 파일을 넣고 경로로 적는 방법도 있습니다.
+
+## Spotify 음악 연동 (좋아하는 음악 칸)
+
+관리자 화면 → 좋아하는 것 → 🎵 음악 → **🎧 Spotify에서 찾기** 로 곡을 검색·선택하면 소개 페이지에
+▶ 재생 / ■ 정지 버튼이 생깁니다. 검색은 이 서버가 대신 Spotify 에 물어보고(키는 서버에만 보관),
+재생은 Spotify 공식 임베드 플레이어를 씁니다(로그인 안 하면 30초 미리듣기, Spotify 로그인 시 전곡).
+
+### 키 설정 (한 번만, 키는 git 에 올리지 마세요)
+1. https://developer.spotify.com/dashboard 에서 Spotify 계정으로 로그인 → **Create app**
+   (App name 자유, Redirect URI 는 `http://127.0.0.1:5000/callback` 아무거나, API 는 **Web API** 체크)
+2. 앱 **Settings** 에서 **Client ID** 와 **Client secret** 확인
+3. `server/spotify-keys.example.json` 을 `server/spotify-keys.json` 으로 복사해 두 값을 적기
+   (또는 환경변수 `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`)
+4. `npm start` 다시 실행
+
+- Spotify 정책상 개발 모드 앱은 앱을 만든 계정이 Premium 이어야 검색이 동작합니다.
+- 검색 API 는 한 번에 최대 10곡이라 "더 보기" 로 이어서 봅니다.
+- '장르별 탐색'은 Spotify 공식 차트가 아니라 장르·연도 검색 결과입니다
+  (공식 차트 플레이리스트는 현재 API 로 곡 목록을 읽을 수 없어요).
+- 저장 형태: `favorites.music[].spotify = { id, name, artist, img }`
+
+### 서버·키·인터넷 없이 화면만 확인하기 (데모 모드)
+
+서버가 꺼져 있거나 키가 없어도 화면 동작은 볼 수 있어요. (Windows 기준)
+1. 폴더에서 `admin\hideonweb.html` 을 더블클릭(크롬/엣지) → 비밀번호 `1111`(1번 멤버) 입력
+2. 좋아하는 것 → 🎵 음악 → **🎧 Spotify에서 찾기** → 샘플 곡 8개 중 검색 또는 장르 버튼 → **선택** → 맨 아래 저장
+3. `introduce\introduce.html` 을 더블클릭 → 🎵 음악 탭 → **▶ 재생 / ■ 정지** 버튼과 진행 막대 확인
+   (인터넷이 없으면 소리는 나지 않는 데모 재생기가, 인터넷이 되면 진짜 Spotify 플레이어가 나와요)
+
+파일로 열면 데이터는 그 브라우저(localStorage)에만 저장돼요. 서버를 켜고(`npm install` 후 `npm start`,
+http://localhost:5000) 키를 넣으면 진짜 검색으로 자동 전환돼요.
