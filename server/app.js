@@ -19,7 +19,6 @@ const config = require("./config");
 const { createMembers } = require("./members");
 const { createFileStore } = require("./file-store");
 const { createDataStore } = require("./data-store");
-const { createSpotify } = require("./spotify");
 
 const app = express();
 const server = http.createServer(app);
@@ -28,7 +27,6 @@ const io = socketIO(server, { cors: { origin: "*" } });
 const members = createMembers(config.ROOT);
 const store = createFileStore(config);
 const dataStore = createDataStore(config.DATA_DIR, config.MEMBERS);
-const spotify = createSpotify();
 
 // multer: 파일을 메모리에 받은 뒤 file-store 가 검사하고 저장
 const upload = multer({
@@ -96,26 +94,6 @@ app.put("/api/data/:id", function (req, res) {
     return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
   }
   res.json({ ok: true });
-});
-
-// [AI] Spotify 검색 (키는 서버에만 있음)
-// [GET] 키 설정 여부 — 관리자 화면이 검색 버튼을 켤지 정할 때 사용
-app.get("/api/spotify/status", function (req, res) {
-  res.json({ configured: spotify.configured() });
-});
-
-// [GET] 곡 검색 — /api/spotify/search?q=아이유&offset=0 (한 번에 최대 10곡)
-app.get("/api/spotify/search", function (req, res) {
-  const q = String(req.query.q || "").trim().slice(0, 100);
-  if (!q) return res.status(400).json({ error: "검색어를 입력하세요." });
-  spotify
-    .search(q, req.query.offset)
-    .then(function (tracks) {
-      res.json({ tracks: tracks });
-    })
-    .catch(function (e) {
-      res.status(e.status || 500).json({ error: e.message });
-    });
 });
 
 // [GET] 목록 — req.query: /api/files?member=1&kind=audio
