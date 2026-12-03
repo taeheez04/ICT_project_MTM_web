@@ -72,6 +72,7 @@ select {
 }
 .admin-sec h3 {
   color: var(--member);
+  font-size: 1.4rem; /* [AI] 칸 제목 > 음식·음악·취미(1.2) > 버튼(1) */
   margin-bottom: 10px;
 }
 .row {
@@ -243,6 +244,7 @@ textarea {
 }
 .fav-group h4 {
   color: var(--accent);
+  font-size: 1.2rem;
   margin-bottom: 8px;
 }
 .thumb {
@@ -441,6 +443,7 @@ textarea:focus-visible {
 /* [AI] 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
 .admin-list li.file-group {
   margin-top: 40px;
+  font-size: 1.3rem;
   color: var(--accent);
   border-bottom: 4px solid var(--accent);
 }
@@ -450,6 +453,7 @@ textarea:focus-visible {
 /* [AI] 좋아하는 것 안의 음식·음악·취미 소제목 */
 .admin-list li.file-sub {
   margin-top: 20px;
+  font-size: 1.15rem;
   padding-left: 12px;
   color: var(--member);
   border-bottom: 2px solid var(--member);
