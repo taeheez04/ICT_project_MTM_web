@@ -146,7 +146,7 @@ function renderAll() {
   renderDeep();
   renderGoals();
   renderComments();
-  renderMore(); // [AI] 기본 정보·미래 계획 (admin-more.js)
+  renderMore(); // [AI] 기본 정보·10년 후 명함 (admin-more.js)
   renderFiles(); // [AI] 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
@@ -244,6 +244,7 @@ function renderProfile() {
         if (f.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         data[currentId].avatar = f.url;
         renderAvatarPreview();
+        drawFiles();
         $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
         markDirty();
       })
@@ -254,6 +255,7 @@ function renderProfile() {
   $("avatarClear").onclick = function () {
     data[currentId].avatar = "";
     renderAvatarPreview();
+    drawFiles();
     $("avatarMsg").textContent = "기본 프로필(성)로 돌아갔어요.";
     markDirty();
   };
@@ -301,16 +303,35 @@ function renderStory() {
           renderStory();
         }),
       );
-    act.appendChild(
+    // [AI] 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
+    // ▲ ▼ 삭제는 한 묶음으로 줄의 오른쪽 끝에 붙임
+    const end = document.createElement("div");
+    end.className = "item-end";
+    [
+      ["▲", -1, "위로"],
+      ["▼", 1, "아래로"],
+    ].forEach(function (move) {
+      const b = smallBtn(move[0], "move-btn", function () {
+        moveStory(i, move[1]);
+      });
+      b.dataset.dir = move[1];
+      b.disabled = !list[i + move[1]];
+      b.setAttribute("aria-label", move[2]);
+      b.title = move[2];
+      end.appendChild(b);
+    });
+    end.appendChild(
       smallBtn("삭제", "danger", function () {
         list.splice(i, 1);
         markDirty();
         renderStory();
       }),
     );
+    act.appendChild(end);
     item.appendChild(act);
     box.appendChild(item);
   });
+  drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
   $("storyAdd").onclick = function () {
     list.push({
       stage: "새 단계",
@@ -322,6 +343,23 @@ function renderStory() {
     markDirty();
     renderStory();
   };
+}
+
+// [AI] 스토리 i번째 칸을 dir(-1: 위, 1: 아래) 방향의 칸과 자리 바꿈
+// 소개 타임라인은 배열 순서대로 그리므로 저장하면 순서가 그대로 반영됨
+function moveStory(i, dir) {
+  const list = data[currentId].story;
+  const j = i + dir;
+  const moved = list[i];
+  list[i] = list[j];
+  list[j] = moved;
+  markDirty();
+  renderStory();
+  // [DOM] 옮긴 칸이 화면 밖으로 나가면 따라 스크롤 (연속으로 누르기 편하게)
+  const item = $("storyEdit").children[j];
+  const same = item.querySelector('.move-btn[data-dir="' + dir + '"]');
+  if (!same.disabled) same.focus({ preventScroll: true });
+  item.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 // ---------- Introduce: 좋아하는 것 ----------
@@ -400,6 +438,7 @@ function renderFavorites() {
     );
     box.appendChild(group);
   });
+  drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
 }
 
 // ---------- Introduce: Deep 카드 ----------
@@ -597,7 +636,7 @@ function renderComments() {
         renderComments();
       }),
     );
-    // [AI] 숨기기/보이기 (소통란의 숨기기 버튼과 같은 isHidden 값)
+    // [AI] 숨기기/보이기 (숨긴 글은 소통란에서 내용이 가려짐)
     li.appendChild(
       smallBtn(c.isHidden ? "보이기" : "숨기기", "", function () {
         c.isHidden = !c.isHidden;
@@ -628,7 +667,7 @@ $("saveBtn").addEventListener("click", function () {
     setStatus("한 줄 소개를 입력하세요.", "err");
     return;
   }
-  const extraErr = validateMore(); // [AI] 이름·연락처·연도 문구 검사
+  const extraErr = validateMore(); // [AI] 이름·연락처 검사
   if (extraErr) {
     setStatus(extraErr, "err");
     return;

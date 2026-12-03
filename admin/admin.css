@@ -37,9 +37,38 @@ select {
   text-decoration: none;
   font-size: 0.85rem;
 }
+/* [AI] 간격: 페이지 묶음 사이는 크게(112px), 묶음 안 칸 사이는 작게(56px) */
+.admin-page {
+  margin-top: 112px;
+}
+.mode-note + .admin-page {
+  margin-top: 24px;
+}
+.page-title {
+  background: var(--member);
+  color: #000;
+  font-size: 1.25rem;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+}
+.page-title small {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.8rem;
+  font-weight: normal;
+}
 .admin-sec {
   padding: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 56px;
+}
+.admin-page .admin-sec:last-child {
+  margin-bottom: 0;
+}
+.sec-desc {
+  margin-bottom: 12px;
+}
+.savebar {
+  margin-top: 48px;
 }
 .admin-sec h3 {
   color: var(--member);
@@ -189,6 +218,12 @@ input[type="color"] {
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
+}
+/* [AI] ▲ ▼ 삭제 묶음: 줄의 오른쪽 끝 (자리가 모자라면 다음 줄 오른쪽) */
+.edit-item .item-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 @media (max-width: 640px) {
   .edit-item {
@@ -347,9 +382,10 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
-.ms-year {
-  color: var(--accent);
-  align-self: center;
+/* [AI] 순서 바꾸기 버튼: 끝 칸에서는 흐리게 */
+.move-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .reply-admin {
   flex-basis: 100%;
@@ -401,6 +437,15 @@ textarea:focus-visible {
 .file-list .file-item {
   align-items: center;
   gap: 8px;
+}
+/* [AI] 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
+.admin-list li.file-group {
+  margin-top: 40px;
+  color: var(--accent);
+  border-bottom: 4px solid var(--accent);
+}
+.admin-list li.file-group:first-child {
+  margin-top: 0;
 }
 .mini-audio {
   height: 28px;

@@ -1,4 +1,4 @@
-// [AI] 글자 데이터 저장소: Firebase 대신 server/data/mtmData.json 한 파일에 저장
+// [AI] 글자 데이터 저장소: server/data/mtmData.json 한 파일에 저장
 // 멤버(1~3)마다 소개·목표·명함·방명록 글 한 덩어리를 통째로 저장한다.
 // (파일이 없으면 null → 웹이 data.js 의 기본값으로 채워서 올림)
 const fs = require("fs");

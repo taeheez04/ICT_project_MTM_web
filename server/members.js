@@ -26,7 +26,6 @@ function createMembers(root) {
   const members = loaded.members;
   return {
     // 페이지 주인 확인: 멤버 비밀번호 또는 마스터 비밀번호(0000, 모든 권한)
-    // [AI] 예전에는 마스터를 일부러 막았지만, 마스터도 사진을 올리고 내리도록 변경
     checkOwner: function (id, password) {
       const m = members[id];
       if (!m || !password) return false;

@@ -1,5 +1,5 @@
 // ===== 서버 설정 =====
-// [AI] 글자 데이터는 서버(server/data/mtmData.json)에 저장합니다. (Firebase 사용 안 함)
+// [AI] 글자 데이터는 서버(server/data/mtmData.json)에 저장합니다.
 // 웹은 서버 주소로 열어 주세요:  npm start  →  http://localhost:5000
 // (파일을 직접 열면 이 브라우저에만 저장되고, 파일 업로드도 꺼집니다.)
 

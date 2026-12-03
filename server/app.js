@@ -74,7 +74,7 @@ app.get("/api/health", function (req, res) {
   res.json({ ok: true, maxMB: config.MAX_MB });
 });
 
-// [AI] 글자 데이터(소개·목표·명함·방명록) — Firebase 대신 이 서버에 저장
+// [AI] 글자 데이터(소개·목표·명함·방명록) — 이 서버에 저장
 // [GET] 전체: 아직 저장된 게 없으면 null
 app.get("/api/data", function (req, res) {
   res.json(dataStore.all());

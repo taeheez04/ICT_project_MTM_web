@@ -85,7 +85,7 @@ function applyTermFilter() {
 }
 
 // ---------- 2. 10년 후 명함 ----------
-// [AI] 연도 슬라이더(오른쪽으로 밀어 연도 바꾸기)는 삭제 → 명함은 2036 한 장
+// [AI] 명함은 2036년 한 장
 function renderCard() {
   const card = member.futureVision.businessCard;
   document.getElementById("bizYear").innerHTML = "2036";

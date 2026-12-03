@@ -96,7 +96,7 @@ function stepTarget(dir) {
     });
     return next === undefined ? null : next;
   }
-  // 위로: 타임라인에서 멀리 내려가 있으면(Favorites·Deep) 평소대로
+  // 위로: 타임라인에서 멀리 내려가 있으면(Favorites·Personal 특징) 평소대로
   if (y > a[a.length - 1] + window.innerHeight * 0.6) return null;
   const prev = a.filter(function (v) {
     return v < y - EPS;
@@ -202,18 +202,57 @@ function preloadImages() {
 const player = new Audio();
 player.preload = "none";
 
-// [AI] 카드에 음악이 있으면 재생 버튼 + 진행 막대 붙이기
+// [AI] 음량(0~1): 이 브라우저에 기억해 두고 다음에도 같은 크기로
+const VOLUME_KEY = "mtmVolume";
+const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
+player.volume = savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.7;
+
+// [AI] 음량 조절: 슬라이더(oninput) + 스피커 버튼(음소거 켜고 끄기)
+function setupVolume() {
+  const range = document.getElementById("volumeRange");
+  const mute = document.getElementById("muteBtn");
+  function show() {
+    const v = player.muted ? 0 : player.volume;
+    range.value = Math.round(v * 100);
+    mute.textContent = v === 0 ? "🔇" : v < 0.5 ? "🔉" : "🔊";
+    mute.setAttribute("aria-label", v === 0 ? "음소거 해제" : "음소거");
+  }
+  range.oninput = function () {
+    player.muted = false;
+    player.volume = this.value / 100;
+    localStorage.setItem(VOLUME_KEY, String(player.volume));
+    show();
+  };
+  mute.onclick = function () {
+    // 음량이 0 인 상태에서 누르면 들리는 크기로 되돌림
+    if (player.volume === 0) {
+      player.muted = false;
+      player.volume = 0.7;
+    } else {
+      player.muted = !player.muted;
+    }
+    show();
+  };
+  show();
+}
+
+// [AI] 카드에 음악이 있으면 재생 버튼 + 진행 막대 + 음량 조절 붙이기
 // play()/pause(), ontimeupdate(진행), onended(끝), onerror(서버 꺼짐)
 function setupFavAudio(src) {
   const box = document.createElement("div");
   box.className = "fav-audio";
   box.innerHTML =
-    '<button class="pixel-btn" type="button" id="playBtn">▶ 들어보기</button>' +
-    '<div class="bar"><i id="playFill"></i></div>';
+    '<button class="pixel-btn" type="button" id="playBtn" aria-label="재생">' +
+    "▶</button>" +
+    '<div class="bar"><i id="playFill"></i></div>' +
+    '<button class="pixel-btn" type="button" id="muteBtn"></button>' +
+    '<input type="range" id="volumeRange" class="volume" min="0" max="100"' +
+    ' step="5" aria-label="음량">';
   document.getElementById("favCard").appendChild(box);
   const btn = document.getElementById("playBtn");
   const fill = document.getElementById("playFill");
   player.src = src;
+  setupVolume();
   btn.onclick = function () {
     if (player.paused) {
       player.play().catch(function () {
@@ -224,10 +263,12 @@ function setupFavAudio(src) {
     }
   };
   player.onplay = function () {
-    btn.textContent = "❚❚ 멈춤";
+    btn.textContent = "❚❚";
+    btn.setAttribute("aria-label", "일시정지");
   };
   player.onpause = function () {
-    btn.textContent = "▶ 들어보기";
+    btn.textContent = "▶";
+    btn.setAttribute("aria-label", "재생");
   };
   player.ontimeupdate = function () {
     if (player.duration) {
@@ -362,7 +403,7 @@ function setupSubNav() {
   }
 }
 
-// ---------- 3. Deep 플립 카드 ----------
+// ---------- 3. Personal 특징 플립 카드 ----------
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
   member.deep.forEach(function (d) {

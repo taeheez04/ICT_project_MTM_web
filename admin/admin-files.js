@@ -1,5 +1,5 @@
 // ===== [AI] 관리자: 파일 서버 + 후기 실시간 알림 =====
-// - 사진·음악 업로드는 페이지 주인 계정만 (마스터 0000 은 불가)
+// - 사진·음악 업로드는 페이지 주인 계정과 마스터(0000)
 // - 서버가 켜져 있으면 server/uploads 에 저장하고 base 에는 주소만 저장
 // - 서버가 닫혀 있으면 모든 '사진·자료 올리기' 버튼을 503 표시로 막음
 // - socket.io: 새 후기 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
@@ -8,6 +8,7 @@
 let adminSocket = null;
 let joinedRoom = "";
 let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
+let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
 // 서버가 응답하지 않을 때 보여 줄 표시
 // 404 는 "서버는 켜져 있는데 주소가 없음"이라, 서버가 아예 닫힌 경우에는
@@ -18,7 +19,6 @@ const CLOSED_HELP =
   "http://localhost:5000 으로 다시 여세요.";
 
 // 업로드 버튼 1개의 상태: 서버 닫힘이면 누를 수 없게
-// [AI] 마스터(0000)도 주인 계정과 똑같이 올릴 수 있음
 function applyUploadState(btn) {
   const label = btn.dataset.label;
   if (serverOn !== true) {
@@ -175,23 +175,80 @@ function renderFiles() {
           "/admin/hideonweb.html 로 열어야 할 수 있어요. (503)";
       return;
     }
-    note.textContent =
-      "🟢 파일 서버 연결됨 · 프로필, 스토리, 좋아하는 것의 " +
-      "'사진·자료 올리기'로 등록한 파일이 여기 모여요. (10MB 이하)";
-    listFiles(currentId)
+    note.textContent = "";
+    const member = currentId;
+    listFiles(member)
       .then(function (files) {
-        ul.innerHTML = "";
-        if (!files.length) {
-          ul.innerHTML =
-            '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
-        }
-        files.forEach(function (f) {
-          ul.appendChild(fileItem(f));
-        });
+        if (member !== currentId) return; // 그사이 멤버를 바꿨으면 버림
+        shownFiles = { member: member, files: files };
+        drawFiles();
       })
       .catch(function (err) {
         note.textContent = "목록을 받지 못했어요: " + err.message;
       });
+  });
+}
+
+// 목록의 묶음 이름 (위에서부터 이 순서로 보여 줌)
+const FILE_GROUPS = [
+  "프로필",
+  "Story · 생애 타임라인",
+  "Favorites · 좋아하는 것",
+  "사용 안 하는 파일"
+];
+
+// 정렬: 묶음별(프로필 → 스토리 → 좋아하는 것 → 안 쓰는 파일), 묶음 안에서는
+// 사진 먼저 그다음 음악, 각각 소개 페이지의 위 → 아래 순서
+// 반환: [{ file, group }] (group 은 FILE_GROUPS 의 번호)
+function sortFiles(files) {
+  const m = data[currentId];
+  const order = [m.avatar];
+  m.story.forEach(function (st) {
+    order.push(st.img);
+  });
+  const favStart = order.length;
+  ["food", "music", "hobby"].forEach(function (cat) {
+    m.favorites[cat].forEach(function (f) {
+      order.push(f.img, f.audio);
+    });
+  });
+  return files
+    .map(function (f) {
+      const i = order.findIndex(function (url) {
+        return sameFile(url, f.url);
+      });
+      const group = i === -1 ? 3 : i === 0 ? 0 : i < favStart ? 1 : 2;
+      return { file: f, group: group, rank: i };
+    })
+    .sort(function (a, b) {
+      return (
+        a.group - b.group ||
+        (a.file.kind === "audio") - (b.file.kind === "audio") ||
+        a.rank - b.rank
+      );
+    });
+}
+
+// 받아 둔 목록을 지금 작업본 순서로 그리기 (순서·사용처를 바꾸면 다시 부름)
+function drawFiles() {
+  if (!shownFiles || shownFiles.member !== currentId) return;
+  const ul = $("fileList");
+  ul.innerHTML = "";
+  if (!shownFiles.files.length) {
+    ul.innerHTML =
+      '<li><span class="muted">아직 등록한 파일이 없어요.</span></li>';
+  }
+  let last = -1;
+  sortFiles(shownFiles.files).forEach(function (x) {
+    // 묶음이 바뀌는 곳에 소제목 (파일이 없는 묶음은 건너뜀)
+    if (x.group !== last) {
+      last = x.group;
+      const title = document.createElement("li");
+      title.className = "file-group";
+      title.textContent = FILE_GROUPS[x.group];
+      ul.appendChild(title);
+    }
+    ul.appendChild(fileItem(x.file));
   });
 }
 
@@ -242,6 +299,11 @@ function fileItem(f) {
           // [DOM] removeChild + parentElement: 지운 파일 줄만 바로 빼기
           // (실시간 알림으로 목록이 먼저 다시 그려졌으면 이미 빠져 있음)
           if (li.parentElement) li.parentElement.removeChild(li);
+          if (shownFiles) {
+            shownFiles.files = shownFiles.files.filter(function (x) {
+              return x.name !== f.name;
+            });
+          }
           if (used.length) {
             used.forEach(function (u) {
               u.obj[u.key] = "";
@@ -250,6 +312,7 @@ function fileItem(f) {
             setStatus("파일을 지웠어요. 저장을 눌러 반영하세요.", "");
           }
           if (used.length) renderAll(); // 프로필·좋아하는 것 화면도 갱신
+          else drawFiles(); // 빈 묶음의 소제목 정리
         })
         .catch(function (err) {
           alert("삭제하지 못했어요: " + err.message);

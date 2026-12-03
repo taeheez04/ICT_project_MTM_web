@@ -183,6 +183,11 @@
   width: 0;
   background: var(--member);
 }
+.fav-audio .volume {
+  width: 90px;
+  accent-color: var(--member);
+  cursor: pointer;
+}
 
 /* [AI] 스토리 사진란: 사진 → 글 순서 (사진이 없으면 요소 자체가 없음)
    관리자 편집 창에서 고른 비율(16:9, 4:3, 1:1, 원본) 그대로 보이게 */

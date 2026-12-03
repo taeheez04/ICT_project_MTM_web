@@ -92,7 +92,7 @@ function renderComments() {
         escapeHTML(c.createdAt) +
         "</span>";
 
-      // [AI] 승인 전 내 글: '승인 대기' 표시 (숨기기·보이기 버튼은 삭제)
+      // [AI] 승인 전 내 글: '승인 대기' 표시
       if (pending) {
         const badge = document.createElement("span");
         badge.className = "pending-badge";
@@ -128,7 +128,6 @@ function renderComments() {
         li.appendChild(ul);
 
         // [AI] [이벤트] 댓글(li) 클릭 시 답글 접기/펼치기
-        // (예전 숨기기 버튼은 삭제했으므로 별도 버블링 차단 없음)
         li.addEventListener("click", function () {
           ul.classList.toggle("closed");
         });
