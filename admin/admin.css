@@ -190,6 +190,12 @@ input[type="color"] {
   align-items: center;
   flex-wrap: wrap;
 }
+/* [AI] ▲ ▼ 삭제 묶음: 줄의 오른쪽 끝 (자리가 모자라면 다음 줄 오른쪽) */
+.edit-item .item-end {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
 @media (max-width: 640px) {
   .edit-item {
     grid-template-columns: 1fr;

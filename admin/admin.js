@@ -302,24 +302,30 @@ function renderStory() {
         }),
       );
     // [AI] 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
+    // ▲ ▼ 삭제는 한 묶음으로 줄의 오른쪽 끝에 붙임
+    const end = document.createElement("div");
+    end.className = "item-end";
     [
-      ["▲ 위로", -1],
-      ["▼ 아래로", 1],
+      ["▲", -1, "위로"],
+      ["▼", 1, "아래로"],
     ].forEach(function (move) {
       const b = smallBtn(move[0], "move-btn", function () {
         moveStory(i, move[1]);
       });
       b.dataset.dir = move[1];
       b.disabled = !list[i + move[1]];
-      act.appendChild(b);
+      b.setAttribute("aria-label", move[2]);
+      b.title = move[2];
+      end.appendChild(b);
     });
-    act.appendChild(
+    end.appendChild(
       smallBtn("삭제", "danger", function () {
         list.splice(i, 1);
         markDirty();
         renderStory();
       }),
     );
+    act.appendChild(end);
     item.appendChild(act);
     box.appendChild(item);
   });
