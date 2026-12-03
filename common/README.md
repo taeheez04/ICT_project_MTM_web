@@ -21,7 +21,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 | main | 로딩 화면 + 캐릭터 선택 (index.html, main.css, main.js) |
 | introduce | 스토리 / 좋아하는 것 / Personal 특징 (introduce.*) — `?id=1~3` |
 | future | 목표 체크리스트 / 10년 후 (future.*) |
-| talk | 방명록(후기 승인 방식) + 방어 기능 (talk.*) |
+| talk | 방명록(글 수락 방식) + 방어 기능 (talk.*) |
 | admin | 숨은 수정 페이지 (hideonweb.html, admin.*, admin-more.js, admin-files.js, image-editor.js, datepicker.js) — 서브 페이지 하단 "▲ MTM" 더블클릭 |
 | dashboard | 발표용 통계 + 시스템 정보 + 강의 기술 현황판 (dashboard.*) |
 | common | 공통 파일(common.css, common.js, data.js, config.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 피그마용 시안(figma-sheet.html), 이 README |

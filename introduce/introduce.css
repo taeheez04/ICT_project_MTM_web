@@ -104,7 +104,7 @@
   background: var(--member);
 }
 
-/* ===== Deep 플립 카드 ===== */
+/* ===== Personal 특징 플립 카드 ===== */
 .deep-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

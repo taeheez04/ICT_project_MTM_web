@@ -1,10 +1,10 @@
 // ===== [AI] 관리자 확장 =====
-// main 브랜치의 관리자(admin.js)에 없는 기능만 모아 둔 파일
+// admin.js 와 나눠 둔 관리자 추가 기능
 // - 로그인 3회 실패 잠금
 // - 기본 정보(이름·연락처) 수정
 // - 10년 후 명함 · 편지 수정
 // - 방명록 답글 개별 삭제
-// - Reset 실수 방지(마스터 전용, 경고 → 비밀번호), 백업 내보내기·가져오기
+// - 전체 초기화 실수 방지(마스터 전용, 경고 → 비밀번호), 백업 내보내기·가져오기
 // admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
 // admin.js 와 같은 방식: 고치면 작업본만 바뀌고 "저장"을 눌러야 반영된다.
 
@@ -15,7 +15,7 @@ function lockLogin() {
   const btn = $("loginForm").querySelector("button");
   input.disabled = true;
   btn.disabled = true;
-  $("loginWarn").textContent = "3번 틀려 30초 동안 잠깁니다.";
+  $("loginWarn").textContent = "3번 틀려서 30초 동안 잠겨요.";
   setTimeout(function () {
     failCount = 0;
     input.disabled = false;
@@ -26,13 +26,13 @@ function lockLogin() {
 }
 
 // ---------- 2. 기본 정보 ----------
-// [입력칸 id, 저장 위치(경로 배열), 안내 문구]
+// [저장 위치(경로 배열), 안내 문구]
 const INFO_FIELDS = [
-  ["infoName", ["name"], "이름"],
-  ["infoPhone", ["contact", "phone"], "전화번호"],
-  ["infoEmail", ["contact", "email"], "이메일"],
-  ["infoGithub", ["contact", "github"], "GitHub 주소 (https://...)"],
-  ["infoInsta", ["contact", "instagram"], "Instagram 주소 (https://...)"]
+  [["name"], "이름"],
+  [["contact", "phone"], "전화번호"],
+  [["contact", "email"], "이메일"],
+  [["contact", "github"], "GitHub 주소 (https://...)"],
+  [["contact", "instagram"], "Instagram 주소 (https://...)"]
 ];
 
 // 경로 배열로 중첩된 객체 찾기: ["contact", "phone"] → m.contact
@@ -48,12 +48,11 @@ function renderInfo() {
   box.innerHTML = "";
   INFO_FIELDS.forEach(function (f) {
     // admin.js 의 textInput: 입력할 때마다 작업본에 넣고 markDirty
-    const key = f[1][f[1].length - 1];
-    const input = textInput(parentOf(m, f[1]), key, f[2]);
-    input.id = f[0];
+    const key = f[0][f[0].length - 1];
+    const input = textInput(parentOf(m, f[0]), key, f[1]);
     const label = document.createElement("label");
     label.className = "field";
-    label.textContent = f[2];
+    label.textContent = f[1];
     label.appendChild(input);
     box.appendChild(label);
   });
@@ -90,7 +89,7 @@ function renderVision() {
 }
 
 // ---------- 4. 방명록 답글 개별 삭제 ----------
-// admin.js 의 renderComments 에서 댓글마다 호출
+// admin.js 의 renderComments 에서 글마다 호출
 function replyList(c) {
   const box = document.createElement("div");
   box.className = "reply-admin";
@@ -98,7 +97,7 @@ function replyList(c) {
     const row = document.createElement("div");
     row.textContent = "↳ " + r.author + ": " + r.content + " ";
     row.appendChild(
-      smallBtn("x", "danger", function () {
+      smallBtn("답글 삭제", "danger", function () {
         if (!confirm("이 답글을 삭제할까요?")) return;
         c.replies.splice(i, 1);
         markDirty();
@@ -112,22 +111,77 @@ function replyList(c) {
 
 // ---------- 5. 저장 전 입력 검사 (admin.js 저장 버튼에서 호출) ----------
 // 문제가 있으면 안내 문구, 없으면 빈 문자열
-function validateMore() {
-  const m = data[currentId];
+function validateMore(m) {
   m.name = sanitize(m.name);
   if (!m.name) return "이름을 입력하세요.";
   if (m.name.length > 30) return "이름은 30자 이하로 입력하세요.";
   const c = m.contact;
   if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) {
-    return "이메일 형식이 올바르지 않습니다.";
+    return "이메일 형식이 올바르지 않아요.";
   }
   // javascript: 같은 주소를 막기 위해 http(s) 만 허용
   for (const k of ["github", "instagram"]) {
     if (c[k] && !/^https?:\/\//.test(c[k])) {
-      return "링크는 http:// 또는 https:// 로 시작해야 합니다.";
+      return "링크는 http:// 또는 https:// 로 시작해야 해요.";
     }
   }
   return "";
+}
+
+// ---------- 방명록: 저장할 때 새 글 지키기 ----------
+// 저장은 멤버 데이터를 통째로 덮어쓰므로, 관리자 화면을 연 뒤 방문자가 쓴 글은
+// 서버에서 받아 작업본에 합친 다음 저장한다.
+const seenPosts = new Set(); // 작업본에 있던 글 (지운 글은 되살리지 않음)
+
+function rememberPosts() {
+  ["1", "2", "3"].forEach(function (id) {
+    data[id].guestbook.forEach(function (c) {
+      seenPosts.add(id + ":" + c.id);
+    });
+  });
+}
+
+// → Promise<합친 새 글 수>
+function mergeNewPosts() {
+  if (!REMOTE_ON) return Promise.resolve(0);
+  return Promise.resolve(window.mtmSyncReady)
+    .then(function () {
+      return fetch(REMOTE_BASE, { cache: "no-store" });
+    })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (remote) {
+      let count = 0;
+      ["1", "2", "3"].forEach(function (id) {
+        // 고치지 않은 멤버는 서버로 보내지 않으니 그대로 둠
+        if (stableStringify(data[id]) === syncedSnapshot[id]) return;
+        if (!remote || !remote[id]) return;
+        const have = new Set(
+          data[id].guestbook.map(function (c) {
+            return c.id;
+          })
+        );
+        const fresh = normalizeMember(remote[id], id).guestbook.filter(
+          function (c) {
+            return !have.has(c.id) && !seenPosts.has(id + ":" + c.id);
+          }
+        );
+        data[id].guestbook = data[id].guestbook.concat(fresh);
+        count += fresh.length;
+      });
+      if (count) {
+        renderComments();
+        $("liveBanner").classList.add("hidden");
+      }
+      return count;
+    })
+    .catch(function (err) {
+      // 서버를 읽지 못하면 평소처럼 저장 (서버 저장 실패는 저장 쪽에서 안내)
+      console.warn("[MTM] 새 글 확인 실패:", err.message);
+      return 0;
+    });
 }
 
 // ---------- 6. 백업 내보내기 / 가져오기 ----------
@@ -170,10 +224,10 @@ $("importFile").onchange = function () {
     try {
       c = JSON.parse(reader.result);
     } catch (e) {
-      return alert("JSON 파일이 아닙니다.");
+      return alert("JSON 파일이 아니에요.");
     }
     if (!c || typeof c !== "object" || !c.name || !c.futureVision) {
-      return alert("형식이 맞지 않는 파일입니다.");
+      return alert("형식이 맞지 않는 파일이에요.");
     }
     if (!confirm("현재 멤버의 내용을 이 파일로 바꿀까요?")) return;
     c = cleanDeep(c);
@@ -183,12 +237,12 @@ $("importFile").onchange = function () {
     data[currentId] = normalizeMember(Object.assign({}, m, c), currentId);
     markDirty();
     renderAll();
-    alert("가져왔습니다. 저장을 눌러야 반영돼요.");
+    alert("가져왔어요. 저장을 눌러야 반영돼요.");
   };
   reader.readAsText(file);
 };
 
-// ---------- 7. Reset 실수 방지 (경고 → 재확인 → 비밀번호) ----------
+// ---------- 7. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
 // confirm/prompt 대신 직접 만든 창을 쓰는 이유:
 // prompt 는 비밀번호가 화면에 그대로 보이고, 경고 문구를 꾸밀 수 없음
 let resetFail = 0;
@@ -209,7 +263,7 @@ function closeResetModal() {
   $("resetPw").value = "";
 }
 
-// [AI] Reset 은 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
+// [AI] 전체 초기화는 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
 function isLoginPassword(pw) {
   return isMaster && pw === MASTER_PASSWORD;
 }
@@ -231,12 +285,13 @@ $("resetStep2").onsubmit = function (e) {
     if (resetFail >= 3) {
       resetFail = 0;
       closeResetModal();
-      return alert("비밀번호를 3번 틀려 초기화를 취소했습니다.");
+      return alert("비밀번호를 3번 틀려 초기화를 취소했어요.");
     }
-    $("resetWarn").textContent = "비밀번호가 틀렸습니다. (" + resetFail + "/3)";
+    $("resetWarn").textContent = "비밀번호가 틀렸어요. (" + resetFail + "/3)";
     return;
   }
   resetFail = 0;
+  rememberPosts(); // 지금 있는 글은 초기화 대상
   data = resetData();
   closeResetModal();
   markDirty();
@@ -258,6 +313,6 @@ $("resetModal").addEventListener("click", function (e) {
 function renderMore() {
   renderInfo();
   renderVision();
-  // [AI] Reset 버튼은 마스터(0000)로 로그인했을 때만 보임
+  // [AI] 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
 }

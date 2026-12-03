@@ -8,7 +8,7 @@ function makeMember(id, name, intro, color) {
     oneLineIntro: intro,
     color: color,
     avatar: "",
-    // [AI] 후기 쓰러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
+    // [AI] 글을 남기러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
     greeting: "",
     password: String(id).repeat(4), // 1111, 2222, 3333
     contact: {
@@ -217,9 +217,11 @@ function normalizeMember(m, id) {
   });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];
-    // [AI] 후기 승인: "pending"(대기)만 따로 표시, 예전 글은 승인된 것으로
+    // [AI] 글 수락: "pending"(대기)만 따로 표시, 예전 글은 수락된 것으로
     c.status = c.status === "pending" ? "pending" : "approved";
   });
+  // 색은 #rrggbb 만 (화면의 style 에 그대로 들어감)
+  if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = base.color;
   out.avatar = m.avatar || "";
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
   out.futureVision = m.futureVision || base.futureVision;
@@ -254,7 +256,7 @@ function saveLocal(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return true;
   } catch (e) {
-    alert("저장 공간이 부족해 저장하지 못했습니다. (관리자에서 사진 정리)");
+    alert("저장 공간이 부족해 저장하지 못했어요. (관리자에서 사진 정리)");
     return false;
   }
 }

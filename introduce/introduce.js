@@ -131,7 +131,7 @@ function setupStepScroll() {
       e.preventDefault();
       if (!decaying) goStep(target);
     },
-    { passive: false },
+    { passive: false }
   );
 
   // [이벤트] keydown: 방향키·PageUp/Down·스페이스도 한 칸씩
@@ -158,7 +158,7 @@ function setupStepScroll() {
       touchY = e.touches[0].clientY;
       touchTarget = null;
     },
-    { passive: true },
+    { passive: true }
   );
   window.addEventListener(
     "touchmove",
@@ -168,7 +168,7 @@ function setupStepScroll() {
       touchTarget = stepTarget(dy > 0 ? 1 : -1);
       if (touchTarget !== null) e.preventDefault(); // 기본 스크롤 막기
     },
-    { passive: false },
+    { passive: false }
   );
   window.addEventListener("touchend", function (e) {
     if (touchY === null) return;
@@ -292,7 +292,7 @@ function renderFav() {
   player.onerror = null;
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
-  // 관리자에서 항목을 모두 지운 경우 안내 문구 (main 브랜치에서 합침)
+  // 관리자에서 항목을 모두 지운 경우 안내 문구
   if (!item) {
     document.getElementById("favCard").innerHTML =
       '<p class="muted">아직 등록된 항목이 없어요.</p>';
@@ -372,7 +372,7 @@ function loadFavImage(src) {
   img.src = src;
 }
 
-// [AI] [이벤트] oncontextmenu + return false: 취향 사진 우클릭 저장 방지
+// [AI] [이벤트] oncontextmenu + return false: 좋아하는 것 사진 우클릭 저장 방지
 function blockRightClick() {
   document.getElementById("favCard").oncontextmenu = function () {
     const msg = document.getElementById("favMsg");
