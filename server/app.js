@@ -57,7 +57,7 @@ app.use("/server", function (req, res, next) {
   res.status(404).json({ error: "찾을 수 없어요." });
 });
 
-// 정적 파일: 올린 파일 + 웹 전체 → http://localhost:5000/main/index.html
+// 정적 파일: 올린 파일 + 웹 전체 → http://localhost:5000/main/main.html
 // [AI] 설치 폴더·서버 설정 파일은 공개하지 않음
 app.use(["/node_modules", "/package.json", "/package-lock.json"], function (
   req,

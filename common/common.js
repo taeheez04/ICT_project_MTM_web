@@ -67,7 +67,7 @@ function renderHeader(member, current) {
 
   // [BOM] location.href: 왼쪽 위 로고 클릭 시 멤버 선택 화면으로 이동 (홈 버튼)
   document.getElementById("gnbLogo").addEventListener("click", function () {
-    window.location.href = "../main/index.html?skip=1";
+    window.location.href = "../main/main.html?skip=1";
   });
 }
 

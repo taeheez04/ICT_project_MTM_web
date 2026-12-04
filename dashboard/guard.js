@@ -27,7 +27,7 @@
     "hideonweb 에서 0000 으로 로그인한 뒤 오른쪽 위 버튼으로 들어오세요.";
   const back = document.createElement("a");
   back.className = "pixel-btn";
-  back.href = "../main/index.html?skip=1";
+  back.href = "../main/main.html?skip=1";
   back.textContent = "◀ 메인으로";
   const p = document.createElement("p");
   p.style.marginTop = "24px";

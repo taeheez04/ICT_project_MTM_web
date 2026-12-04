@@ -95,7 +95,7 @@ const TECHS = [
     cat: "DOM",
     name: "getElementById · innerHTML · style",
     where: "모든 페이지",
-    link: "../main/index.html?skip=1"
+    link: "../main/main.html?skip=1"
   },
   {
     cat: "DOM",
@@ -125,7 +125,7 @@ const TECHS = [
     cat: "이벤트",
     name: "mouseenter · mouseleave · click",
     where: "메인 카드 확대·흐림·퀵메뉴",
-    link: "../main/index.html?skip=1"
+    link: "../main/main.html?skip=1"
   },
   {
     cat: "이벤트",
@@ -143,7 +143,7 @@ const TECHS = [
     cat: "이벤트",
     name: "stopPropagation (버블링)",
     where: "메인 카드 클릭 vs 바깥 클릭(선택 해제)",
-    link: "../main/index.html?skip=1"
+    link: "../main/main.html?skip=1"
   },
   {
     cat: "이벤트",
@@ -173,7 +173,7 @@ const TECHS = [
     cat: "BOM",
     name: "setInterval · clearInterval",
     where: "로딩 게이지, 쿨타임, 이 대시보드",
-    link: "../main/index.html"
+    link: "../main/main.html"
   },
   {
     cat: "BOM",
