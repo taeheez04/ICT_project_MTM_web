@@ -158,7 +158,7 @@
   background: var(--bg);
 }
 
-/* favorites: 좋아하는 것 중 음악 재생 */
+/* favorites: 음악 재생 */
 .fav-audio {
   display: flex;
   gap: 10px;
