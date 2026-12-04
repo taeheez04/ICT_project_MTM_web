@@ -227,35 +227,6 @@ function editImage(file, opts) {
     drag = null;
     cv.classList.remove("dragging");
   });
-
-  // [수업외] touch 이벤트(수업 외): 손가락으로 사진 끌기
-  // 휴대폰: 손가락으로 끌기
-  cv.addEventListener(
-    "touchstart",
-    function (ev) {
-      if (!editor) return;
-      const t = ev.touches[0];
-      drag = { x: t.clientX, y: t.clientY, ox: editor.x, oy: editor.y };
-    },
-    { passive: true }
-  );
-  cv.addEventListener(
-    "touchmove",
-    function (ev) {
-      if (!drag || !editor) return;
-      ev.preventDefault();
-      const t = ev.touches[0];
-      editor.x = drag.ox + (t.clientX - drag.x);
-      editor.y = drag.oy + (t.clientY - drag.y);
-      clampOffset(editor);
-      drawEditor();
-    },
-    { passive: false }
-  );
-  cv.addEventListener("touchend", function () {
-    drag = null;
-  });
-
   // [수업적용] 13-2 onwheel + preventDefault: 휠로 확대·축소
   // [마우스 이벤트] 휠로 확대·축소
   cv.onwheel = function (ev) {

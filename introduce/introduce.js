@@ -56,7 +56,7 @@ function updateTimeline() {
   }
 }
 
-// [AI] 한 칸씩 멈추며 스크롤: 휠·터치·방향키로 빠르게 내려도
+// [AI] 한 칸씩 멈추며 스크롤: 휠·방향키로 빠르게 내려도
 // 다음 칸(예: 초등학교 → 중학교)에서 멈추고, 그 칸의 이벤트가 열리는 걸 볼 수 있음
 // 타임라인 끝(마지막 칸)을 지나면 평소처럼 자유롭게 스크롤됨
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
@@ -155,37 +155,6 @@ function setupStepScroll() {
     if (target === null) return;
     e.preventDefault();
     if (!stepLocked) goStep(target);
-  });
-
-  // [수업외] touch 이벤트(수업 외): 휴대폰에서 손가락으로 한 칸 이동
-  // [이벤트] touchstart / touchmove / touchend: 휴대폰은 손가락을 밀면 한 칸
-  let touchY = null;
-  let touchTarget = null;
-  window.addEventListener(
-    "touchstart",
-    function (e) {
-      touchY = e.touches[0].clientY;
-      touchTarget = null;
-    },
-    { passive: true }
-  );
-  window.addEventListener(
-    "touchmove",
-    function (e) {
-      if (touchY === null) return;
-      const dy = touchY - e.touches[0].clientY; // 양수: 아래로 스크롤
-      touchTarget = stepTarget(dy > 0 ? 1 : -1);
-      if (touchTarget !== null) e.preventDefault(); // 기본 스크롤 막기
-    },
-    { passive: false }
-  );
-  window.addEventListener("touchend", function (e) {
-    if (touchY === null) return;
-    const dy = touchY - e.changedTouches[0].clientY;
-    touchY = null;
-    if (Math.abs(dy) < 40 || stepLocked) return; // 살짝 닿은 건 무시
-    const target = stepTarget(dy > 0 ? 1 : -1);
-    if (target !== null) goStep(target);
   });
 }
 

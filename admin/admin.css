@@ -502,7 +502,6 @@ textarea:focus-visible {
   max-width: 100%;
   border: 3px solid var(--line);
   cursor: grab;
-  touch-action: none;
 }
 .ed-canvas.dragging {
   cursor: grabbing;
