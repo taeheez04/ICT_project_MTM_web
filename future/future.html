@@ -11,14 +11,14 @@
   <header id="gnb"></header>
 
   <div class="container">
-    <!-- 섹션 1: 목표 체크리스트 -->
-    <section class="section" id="quest">
-      <h2 class="section-title">FUTURE QUEST · 목표 체크리스트</h2>
+    <!-- 1: 목표 리스트 -->
+    <section class="section">
+      <h2 class="section-title">FUTURE QUEST · 목표 리스트</h2>
       <div class="pixel-box quest-box">
         <p>EXP: <span id="expText">0</span>%</p>
         <div class="exp-bar"><div class="exp-fill" id="expFill"></div></div>
-        <!-- [AI] 기간별 보기 (라디오 버튼) -->
-        <form class="term-filter" id="termFilter">
+        <!-- 기간별 보기 (라디오 버튼) -->
+        <form class="term-filter">
           <label><input type="radio" name="term" value="전체" checked>
             전체</label>
           <label><input type="radio" name="term" value="단기"> 단기</label>
@@ -26,30 +26,11 @@
           <label><input type="radio" name="term" value="장기"> 장기</label>
         </form>
         <ul class="goal-list" id="goalList"></ul>
-        <!-- [AI] 방문자 안내: 달성 체크는 관리자 페이지에서만 -->
-        <p class="muted goal-hint">🔒 달성 체크는 관리자만 할 수 있어요</p>
       </div>
     </section>
 
-    <!-- 섹션 2: 10년 후 -->
-    <section class="section" id="vision">
-      <h2 class="section-title">10-YEAR VISION · 10년 후 나의 미래</h2>
-      <div class="card-wrap">
-        <div class="biz-card" id="bizCard">
-          <p class="biz-year" id="bizYear">2036</p>
-          <h3 id="bizName"></h3>
-          <p id="bizJob"></p>
-          <p class="muted" id="bizLocation"></p>
-          <p class="muted" id="bizRoutine"></p>
-        </div>
-      </div>
-      <!-- [AI] 명함을 내 컴퓨터에 그림 파일(PNG)로 저장 -->
-      <button class="pixel-btn" id="saveBtn">💾 저장하기</button>
-      <p class="muted" id="saveMsg" aria-live="polite"></p>
-    </section>
-
-    <!-- [AI] 편지: 명함과 따로 떨어진 독립 칸 (저장하기는 명함만 저장) -->
-    <section class="section" id="letter">
+    <!-- 2: 나에게 편지 -->
+    <section class="section">
       <h2 class="section-title">LETTER · 미래의 나에게 보내는 편지</h2>
       <div class="pixel-box letter">
         <p id="letterText"></p>
@@ -59,7 +40,6 @@
 
   <footer id="footer"></footer>
 
-  <script src="../common/config.js"></script>
   <script src="../common/data.js"></script>
   <script src="../common/common.js"></script>
   <script src="future.js"></script>

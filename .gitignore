@@ -1,5 +1,11 @@
+# git에 올리면 안되는 파일을 막기 위한 용도
+
+# 용량이 너무 커 제외함.
 node_modules/
-# 올린 파일과 저장된 글자 데이터(방명록 등)는 각자 PC 에만 보관
+
+# 관리자가 올린 사진과 음악이 저장되는 곳
 server/uploads/*
+# gitkeep 파일은 올려서 폴더를 유지해야 하므로 제외하지 않음
 !server/uploads/.gitkeep
+# 관리자가 올린 데이터가 저장되는 곳
 server/data/

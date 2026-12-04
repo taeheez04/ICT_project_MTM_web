@@ -1,3 +1,4 @@
+// [수업확장] jQuery자료 new Date() + 정규식(수업 외): 날짜 쪼개기
 // ===== 작은 달력: 년 / 월 / 일을 따로 고르는 날짜 선택기 =====
 // createDatePicker("2026-12-20", function (value) { ... }) → DOM 요소
 function createDatePicker(initial, onChange) {
@@ -16,6 +17,7 @@ function createDatePicker(initial, onChange) {
     d: 0
   };
 
+  // 13-1 createElement/appendChild: 달력 버튼·팝업 틀
   const wrap = document.createElement("div");
   wrap.className = "dp";
   const btn = document.createElement("button");
@@ -30,10 +32,12 @@ function createDatePicker(initial, onChange) {
     btn.textContent = "📅 " + (value || "날짜 선택");
   }
 
+  // jQuery자료 new Date(): 그 달의 날짜 수
   function daysIn(y, m) {
     return new Date(y, m, 0).getDate();
   }
 
+  // 13-1 createElement/new Option + 13-2 onchange/onclick: 달력
   function build() {
     pop.innerHTML = "";
     const head = document.createElement("div");
@@ -110,6 +114,7 @@ function createDatePicker(initial, onChange) {
     pop.appendChild(grid);
   }
 
+  // [수업확장] 13-2 onclick + stopPropagation, 열고 닫기는 classList(수업 외)
   btn.onclick = function (e) {
     e.stopPropagation();
     const open = pop.classList.contains("hidden");
@@ -122,17 +127,20 @@ function createDatePicker(initial, onChange) {
       pop.classList.remove("hidden");
     }
   };
+  // 13-2 stopPropagation: 팝업 안 클릭이 밖으로 안 번지게
   pop.onclick = function (e) {
     e.stopPropagation();
   };
   label();
   return wrap;
 }
+// [수업확장] 13-2 document click + classList(수업 외): 바깥 누르면 닫기
 document.addEventListener("click", function () {
   document.querySelectorAll(".dp-pop").forEach(function (p) {
     p.classList.add("hidden");
   });
 });
+// 13-2 keydown + e.key: Esc 로 달력 닫기
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape")
     document.querySelectorAll(".dp-pop").forEach(function (p) {

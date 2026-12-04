@@ -11,49 +11,49 @@
     <header id="gnb"></header>
 
     <div class="container">
-      <!-- [AI] 소개 안 하위 메뉴: 상단 버튼을 누르면 해당 위치로 이동 -->
+      <!-- 상단 버튼을 누르면 해당 위치로 이동 -->
       <nav class="sub-nav" id="subNav">
-        <button class="pixel-btn" data-target="story">📜 Story</button>
-        <button class="pixel-btn" data-target="favorites">💖 Favorites</button>
-        <button class="pixel-btn" data-target="deep">🃏 Personal 특징</button>
+        <button class="pixel-btn" data-target="story">Story</button>
+        <button class="pixel-btn" data-target="favorites">Favorites</button>
+        <button class="pixel-btn" data-target="deep">Personal</button>
       </nav>
 
-      <!-- 서브 섹션 1: 스토리 -->
+      <!-- 스토리 -->
       <section class="section" id="story">
-        <h2 class="section-title">STORY · 생애 타임라인</h2>
+        <h2 class="section-title">STORY · 생애 스토리</h2>
         <ol class="timeline" id="timeline"></ol>
       </section>
 
-      <!-- 서브 섹션 2: 좋아하는 것 -->
+      <!-- 좋아하는 것 -->
       <section class="section" id="favorites">
         <h2 class="section-title">FAVORITES · 좋아하는 것</h2>
         <div class="fav-tabs">
-          <button class="pixel-btn fav-tab active" data-cat="food">
-            🍔 음식
-          </button>
+          <button class="pixel-btn fav-tab active" data-cat="food">🍔 음식</button>
           <button class="pixel-btn fav-tab" data-cat="music">🎵 음악</button>
           <button class="pixel-btn fav-tab" data-cat="hobby">🎮 취미</button>
         </div>
         <div class="carousel">
+          <!-- 이전으로 -->
           <button class="pixel-btn" id="prevBtn">&lt;</button>
           <div class="pixel-box fav-card" id="favCard"></div>
+          <!-- 다음으로 -->
           <button class="pixel-btn" id="nextBtn">&gt;</button>
         </div>
         <div class="dots" id="dots"></div>
-        <!-- [AI] 우클릭 금지 안내 문구 자리 -->
-        <p class="muted fav-msg" id="favMsg"></p>
       </section>
 
-      <!-- 서브 섹션 3: Personal 특징 -->
+      <!-- Personal -->
       <section class="section" id="deep">
         <h2 class="section-title">PERSONAL · 특징</h2>
         <div class="deep-grid" id="deepGrid"></div>
       </section>
     </div>
 
+    <!-- 하단 : common.js -->
     <footer id="footer"></footer>
 
-    <!-- [AI] 스토리 한 칸의 모양 (사진란 포함) 사진이 있으면 사진 → 글 순서, 없으면 JS 가 사진란을 지워 글만 보임 -->
+    <!-- 스토리 한 칸의 모양 
+    사진이 있으면 사진 → 글 순서, 없으면 JS 가 사진란을 지워 글만 보임 -->
     <template id="tlTemplate">
       <li class="tl-node">
         <p class="stage"></p>
@@ -65,7 +65,6 @@
       </li>
     </template>
 
-    <script src="../common/config.js"></script>
     <script src="../common/data.js"></script>
     <script src="../common/common.js"></script>
     <script src="introduce.js"></script>

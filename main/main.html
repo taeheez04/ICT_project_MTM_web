@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MTM</title>
+    <link rel="stylesheet" href="../common/common.css" />
+    <link rel="stylesheet" href="main.css" />
+  </head>
+  <body>
+    <!-- 로딩 화면 -->
+    <section id="loading" class="loading">
+      <div class="triangle-logo"><span>MTM</span></div>
+      <p class="loading-text">LOADING... <span id="loadPercent">0</span>%</p>
+      <div class="exp-bar loading-bar">
+        <div class="exp-fill" id="loadFill"></div>
+      </div>
+      <p class="blink">PLEASE WAIT</p>
+    </section>
+
+    <!-- 메인: 캐릭터 선택 -->
+    <main id="main" class="main hidden">
+      <h1 class="main-title">CHOOSE YOUR MEMBER</h1>
+      <p class="main-sub">멤버 선택</p>
+      <div class="card-row" id="cardRow">
+        <!-- main.js 에서 카드 생성 --></div>
+      <p class="muted hint">
+        카드에 마우스를 올려 메뉴를 고르세요
+      </p>
+    </main>
+
+    <script src="../common/data.js"></script>
+    <!-- escapeHTML 을 같이 쓰기 위해 공통 JS 연결 -->
+    <script src="../common/common.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

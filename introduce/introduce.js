@@ -1,27 +1,24 @@
-// ===== 소개 페이지: 타임라인 / Favorites / Personal 특징 =====
+// ===== story 페이지 =====
 const page = initPage("introduce");
 const member = page.member;
 
+// 13-1 DOM appendChild + <template>복제(수업 외): 타임라인 칸 생성
 // ---------- 1. 스토리 타임라인 ----------
 function renderTimeline() {
   const ol = document.getElementById("timeline");
-  // [AI] HTML 의 <template> 을 복사(cloneNode)해서 한 칸씩 채움
+  // HTML 의 <template> 을 복사(cloneNode)해서 한 칸씩 채움
   const tpl = document.getElementById("tlTemplate");
   member.story.forEach(function (s) {
     const li = tpl.content.firstElementChild.cloneNode(true);
     li.querySelector(".stage").textContent = s.stage + " · " + s.year;
     li.querySelector(".tl-title").textContent = s.title;
     li.querySelector(".tl-desc").textContent = s.desc;
-    // [AI] 사진란: 사진이 없으면 지워서 빈칸이 생기지 않게
+    // 사진란: 사진이 없으면 지워서 빈칸이 생기지 않게
     const img = li.querySelector(".tl-photo");
     const src = imageSrc(s.img);
     if (src) {
       img.src = src;
       img.alt = s.stage + " 사진";
-      // 서버가 꺼져 사진을 못 받으면 그때도 지움 → 글만 보임
-      img.onerror = function () {
-        img.remove();
-      };
     } else {
       img.remove();
     }
@@ -29,15 +26,16 @@ function renderTimeline() {
   });
 }
 
-// [AI] 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
+// offsetHeight 계산(수업 외): 상단 메뉴 높이만큼 기준선 보정
+// 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
 function stepOffset() {
   const gnb = document.getElementById("gnb").offsetHeight;
   const nav = document.getElementById("subNav").offsetHeight;
   return gnb + nav + 24;
 }
 
+// 13-1 클래스 탐색 + getBoundingClientRect/classList(수업 외)
 // [BOM] window.scrollY 로 위쪽에 맞춰진 노드까지 활성화
-// [AI] 예전에는 화면 중앙 기준이라 한 번에 여러 칸이 한꺼번에 열렸음
 function updateTimeline() {
   const nodes = document.getElementsByClassName("tl-node");
   const line = window.scrollY + stepOffset() + 40;
@@ -54,12 +52,13 @@ function updateTimeline() {
   }
 }
 
-// [AI] 한 칸씩 멈추며 스크롤: 휠·터치·방향키로 빠르게 내려도
+// 한 칸씩 멈추며 스크롤: 휠·스페이스로 빠르게 내려도
 // 다음 칸(예: 초등학교 → 중학교)에서 멈추고, 그 칸의 이벤트가 열리는 걸 볼 수 있음
 // 타임라인 끝(마지막 칸)을 지나면 평소처럼 자유롭게 스크롤됨
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
 let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
 
+// 13-3 BOM setTimeout/clearTimeout: 한 칸 이동 중 입력 잠금
 function lockFor(ms) {
   stepLocked = true;
   clearTimeout(lockTimer);
@@ -70,6 +69,7 @@ function lockFor(ms) {
 let lastWheelTime = 0;
 let lastWheelDelta = 0;
 
+// getBoundingClientRect(수업 외): 각 칸의 스크롤 목표 위치 계산
 // 각 칸이 맞춰질 스크롤 위치들
 function stepAnchors() {
   const nodes = document.getElementsByClassName("tl-node");
@@ -80,6 +80,7 @@ function stepAnchors() {
   return out;
 }
 
+// 기본문법 배열 map/find/filter: 다음·이전 칸 위치 찾기
 // dir: 1(아래로) / -1(위로). 이동할 위치를 돌려주고, 평소 스크롤이면 null
 function stepTarget(dir) {
   // 페이지 맨 아래보다 더 내려갈 수 없으므로 그 안으로 맞춤
@@ -104,14 +105,16 @@ function stepTarget(dir) {
   return prev.length ? prev[prev.length - 1] : null;
 }
 
+// 13-3 BOM scrollTo: 목표 칸으로 부드럽게 이동
 // 한 칸 이동 (smooth) 후 잠깐 잠금
 function goStep(target) {
-  lockFor(700);
+  lockFor(400);
   window.scrollTo({ top: target, behavior: "smooth" });
 }
 
 function setupStepScroll() {
-  // [이벤트] wheel: 휠·트랙패드 (preventDefault 를 쓰려면 passive:false)
+  // 13-2 wheel 이벤트 + preventDefault: 휠 한 번에 한 칸
+  // wheel: 휠·트랙패드
   window.addEventListener(
     "wheel",
     function (e) {
@@ -134,13 +137,10 @@ function setupStepScroll() {
     { passive: false }
   );
 
-  // [이벤트] keydown: 방향키·PageUp/Down·스페이스도 한 칸씩
+  // 13-2 keydown + e.key: 스페이스로 아래로, Shift+스페이스는 위로
   window.addEventListener("keydown", function (e) {
-    const down = ["ArrowDown", "PageDown", " "];
-    const up = ["ArrowUp", "PageUp"];
-    const isDown = down.includes(e.key) && !e.shiftKey;
-    const isUp = up.includes(e.key) || (e.key === " " && e.shiftKey);
-    if (!isDown && !isUp) return;
+    if (e.key !== " ") return;
+    const isDown = !e.shiftKey;
     const t = e.target.tagName;
     if (t === "INPUT" || t === "TEXTAREA" || t === "BUTTON") return;
     const target = stepTarget(isDown ? 1 : -1);
@@ -148,44 +148,15 @@ function setupStepScroll() {
     e.preventDefault();
     if (!stepLocked) goStep(target);
   });
-
-  // [이벤트] touchstart / touchmove / touchend: 휴대폰은 손가락을 밀면 한 칸
-  let touchY = null;
-  let touchTarget = null;
-  window.addEventListener(
-    "touchstart",
-    function (e) {
-      touchY = e.touches[0].clientY;
-      touchTarget = null;
-    },
-    { passive: true }
-  );
-  window.addEventListener(
-    "touchmove",
-    function (e) {
-      if (touchY === null) return;
-      const dy = touchY - e.touches[0].clientY; // 양수: 아래로 스크롤
-      touchTarget = stepTarget(dy > 0 ? 1 : -1);
-      if (touchTarget !== null) e.preventDefault(); // 기본 스크롤 막기
-    },
-    { passive: false }
-  );
-  window.addEventListener("touchend", function (e) {
-    if (touchY === null) return;
-    const dy = touchY - e.changedTouches[0].clientY;
-    touchY = null;
-    if (Math.abs(dy) < 40 || stepLocked) return; // 살짝 닿은 건 무시
-    const target = stepTarget(dy > 0 ? 1 : -1);
-    if (target !== null) goStep(target);
-  });
 }
 
-// ---------- 2. Favorites (탭 + 캐러셀) ----------
+// ===== Favorites 페이지 (탭 + 캐러셀) =====
 let currentCat = "food";
 let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
 
-// [이벤트] new Image() 로 이미지 프리로딩
+// 13-2 new Image(): 좋아하는 것 사진 미리 불러오기
+// new Image() 로 이미지 프리로딩
 function preloadImages() {
   for (const cat in member.favorites) {
     member.favorites[cat].forEach(function (item) {
@@ -198,16 +169,18 @@ function preloadImages() {
   }
 }
 
-// [AI] 음악 재생기: 카드마다 새로 만들지 않고 하나를 다시 씀
+// Audio API·localStorage(수업 외): 음악 재생기와 음량 저장
+// 음악 재생기: 카드마다 새로 만들지 않고 하나를 다시 씀
 const player = new Audio();
-player.preload = "none";
+player.preload = "metadata"; // 재생 전에도 길이를 알아야 원하는 부분을 고를 수 있음
 
-// [AI] 음량(0~1): 이 브라우저에 기억해 두고 다음에도 같은 크기로
+// 음량(0~1): 이 브라우저에 기억해 두고 다음에도 같은 크기로
 const VOLUME_KEY = "mtmVolume";
 const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
 player.volume = savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.7;
 
-// [AI] 음량 조절: 슬라이더(oninput) + 스피커 버튼(음소거 켜고 끄기)
+// 13-2 oninput/onclick 등록 + Audio 음량 제어(수업 외)
+// 음량 조절: 슬라이더(oninput) + 스피커 버튼(음소거 켜고 끄기)
 function setupVolume() {
   const range = document.getElementById("volumeRange");
   const mute = document.getElementById("muteBtn");
@@ -236,60 +209,72 @@ function setupVolume() {
   show();
 }
 
-// [AI] 카드에 음악이 있으면 재생 버튼 + 진행 막대 + 음량 조절 붙이기
-// play()/pause(), ontimeupdate(진행), onended(끝), onerror(서버 꺼짐)
+// 초 → "분:초" 글자 (길이를 아직 모르면 0:00)
+function timeText(sec) {
+  const s = Math.floor(sec || 0);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+// Audio play/pause·currentTime·ontimeupdate(수업 외): 음악 재생 조작
+// 카드에 음악이 있으면 처음부터·재생 버튼 + 구간 조절 막대 + 음량 조절 붙이기
+// play()/pause(), currentTime(위치 이동), duration(길이), ontimeupdate(진행)
 function setupFavAudio(src) {
   const box = document.createElement("div");
   box.className = "fav-audio";
   box.innerHTML =
+    '<button class="pixel-btn" type="button" id="restartBtn" aria-label="처음부터 재생">' +
+    "⏮</button>" +
     '<button class="pixel-btn" type="button" id="playBtn" aria-label="재생">' +
     "▶</button>" +
-    '<div class="bar"><i id="playFill"></i></div>' +
+    '<input type="range" id="seekRange" class="seek" min="0" max="0"' +
+    ' step="0.1" value="0" aria-label="재생 위치">' +
+    '<span class="time" id="playTime">0:00 / 0:00</span>' +
     '<button class="pixel-btn" type="button" id="muteBtn"></button>' +
     '<input type="range" id="volumeRange" class="volume" min="0" max="100"' +
     ' step="5" aria-label="음량">';
   document.getElementById("favCard").appendChild(box);
   const btn = document.getElementById("playBtn");
-  const fill = document.getElementById("playFill");
+  const seek = document.getElementById("seekRange");
+  const time = document.getElementById("playTime");
+  // 막대 위치와 "현재 / 전체" 시간을 함께 갱신
+  function showTime() {
+    seek.value = player.currentTime;
+    time.textContent =
+      timeText(player.currentTime) + " / " + timeText(player.duration);
+  }
+  // 재생 상태에 맞게 버튼 모양 바꾸기
+  function showState() {
+    btn.textContent = player.paused ? "▶" : "❚❚";
+    btn.setAttribute("aria-label", player.paused ? "재생" : "일시정지");
+  }
   player.src = src;
   setupVolume();
   btn.onclick = function () {
-    if (player.paused) {
-      player.play().catch(function () {
-        btn.textContent = "⚠ 재생 실패";
-      });
-    } else {
-      player.pause();
-    }
+    if (player.paused) player.play();
+    else player.pause();
   };
-  player.onplay = function () {
-    btn.textContent = "❚❚";
-    btn.setAttribute("aria-label", "일시정지");
+  document.getElementById("restartBtn").onclick = function () {
+    player.currentTime = 0;
+    player.play();
   };
-  player.onpause = function () {
-    btn.textContent = "▶";
-    btn.setAttribute("aria-label", "재생");
+  // 막대를 끌거나 누르면 그 위치로 이동
+  seek.oninput = function () {
+    player.currentTime = this.value;
   };
-  player.ontimeupdate = function () {
-    if (player.duration) {
-      fill.style.width = (player.currentTime / player.duration) * 100 + "%";
-    }
+  // 길이를 알게 되면 막대의 끝을 노래 길이(초)로 맞춤
+  player.onloadedmetadata = function () {
+    seek.max = player.duration;
+    showTime();
   };
-  player.onended = function () {
-    fill.style.width = "0%";
-  };
-  player.onerror = function () {
-    btn.textContent = "⚠ 음악을 불러올 수 없어요";
-    btn.disabled = true;
-    document.getElementById("favMsg").textContent =
-      "음악은 파일 서버가 켜져 있어야 들을 수 있어요.";
-  };
+  player.ontimeupdate = showTime;
+  player.onplay = showState;
+  player.onpause = showState;
 }
 
+// 13-1 innerHTML/createElement + 13-2 click: 좋아하는 것 카드
 function renderFav() {
-  // [AI] 다른 카드로 넘어가면 듣던 음악은 멈춤
+  // 다른 카드로 넘어가면 듣던 음악은 멈춤
   player.pause();
-  player.onerror = null;
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
   // 관리자에서 항목을 모두 지운 경우 안내 문구
@@ -299,7 +284,7 @@ function renderFav() {
     document.getElementById("dots").innerHTML = "";
     return;
   }
-  // [AI] 이미지가 있어도 먼저 아이콘을 보여주고, 로딩이 끝나면 교체
+  // 이미지가 있어도 먼저 아이콘을 보여주고, 로딩이 끝나면 교체
   document.getElementById("favCard").innerHTML =
     '<div class="fav-img" id="favImg">' +
     icons[currentCat] +
@@ -315,7 +300,7 @@ function renderFav() {
   const aSrc = audioSrc(item.audio);
   if (aSrc) setupFavAudio(aSrc);
 
-  // 인디케이터 점
+  // 인디케이터 점 (갯수 표시 점)
   const dots = document.getElementById("dots");
   dots.innerHTML = "";
   list.forEach(function (_, i) {
@@ -329,6 +314,7 @@ function renderFav() {
   });
 }
 
+// 13-2 addEventListener + this: 탭 클릭으로 카테고리 전환
 function setupFavorites() {
   const tabs = document.getElementsByClassName("fav-tab");
   for (const tab of tabs) {
@@ -354,8 +340,8 @@ function setupFavorites() {
   });
 }
 
-// [AI] [이벤트] img.onload / onerror: 이미지가 다 받아진 뒤에만 표시
-// (경로가 틀리면 아이콘을 그대로 두어 깨진 그림이 보이지 않음)
+// 13-2 img.onload: 사진 다 받은 뒤에만 표시
+// (경로가 틀리면 아이콘 표시)
 function loadFavImage(src) {
   const img = new Image();
   img.alt = "";
@@ -365,27 +351,11 @@ function loadFavImage(src) {
     box.innerHTML = "";
     box.appendChild(img);
   };
-  img.onerror = function () {
-    document.getElementById("favMsg").textContent =
-      "이미지를 불러오지 못했어요: " + src;
-  };
   img.src = src;
 }
 
-// [AI] [이벤트] oncontextmenu + return false: 좋아하는 것 사진 우클릭 저장 방지
-function blockRightClick() {
-  document.getElementById("favCard").oncontextmenu = function () {
-    const msg = document.getElementById("favMsg");
-    msg.textContent = "🚫 사진 우클릭(저장)은 막혀 있어요";
-    // [BOM] setTimeout 으로 2초 뒤 안내 문구 지우기
-    setTimeout(function () {
-      msg.textContent = "";
-    }, 2000);
-    return false;
-  };
-}
-
-// [AI] 하위 메뉴: 버튼을 누르면 해당 섹션으로 [BOM] scrollTo
+// 13-2 click + 13-3 scrollTo, 위치 계산은 수업 외 API
+// 하위 메뉴: 버튼을 누르면 해당 섹션으로 [BOM] scrollTo
 function setupSubNav() {
   const nav = document.getElementById("subNav");
   const gnbHeight = document.getElementById("gnb").offsetHeight;
@@ -397,13 +367,14 @@ function setupSubNav() {
       // GNB + 하위 메뉴 높이만큼 덜 내려가야 제목이 가려지지 않음
       const offset = gnbHeight + nav.offsetHeight + 8;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      lockFor(800); // [AI] 이동하는 동안 한 칸 스크롤이 끼어들지 않게
+      lockFor(500); // 이동하는 동안 한 칸 스크롤이 끼어들지 않게
       window.scrollTo({ top: top, behavior: "smooth" });
     });
   }
 }
 
-// ---------- 3. Personal 특징 플립 카드 ----------
+// 13-1 DOM 생성 + 13-2 onclick·this, 뒤집기는 classList(수업 외)
+// ===== Personal 특징 플립 카드 =====
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
   member.deep.forEach(function (d) {
@@ -435,8 +406,8 @@ preloadImages();
 setupFavorites();
 renderFav();
 renderDeep();
-setupSubNav(); // [AI]
-blockRightClick(); // [AI]
-setupStepScroll(); // [AI]
+setupSubNav(); 
+setupStepScroll();
+// 13-2 addEventListener('scroll'): 스크롤마다 타임라인 갱신
 window.addEventListener("scroll", updateTimeline);
 updateTimeline();

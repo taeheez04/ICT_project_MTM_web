@@ -24,7 +24,7 @@
       <div class="admin-top">
         <h1 class="section-title">ADMIN · <span id="adminName"></span></h1>
         <select id="memberSelect" class="hidden"></select>
-        <!-- [AI] 대시보드는 마스터(0000)만: 상단 오른쪽 빈 자리 -->
+        <!-- 대시보드는 마스터만: 상단 오른쪽 빈 자리 -->
         <a
           class="pixel-btn dash-link hidden"
           id="dashLink"
@@ -39,9 +39,6 @@
         <h2 class="page-title">MAIN · 메인 / 공통</h2>
         <section class="pixel-box admin-sec">
           <h3>프로필</h3>
-          <p class="muted small sec-desc">
-            메인 카드의 사진·한 줄 소개와, 내 페이지 전체의 강조색이에요.
-          </p>
           <div class="profile-grid">
             <div class="avatar-edit">
               <div class="avatar-preview" id="avatarPreview"></div>
@@ -52,7 +49,7 @@
                 class="hidden"
               />
               <div class="row">
-                <!-- [AI] upload-btn: 서버가 닫히면 503 표시로 막힘 -->
+                <!-- upload-btn: 사진 올리기 버튼 (admin-files.js) -->
                 <button
                   class="pixel-btn upload-btn"
                   id="avatarPick"
@@ -92,14 +89,13 @@
                     >HEX
                     <input type="text" id="hexInput" maxlength="7" />
                   </label>
-                  <span class="swatch" id="colorSwatch"></span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- [AI] 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
+        <!-- 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
         <section class="pixel-box admin-sec">
           <h3>기본 정보 · 연락처</h3>
           <p class="muted small sec-desc">
@@ -114,7 +110,7 @@
         <section class="pixel-box admin-sec">
           <h3>Story · 생애 타임라인</h3>
           <p class="muted small sec-desc">
-            위에서부터 순서대로 보여요. ▲ ▼ 로 순서를 바꿀 수 있어요.
+            ▲ ▼ 로 순서를 바꿀 수 있어요.
           </p>
           <div id="storyEdit" class="edit-list"></div>
           <button class="pixel-btn" id="storyAdd" type="button">
@@ -124,9 +120,6 @@
 
         <section class="pixel-box admin-sec">
           <h3>Favorites · 좋아하는 것</h3>
-          <p class="muted small sec-desc">
-            음식·음악·취미 카드예요. 카드마다 사진이나 음악을 올릴 수 있어요.
-          </p>
           <div id="favEdit"></div>
         </section>
 
@@ -136,7 +129,7 @@
             누르면 뒤집히는 카드의 앞면과 뒷면 내용이에요.
           </p>
           <div id="deepEdit" class="edit-list"></div>
-          <!-- [AI] 카드 추가 (삭제는 카드마다 있음) -->
+          <!-- 카드 추가 (삭제는 카드마다 있음) -->
           <button class="pixel-btn" id="deepAdd" type="button">
             + 카드 추가
           </button>
@@ -147,9 +140,6 @@
         <h2 class="page-title">FUTURE · 미래</h2>
         <section class="pixel-box admin-sec">
           <h3>Future Quest · 목표 체크리스트</h3>
-          <p class="muted small sec-desc">
-            단기·중기·장기 목표예요. 달성 체크는 여기에서만 할 수 있어요.
-          </p>
           <ul id="goalAdminList" class="admin-list"></ul>
           <div class="row goal-add">
             <select id="goalTerm">
@@ -163,25 +153,15 @@
           </div>
         </section>
 
-        <!-- [AI] 미래 페이지의 10년 후 명함 -->
-        <section class="pixel-box admin-sec">
-          <h3>10-Year Vision · 10년 후 명함</h3>
-          <p class="muted small sec-desc">
-            2036년 명함에 들어가는 직업·사는 곳·하루 일과예요.
-          </p>
-          <div id="visionEdit"></div>
-        </section>
-
         <section class="pixel-box admin-sec">
           <h3>Letter · 미래의 나에게 보내는 편지</h3>
-          <p class="muted small sec-desc">명함 아래에 따로 보이는 편지예요.</p>
           <div id="letterEdit"></div>
         </section>
       </div>
 
       <div class="admin-page">
         <h2 class="page-title">TALK · 소통란</h2>
-        <!-- [AI] 글을 남기러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
+        <!-- 글을 남기러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
         <section class="pixel-box admin-sec">
           <h3>소통란 인사 문구</h3>
           <p class="muted small sec-desc">
@@ -198,7 +178,7 @@
           <p class="muted small sec-desc">
             방문자가 쓴 글은 '수락'해야 소통란에 보여요. (수락 후 저장)
           </p>
-          <!-- [AI] socket.io 실시간 알림: 새 글이 들어오면 표시 -->
+          <!-- socket.io 실시간 알림: 새 글이 들어오면 표시 -->
           <div class="live-banner hidden" id="liveBanner">
             🔔 새 글이 도착했어요.
             <button class="pixel-btn" id="liveLoad" type="button">
@@ -211,7 +191,7 @@
 
       <div class="admin-page">
         <h2 class="page-title">MANAGE · 관리</h2>
-        <!-- [AI] 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
+        <!-- 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
         <section class="pixel-box admin-sec">
           <h3>내 파일 · 사진 / 음악</h3>
           <p class="muted small sec-desc">여기서 파일들을 삭제할 수 있어요.</p>
@@ -219,7 +199,7 @@
           <ul id="fileList" class="admin-list file-list"></ul>
         </section>
 
-        <!-- [AI] 백업: 전체 초기화 전에 내 내용을 파일로 보관 -->
+        <!-- 백업: 전체 초기화 전에 내 내용을 파일로 보관 -->
         <section class="pixel-box admin-sec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
@@ -243,7 +223,7 @@
       </div>
 
       <section class="admin-sec savebar">
-        <!-- [AI] 마스터 로그인 때만 보임 (admin-more.js renderMore) -->
+        <!-- 마스터 로그인 때만 보임 (admin-more.js renderMore) -->
         <button class="pixel-btn danger hidden" id="resetBtn" type="button">
           ⟲ 전체 초기화
         </button>
@@ -257,7 +237,7 @@
       </section>
     </div>
 
-    <!-- [AI] 전체 초기화 실수 방지 창: 1단계 경고 → 2단계 비밀번호 -->
+    <!-- 전체 초기화 실수 방지 창: 1단계 경고 → 2단계 비밀번호 -->
     <div class="modal-back hidden" id="resetModal">
       <div class="pixel-box reset-box">
         <div id="resetStep1">
@@ -267,7 +247,7 @@
             돌아가요.
           </p>
           <ul class="reset-list">
-            <li>3명 전원의 소개·사진·좋아하는 것·Personal 특징·10년 후 명함·목표</li>
+            <li>3명 전원의 소개·사진·좋아하는 것·Personal 특징·미래 편지·목표</li>
             <li>소통란 방명록과 답글 전체</li>
           </ul>
           <p class="muted small">
@@ -285,7 +265,7 @@
         </div>
         <form id="resetStep2" class="hidden">
           <h2 class="danger-title">🔒 비밀번호 확인</h2>
-          <p>정말 초기화하려면 마스터 비밀번호를 입력하세요.</p>
+          <p>정말 초기화하려면 마스터 비밀번호를 입력해 주세요.</p>
           <input
             type="password"
             id="resetPw"
@@ -303,34 +283,16 @@
       </div>
     </div>
 
-    <!-- [AI] 사진 편집 창: 올리기 전에 자르기·확대·회전 -->
+    <!-- 사진 편집 창: 프로필·좋아하는 것 사진 자르기 -->
     <div class="modal-back hidden" id="imgEditor">
       <div class="pixel-box editor-box">
         <h2 class="editor-title" id="edTitle">사진 편집</h2>
-        <div class="ed-ratios" id="edRatios"></div>
         <canvas
           id="edCanvas"
           class="ed-canvas"
           width="320"
           height="320"
         ></canvas>
-        <p class="muted small">
-          사진을 끌어서 위치를, 휠·슬라이더로 크기를 맞추세요.
-        </p>
-        <div class="row ed-row">
-          <label class="ed-zoom"
-            >확대
-            <input
-              type="range"
-              id="edZoom"
-              min="1"
-              max="4"
-              step="0.05"
-              value="1"
-            />
-          </label>
-          <button class="pixel-btn" id="edRotate" type="button">↻ 회전</button>
-        </div>
         <div class="row ed-row">
           <span class="muted small" id="edInfo"></span>
         </div>
@@ -343,16 +305,15 @@
       </div>
     </div>
 
-    <script src="../common/config.js"></script>
     <script src="../common/data.js"></script>
     <script src="../common/common.js"></script>
     <script src="../common/server.js"></script>
     <script src="datepicker.js"></script>
     <script src="image-editor.js"></script>
     <script src="admin.js"></script>
-    <!-- [AI] 파일 서버(업로드·목록·삭제) + 새 글 실시간 알림 -->
+    <!-- 파일 서버(업로드·목록·삭제) + 새 글 실시간 알림 -->
     <script src="admin-files.js"></script>
-    <!-- [AI] 관리자 추가 기능 (잠금·기본 정보·10년 후 명함·초기화 확인) -->
+    <!-- 관리자 추가 기능 (잠금·기본 정보·미래 편지·초기화 확인) -->
     <script src="admin-more.js"></script>
   </body>
 </html>

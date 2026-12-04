@@ -6,14 +6,15 @@ let isMaster = false;
 let panelOpen = false;
 let dirty = false;
 let newGoalDate = "";
-let failCount = 0; // [AI] 로그인 실패 횟수
-let ownerPassword = ""; // [AI] 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
+let failCount = 0; // 로그인 실패 횟수
+let ownerPassword = ""; // 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
 
 // 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
 window.mtmCanReload = function () {
   return !panelOpen;
 };
 
+// 13-1 getElementById 를 짧게 줄인 $ 함수
 const $ = function (id) {
   return document.getElementById(id);
 };
@@ -21,6 +22,7 @@ const $ = function (id) {
 $("loginTarget").textContent =
   "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
 
+// [수업외] 정규식 replace(수업 외): 입력값의 위험한 문자 제거
 // 입력값 Sanitize: < > ' " ; -- 등 위험 문자 제거 (입력 중에는 공백을 자르지 않음)
 function cleanLive(str) {
   return String(str)
@@ -33,17 +35,20 @@ function sanitize(str) {
   return cleanLive(str).trim();
 }
 
+// [수업확장] 13-1 getElementById + classList(수업 외): 저장 안 됨 표시
 function markDirty() {
   dirty = true;
   $("saveBtn").classList.add("dirty");
   setStatus("저장하지 않은 변경사항이 있어요.", "");
 }
+// 13-1 textContent/className: 상태 문구와 색 바꾸기
 function setStatus(text, kind) {
   const el = $("saveStatus");
   el.textContent = text;
   el.className = "save-status" + (kind ? " " + kind : "");
 }
 
+// 13-2 onsubmit + preventDefault: 관리자 비밀번호 확인
 // [이벤트] onsubmit: 비밀번호 확인
 $("loginForm").onsubmit = function (e) {
   e.preventDefault();
@@ -51,24 +56,21 @@ $("loginForm").onsubmit = function (e) {
   if (pw === MASTER_PASSWORD) {
     isMaster = true;
   } else if (pw !== data[currentId].password) {
-    failCount++; // [AI] 실패 횟수 세기 → 3번이면 잠금 (admin-more.js)
+    failCount++; // 실패 횟수 세기 → 3번이면 잠금 (admin-more.js)
     $("pwInput").value = "";
     if (failCount >= 3) return lockLogin();
     $("loginWarn").textContent = "비밀번호가 틀렸어요. (" + failCount + "/3)";
     return;
   }
   failCount = 0;
-  // [AI] 파일 업로드 때 서버가 다시 확인할 비밀번호
+  // 파일 업로드 때 서버가 다시 확인할 비밀번호
   // (페이지 주인 비밀번호 또는 마스터 0000 — 마스터는 모든 페이지에 올리기·삭제 가능)
   ownerPassword = pw;
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");
   panelOpen = true;
-  $("modeNote").textContent = REMOTE_ON
-    ? "저장하면 모든 방문자에게 반영돼요."
-    : "서버 주소(http://localhost:5000)로 열지 않아 이 브라우저에만 저장돼요. (npm start 후 접속)";
-  $("modeNote").classList.toggle("local", !REMOTE_ON);
-  // [AI] 마스터(0000)만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
+  $("modeNote").textContent = "저장하면 모든 방문자에게 반영돼요.";
+  // 마스터(0000)만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
   // (sessionStorage: 이 탭을 닫으면 사라짐, 비밀번호는 저장하지 않음)
   $("dashLink").classList.toggle("hidden", !isMaster);
   try {
@@ -79,6 +81,7 @@ $("loginForm").onsubmit = function (e) {
   renderAll();
 };
 
+// 13-1 createElement(option) + 13-2 select onchange: 멤버 선택
 // 마스터 로그인 시 멤버 전환 가능
 function setupMemberSelect() {
   if (!isMaster) return;
@@ -97,6 +100,7 @@ function setupMemberSelect() {
   };
 }
 
+// 13-1 createElement/setAttribute + 13-2 oninput: 입력칸 만들기
 // ---------- 공통 입력 헬퍼 ----------
 function textInput(obj, key, placeholder, cls) {
   const el = document.createElement("input");
@@ -113,6 +117,7 @@ function textInput(obj, key, placeholder, cls) {
   };
   return el;
 }
+// 13-1 createElement(textarea) + 13-2 oninput: 여러 줄 입력칸
 function areaInput(obj, key, placeholder, cls) {
   const el = document.createElement("textarea");
   el.value = obj[key] || "";
@@ -125,6 +130,7 @@ function areaInput(obj, key, placeholder, cls) {
   };
   return el;
 }
+// 13-1 createElement + 13-2 onclick: 버튼 만드는 함수
 function smallBtn(label, cls, onclick) {
   const b = document.createElement("button");
   b.type = "button";
@@ -134,6 +140,7 @@ function smallBtn(label, cls, onclick) {
   return b;
 }
 
+// [수업확장] 화면 전체 다시 그리기 + CSS 변수 setProperty(수업 외)
 function renderAll() {
   const m = data[currentId];
   document.documentElement.style.setProperty("--member", m.color);
@@ -146,16 +153,17 @@ function renderAll() {
   renderDeep();
   renderGoals();
   renderComments();
-  renderMore(); // [AI] 기본 정보·10년 후 명함 (admin-more.js)
-  renderFiles(); // [AI] 파일 서버 목록·실시간 알림 (admin-files.js)
+  renderMore(); // 기본 정보·미래 편지 (admin-more.js)
+  renderFiles(); // 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
+// 13-1 innerHTML/createElement(img): 프로필 사진 미리보기
 // ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------
 function renderAvatarPreview() {
   const m = data[currentId];
   const box = $("avatarPreview");
   box.innerHTML = "";
-  const src = imageSrc(m.avatar); // [AI] 서버에 올린 사진 주소도 허용
+  const src = imageSrc(m.avatar); // 서버에 올린 사진 주소도 허용
   if (src) {
     const img = document.createElement("img");
     img.src = src;
@@ -166,11 +174,13 @@ function renderAvatarPreview() {
   }
 }
 
+// 기본문법 Math·toString(16): 숫자를 16진수 색으로
 function toHex(n) {
   return Math.max(0, Math.min(255, n | 0))
     .toString(16)
     .padStart(2, "0");
 }
+// 13-1 value + CSS 변수(수업 외): 대표 색 적용
 function applyColor(hex) {
   data[currentId].color = hex;
   document.documentElement.style.setProperty("--member", hex);
@@ -179,7 +189,6 @@ function applyColor(hex) {
   $("rgbR").value = parseInt(hex.substr(1, 2), 16);
   $("rgbG").value = parseInt(hex.substr(3, 2), 16);
   $("rgbB").value = parseInt(hex.substr(5, 2), 16);
-  $("colorSwatch").style.background = hex;
   renderAvatarPreview();
 }
 
@@ -192,7 +201,7 @@ function renderProfile() {
     markDirty();
   };
 
-  // [AI] 소통란 인사 문구 (소통란 맨 위에 표시)
+  // 소통란 인사 문구 (소통란 맨 위에 표시)
   const greeting = $("greetingInput");
   greeting.value = m.greeting || "";
   greeting.oninput = function () {
@@ -201,10 +210,12 @@ function renderProfile() {
   };
 
   applyColor(m.color);
+  // 13-2 oninput + this.value: 색 선택창 값 반영
   $("colorPicker").oninput = function () {
     applyColor(this.value);
     markDirty();
   };
+  // [수업확장] 13-2 oninput + forEach, CSS 변수(수업 외): RGB 입력
   ["rgbR", "rgbG", "rgbB"].forEach(function (id) {
     $(id).oninput = function () {
       const hex =
@@ -216,11 +227,11 @@ function renderProfile() {
       document.documentElement.style.setProperty("--member", hex);
       $("colorPicker").value = hex;
       $("hexInput").value = hex;
-      $("colorSwatch").style.background = hex;
       renderAvatarPreview();
       markDirty();
     };
   });
+  // [수업확장] 13-2 oninput + 정규식 검사(수업 외): HEX 색 입력
   $("hexInput").oninput = function () {
     let v = this.value.trim();
     if (v[0] !== "#") v = "#" + v;
@@ -231,6 +242,7 @@ function renderProfile() {
   };
 
   renderAvatarPreview();
+  // [수업외] onclick 외 Promise·업로드(수업 외): 프로필 사진 올리기
   $("avatarPick").onclick = function () {
     $("avatarFile").click();
   };
@@ -238,8 +250,8 @@ function renderProfile() {
     const file = this.files[0];
     this.value = "";
     if (!file) return;
-    // [AI] 주인 계정이면 파일 서버에 올리고 주소만 저장 (admin-files.js)
-    adminUpload(file, EDIT_AVATAR) // [AI] 편집 창(1:1)에서 자른 뒤 업로드
+    // 주인 계정이면 파일 서버에 올리고 주소만 저장 (admin-files.js)
+    adminUpload(file, EDIT_AVATAR) // 편집 창(1:1)에서 자른 뒤 업로드
       .then(function (f) {
         if (f.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         data[currentId].avatar = f.url;
@@ -250,12 +262,13 @@ function renderProfile() {
         markDirty();
       })
       .catch(function (err) {
-        if (!err.cancel) $("avatarMsg").textContent = err.message; // [AI]
+        if (!err.cancel) $("avatarMsg").textContent = err.message;
       });
   };
+  // 13-2 onclick + textContent: 프로필 사진 기본으로 되돌리기
   $("avatarClear").onclick = function () {
     data[currentId].avatar = "";
-    data[currentId].avatarRemoved = true; // [AI] 기본 사진으로 되돌아가지 않게 표시
+    data[currentId].avatarRemoved = true; // 기본 사진으로 되돌아가지 않게 표시
     renderAvatarPreview();
     drawFiles();
     $("avatarMsg").textContent = "기본 프로필(성)로 돌아갔어요.";
@@ -263,6 +276,7 @@ function renderProfile() {
   };
 }
 
+// 13-1 createElement/appendChild + 13-2 onclick: 스토리 목록
 // ---------- Introduce: 스토리 ----------
 function renderStory() {
   const box = $("storyEdit");
@@ -280,7 +294,7 @@ function renderStory() {
     item.appendChild(d);
     const act = document.createElement("div");
     act.className = "item-actions";
-    // [AI] 스토리 사진 (초·중·고 각 단계마다): 미리보기 + 올리기 + 빼기
+    // 스토리 사진 (각 단계마다): 미리보기 + 올리기 + 빼기
     const src = imageSrc(s.img);
     if (src) {
       const th = document.createElement("img");
@@ -290,7 +304,7 @@ function renderStory() {
       act.appendChild(th);
     }
     act.appendChild(
-      uploadBtn("사진 올리기", "image/*", EDIT_STORY, function (up) {
+      uploadBtn("사진 올리기", "image/*", null, function (up) {
         if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         s.img = up.url;
         markDirty();
@@ -305,7 +319,7 @@ function renderStory() {
           renderStory();
         })
       );
-    // [AI] 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
+    // 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
     // ▲ ▼ 삭제는 한 묶음으로 줄의 오른쪽 끝에 붙임
     const end = document.createElement("div");
     end.className = "item-end";
@@ -333,21 +347,23 @@ function renderStory() {
     item.appendChild(act);
     box.appendChild(item);
   });
-  drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
+  drawFiles(); // 파일 목록도 같은 순서로 (admin-files.js)
+  // 13-2 onclick + 배열 push: 스토리 단계 추가
   $("storyAdd").onclick = function () {
     list.push({
       stage: "새 단계",
       year: String(new Date().getFullYear()),
       title: "",
       desc: "",
-      img: "", // [AI] 스토리 사진
+      img: "", // 스토리 사진
     });
     markDirty();
     renderStory();
   };
 }
 
-// [AI] 스토리 i번째 칸을 dir(-1: 위, 1: 아래) 방향의 칸과 자리 바꿈
+// [수업확장] 배열 순서 바꾸기 + scrollIntoView(수업 외): 단계 이동
+// 스토리 i번째 칸을 dir(-1: 위, 1: 아래) 방향의 칸과 자리 바꿈
 // 소개 타임라인은 배열 순서대로 그리므로 저장하면 순서가 그대로 반영됨
 function moveStory(i, dir) {
   const list = data[currentId].story;
@@ -366,6 +382,7 @@ function moveStory(i, dir) {
 
 // ---------- Introduce: 좋아하는 것 ----------
 const FAV_LABEL = { food: "🍔 음식", music: "🎵 음악", hobby: "🎮 취미" };
+// 13-1 createElement/innerHTML: 좋아하는 것 입력 그룹
 function renderFavorites() {
   const box = $("favEdit");
   box.innerHTML = "";
@@ -384,7 +401,7 @@ function renderFavorites() {
 
       const act = document.createElement("div");
       act.className = "item-actions";
-      const src = imageSrc(f.img); // [AI] 폴더 경로 사진도 미리보기
+      const src = imageSrc(f.img); // 폴더 경로 사진도 미리보기
       if (src) {
         const th = document.createElement("img");
         th.className = "thumb";
@@ -392,7 +409,8 @@ function renderFavorites() {
         th.alt = "";
         act.appendChild(th);
       }
-      // [AI] 음악 미리듣기 (HTML5 audio)
+      // [수업외] audio 요소(수업 외): 음악 미리듣기
+      // 음악 미리듣기 (HTML5 audio)
       const aSrc = audioSrc(f.audio);
       if (aSrc) {
         const au = document.createElement("audio");
@@ -402,7 +420,7 @@ function renderFavorites() {
         au.src = aSrc;
         act.appendChild(au);
       }
-      // [AI] 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
+      // 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
         uploadBtn("자료 올리기", "image/*,audio/*", EDIT_FAV, function (up) {
           if (up.kind === "audio") f.audio = up.url;
@@ -416,8 +434,8 @@ function renderFavorites() {
         act.appendChild(
           smallBtn("자료 빼기", "", function () {
             f.img = "";
-            f.noDefault = true; // [AI] 기본 자료로 다시 채워지지 않게
-            f.audio = ""; // [AI] 음악도 함께 빼기 (서버 파일은 '내 파일'에서 삭제)
+            f.noDefault = true; // 기본 자료로 다시 채워지지 않게
+            f.audio = ""; // 음악도 함께 빼기 (서버 파일은 '내 파일'에서 삭제)
             markDirty();
             renderFavorites();
           })
@@ -442,9 +460,10 @@ function renderFavorites() {
     );
     box.appendChild(group);
   });
-  drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
+  drawFiles(); // 파일 목록도 같은 순서로 (admin-files.js)
 }
 
+// 13-1 createElement + 13-2 onclick: 특징 카드 목록
 // ---------- Introduce: Personal 특징 카드 ----------
 function renderDeep() {
   const box = $("deepEdit");
@@ -460,7 +479,7 @@ function renderDeep() {
     item.appendChild(textInput(d, "backTitle", "뒷면 제목"));
     item.appendChild(areaInput(d, "frontText", "앞면 내용"));
     item.appendChild(areaInput(d, "backText", "뒷면 내용"));
-    // [AI] 카드 삭제 (스토리·좋아하는 것과 같은 방식)
+    // 카드 삭제 (스토리·좋아하는 것과 같은 방식)
     const act = document.createElement("div");
     act.className = "row";
     act.appendChild(
@@ -473,7 +492,8 @@ function renderDeep() {
     item.appendChild(act);
     box.appendChild(item);
   });
-  // [AI] 카드 추가: 새 카드를 맨 뒤에 넣고 다시 그림 (저장해야 소개 페이지에 반영)
+  // 13-2 onclick + 배열 push: 특징 카드 추가
+  // 카드 추가: 새 카드를 맨 뒤에 넣고 다시 그림 (저장해야 소개 페이지에 반영)
   $("deepAdd").onclick = function () {
     list.push({
       frontTitle: "새 카드",
@@ -486,6 +506,7 @@ function renderDeep() {
   };
 }
 
+// 13-1 createElement(select·checkbox) + 13-2 onchange: 목표
 // ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
 function renderGoals() {
   const ul = $("goalAdminList");
@@ -504,7 +525,7 @@ function renderGoals() {
       g.term = this.value;
       markDirty();
     };
-    // [AI] 달성 체크 (미래 페이지 EXP 와 같은 checked 값)
+    // 달성 체크 (미래 페이지 EXP 와 같은 checked 값)
     const check = document.createElement("input");
     check.type = "checkbox";
     check.checked = g.checked;
@@ -546,9 +567,10 @@ function renderGoals() {
   );
 }
 
+// 13-2 addEventListener('click') + 배열 push: 목표 추가
 $("goalAdd").addEventListener("click", function () {
   const text = sanitize($("goalText").value);
-  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력하세요.");
+  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력해 주세요.");
   data[currentId].goals.push({
     id: "g" + Date.now(),
     term: $("goalTerm").value,
@@ -561,6 +583,7 @@ $("goalAdd").addEventListener("click", function () {
   renderGoals();
 });
 
+// 13-1 innerHTML/textContent + 배열 filter: 방명록 관리
 // ---------- 방명록: 답글 / 삭제 ----------
 function renderComments() {
   const ul = $("commentAdminList");
@@ -571,7 +594,7 @@ function renderComments() {
     ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
     return;
   }
-  // [AI] 수락 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
+  // 수락 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
   const waiting = m.guestbook.filter(function (c) {
     return c.status === "pending";
   });
@@ -600,9 +623,10 @@ function renderComments() {
       " · 답글 " +
       c.replies.length +
       ")</small></span>";
-    li.appendChild(replyList(c)); // [AI] 답글 개별 삭제 (admin-more.js)
+    li.appendChild(replyList(c)); // 답글 개별 삭제 (admin-more.js)
 
-    // [AI] 쇼핑몰 후기 게시판처럼: 수락하면 게시, 거절하면 삭제
+    // 13-2 onclick + confirm + filter: 글 수락·거절
+    // 쇼핑몰 후기 게시판처럼: 수락하면 게시, 거절하면 삭제
     if (c.status === "pending") {
       li.appendChild(
         smallBtn("수락", "", function () {
@@ -625,6 +649,7 @@ function renderComments() {
       return; // 수락 전 글에는 답글·숨기기 버튼을 두지 않음
     }
 
+    // 13-2 onclick + 배열 push/filter: 답글·숨기기·삭제
     const replyInput = document.createElement("input");
     replyInput.placeholder = "답글";
     li.appendChild(replyInput);
@@ -641,7 +666,7 @@ function renderComments() {
         renderComments();
       })
     );
-    // [AI] 숨기기/보이기 (숨긴 글은 소통란에서 내용이 가려짐)
+    // 숨기기/보이기 (숨긴 글은 소통란에서 내용이 가려짐)
     li.appendChild(
       smallBtn(c.isHidden ? "보이기" : "숨기기", "", function () {
         c.isHidden = !c.isHidden;
@@ -663,6 +688,7 @@ function renderComments() {
   });
 }
 
+// 13-2 addEventListener('click'): 저장 전 입력 검사
 // ---------- 저장 / 초기화 ----------
 $("saveBtn").addEventListener("click", function () {
   // 마스터는 여러 멤버를 고칠 수 있으니 3명 모두 검사
@@ -671,13 +697,14 @@ $("saveBtn").addEventListener("click", function () {
     m.oneLineIntro = sanitize(m.oneLineIntro);
     m.greeting = sanitize(m.greeting || "");
     const err = !m.oneLineIntro
-      ? "한 줄 소개를 입력하세요."
-      : validateMore(m); // [AI] 이름·연락처 검사
+      ? "한 줄 소개를 입력해 주세요."
+      : validateMore(m); // 이름·연락처 검사
     if (err) {
       setStatus(id === currentId ? err : m.name + ": " + err, "err");
       return;
     }
   }
+  // [수업외] Promise·fetch(수업 외): 새 글 합친 뒤 서버에 저장
   const btn = this;
   btn.disabled = true;
   setStatus("저장 중…", "");
@@ -687,14 +714,12 @@ $("saveBtn").addEventListener("click", function () {
       added = count;
       return saveData(data);
     })
-    .then(function (r) {
+    .then(function () {
       dirty = false;
       btn.classList.remove("dirty");
-      notifyGuestbook(); // [AI] 소통란 화면들에 실시간 반영 (admin-files.js)
+      notifyGuestbook(); // 소통란 화면들에 실시간 반영 (admin-files.js)
       setStatus(
-        (r.remote
-          ? "저장했어요. 모든 방문자에게 반영돼요."
-          : "이 브라우저에 저장했어요.") +
+        "저장했어요. 모든 방문자에게 반영돼요." +
           (added ? " 새 글 " + added + "건이 수락 대기에 있어요." : ""),
         "ok"
       );
@@ -711,11 +736,13 @@ $("saveBtn").addEventListener("click", function () {
     });
 });
 
-// [AI] confirm 한 번 대신: 위험 경고 → 재확인 → 비밀번호 (admin-more.js)
+// 13-2 addEventListener('click'): 초기화 창 열기
+// confirm 한 번 대신: 위험 경고 → 재확인 → 비밀번호 (admin-more.js)
 $("resetBtn").addEventListener("click", function () {
   openResetModal();
 });
 
+// 13-2 window beforeunload + preventDefault: 떠나기 전 경고
 // 저장하지 않고 나갈 때 경고
 window.addEventListener("beforeunload", function (e) {
   if (dirty) {

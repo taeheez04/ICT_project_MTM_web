@@ -1,57 +1,7 @@
-// ===== 발표용 대시보드: 통계 + BOM(navigator/screen) =====
+// ===== 발표용 대시보드 =====
 const data = loadData();
 
-function renderStats() {
-  let bars = "",
-    stats = "";
-  for (const id of ["1", "2", "3"]) {
-    const m = data[id];
-    const done = m.goals.filter(function (g) {
-      return g.checked;
-    }).length;
-    const pct = m.goals.length ? Math.round((done / m.goals.length) * 100) : 0;
-    bars +=
-      '<div class="bar-row"><p>' +
-      escapeHTML(m.name) +
-      " · " +
-      pct +
-      "%</p>" +
-      '<div class="exp-bar"><div class="exp-fill" style="width:' +
-      pct +
-      "%;background:" +
-      m.color +
-      '"></div></div></div>';
-
-    // [AI] 수락된 글만 통계에 넣고, 대기 중은 따로 셈
-    const approved = m.guestbook.filter(function (c) {
-      return c.status !== "pending";
-    });
-    const waiting = m.guestbook.length - approved.length;
-    const total = approved.length;
-    const hidden = approved.filter(function (c) {
-      return c.isHidden;
-    }).length;
-    const replied = approved.filter(function (c) {
-      return c.replies.length > 0;
-    }).length;
-    stats +=
-      "<p>" +
-      escapeHTML(m.name) +
-      ": 방명록 " +
-      total +
-      "개 · 답글률 " +
-      (total ? Math.round((replied / total) * 100) : 0) +
-      "% · 숨김 " +
-      hidden +
-      "개 · 수락 대기 " +
-      waiting +
-      "개</p>";
-  }
-  document.getElementById("expBars").innerHTML = bars;
-  document.getElementById("talkStats").innerHTML = stats;
-}
-
-// [BOM] navigator / screen 정보 실시간 출력
+// 13-3 BOM navigator·screen·location·history: 브라우저 정보 출력
 function renderSysInfo() {
   document.getElementById("sysInfo").textContent =
     "> userAgent : " +
@@ -76,7 +26,6 @@ function renderSysInfo() {
     " x " +
     window.innerHeight +
     "\n" +
-    // [AI] [BOM] location 정보
     "> location  : " +
     decodeURI(location.pathname).split("/").slice(-2).join("/") +
     location.search +
@@ -88,14 +37,13 @@ function renderSysInfo() {
     new Date().toLocaleTimeString();
 }
 
-// ---------- [AI] 강의 핵심 기술 적용 현황판 ----------
-// 객체 배열로 정리 → 반복문으로 표 생성 → jQuery 로 분류 필터
+// 기본문법 배열·객체: 기술 현황표 데이터
 const TECHS = [
   {
     cat: "DOM",
     name: "getElementById · innerHTML · style",
     where: "모든 페이지",
-    link: "../main/index.html?skip=1"
+    link: "../main/main.html?skip=1"
   },
   {
     cat: "DOM",
@@ -123,9 +71,9 @@ const TECHS = [
   },
   {
     cat: "이벤트",
-    name: "mouseenter · mouseleave · click",
+    name: "mouseenter · mouseleave",
     where: "메인 카드 확대·흐림·퀵메뉴",
-    link: "../main/index.html?skip=1"
+    link: "../main/main.html?skip=1"
   },
   {
     cat: "이벤트",
@@ -142,14 +90,8 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "stopPropagation (버블링)",
-    where: "메인 카드 클릭 vs 바깥 클릭(선택 해제)",
-    link: "../main/index.html?skip=1"
-  },
-  {
-    cat: "이벤트",
-    name: "onfocus · onblur",
-    where: "방명록 닉네임",
-    link: "../talk/talk.html"
+    where: "관리자 달력 팝업",
+    link: "../admin/hideonweb.html"
   },
   {
     cat: "이벤트",
@@ -164,27 +106,21 @@ const TECHS = [
     link: "../introduce/introduce.html#favorites"
   },
   {
-    cat: "이벤트",
-    name: "oncontextmenu",
-    where: "좋아하는 것 카드 우클릭 방지",
-    link: "../introduce/introduce.html#favorites"
-  },
-  {
     cat: "BOM",
     name: "setInterval · clearInterval",
     where: "로딩 게이지, 쿨타임, 이 대시보드",
-    link: "../main/index.html"
+    link: "../main/main.html"
   },
   {
     cat: "BOM",
     name: "setTimeout",
-    where: "관리자 로그인 잠금, 안내 문구",
+    where: "관리자 로그인 잠금, 소개 스크롤 잠금",
     link: "../admin/hideonweb.html"
   },
   {
     cat: "BOM",
     name: "scrollTo",
-    where: "TOP 버튼, 소개 하위 메뉴",
+    where: "소개 하위 메뉴",
     link: "../introduce/introduce.html"
   },
   {
@@ -208,12 +144,12 @@ const TECHS = [
   {
     cat: "BOM",
     name: "alert · confirm",
-    where: "관리자 삭제·거절 확인, 방명록 빈 글",
+    where: "관리자 삭제·거절 확인, 방명록 도배 방지",
     link: "../admin/hideonweb.html"
   },
   {
     cat: "이벤트",
-    name: "Audio · play/pause · ontimeupdate · onended",
+    name: "Audio · play/pause · currentTime · ontimeupdate",
     where: "소개 좋아하는 것 음악 듣기",
     link: "../introduce/introduce.html#favorites"
   },
@@ -226,7 +162,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "FileReader · FormData · JSON.stringify",
-    where: "사진은 JSON(base64), 음악은 폼으로 업로드",
+    where: "프로필 사진은 JSON(base64), 스토리 사진·음악은 폼으로 업로드",
     link: "../admin/hideonweb.html"
   },
   {
@@ -274,7 +210,7 @@ const TECHS = [
   {
     cat: "서버",
     name: "multer (수업 외)",
-    where: "음악 파일 폼 업로드",
+    where: "스토리 사진·음악 폼 업로드",
     link: "#serverBox"
   },
   {
@@ -297,6 +233,7 @@ const TECHS = [
   }
 ];
 
+// 13-1 createElement·appendChild: 현황표 그리기
 function renderTechBoard() {
   const body = document.getElementById("techBody");
   for (const t of TECHS) {
@@ -319,7 +256,7 @@ function renderTechBoard() {
   }
 }
 
-// [jQuery] 분류 버튼으로 표 행 걸러 보기 (실습 11_30 의 .on() 방식)
+// jQuery ready·on·show·hide: 분류 버튼으로 표 걸러 보기
 $(document).ready(function () {
   renderTechBoard();
   const showCount = function () {
@@ -338,48 +275,30 @@ $(document).ready(function () {
   showCount();
 });
 
-// [AI] 파일 서버 상태 + 멤버별 올린 파일 수 (fetch → /api/files)
+// Promise·fetch(수업 외): 멤버별 올린 파일 수
 function renderServerBox() {
-  const box = document.getElementById("serverInfo");
-  checkServer().then(function (on) {
-    if (!on) {
-      box.textContent =
-        (onServerPage()
-          ? "> 파일 서버 : OFF (프로젝트 폴더에서 npm start)\n"
-          : "> 파일 서버 : 확인 안 함 (파일로 열림)\n") +
-        "> 주소      : " +
-        serverUrl() +
-        "/dashboard/dashboard.html";
-      return;
-    }
-    Promise.all(
-      ["1", "2", "3"].map(function (id) {
-        return listFiles(id).catch(function () {
-          return [];
-        });
-      })
-    ).then(function (lists) {
-      let text = "> 파일 서버 : ON  " + serverUrl() + "\n";
-      lists.forEach(function (files, i) {
-        const audio = files.filter(function (f) {
-          return f.kind === "audio";
-        }).length;
-        text +=
-          "> " +
-          data[String(i + 1)].name +
-          " : 사진 " +
-          (files.length - audio) +
-          " · 음악 " +
-          audio +
-          "\n";
-      });
-      box.textContent = text;
+  Promise.all(["1", "2", "3"].map(function (id) {
+    return listFiles(id);
+  })).then(function (lists) {
+    let text = "> 파일 서버 : ON  " + serverUrl() + "\n";
+    lists.forEach(function (files, i) {
+      const audio = files.filter(function (f) {
+        return f.kind === "audio";
+      }).length;
+      text +=
+        "> " +
+        data[String(i + 1)].name +
+        " : 사진 " +
+        (files.length - audio) +
+        " · 음악 " +
+        audio +
+        "\n";
     });
+    document.getElementById("serverInfo").textContent = text;
   });
 }
 
-renderStats();
 renderServerBox();
 renderSysInfo();
+// 13-3 setInterval: 1초마다 갱신
 setInterval(renderSysInfo, 1000);
-window.addEventListener("resize", renderSysInfo);

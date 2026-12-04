@@ -1,7 +1,7 @@
 # MTM 서버 (웹 제공 + 글자 저장 + 사진·음악 + 방명록 실시간 알림)
 
 DB(Firebase)는 쓰지 않습니다.
-글자(소개·목표·명함·방명록 글)는 `server/data/mtmData.json` 한 파일에,
+글자(소개·목표·편지·방명록 글)는 `server/data/mtmData.json` 한 파일에,
 **사진·음악 파일은** `uploads/<멤버번호>/` 폴더에 저장합니다.
 (파일에는 주소 `/uploads/1/...` 만 적힙니다. 두 폴더 모두 git 에는 올라가지 않습니다.)
 기본값(처음 내용)은 `common/data.js` 의 값이고, 저장한 적이 없으면 그 값으로 시작합니다.
@@ -30,7 +30,8 @@ npm start        # → http://localhost:5000
   그 컴퓨터가 접속한 서버(192.168.x.x:5000)에서 파일을 받아 옵니다.
 - 와이파이가 다른 곳(집 ↔ 학교)에서도 보려면 서버를 인터넷에 올려야 합니다
   (예: Render 같은 배포 서비스, 또는 ngrok 같은 터널). 이번 과제 범위 밖입니다.
-(index.html 을 파일로 직접 열면 파일·실시간 기능은 꺼지고 나머지는 그대로 동작)
+
+(서버를 켜지 않으면 웹이 연결되지 않습니다. 파일로 직접 열어도 동작하지 않습니다)
 
 시험: `npm test` (파일·글자 저장소·비밀번호 확인, 설치 없이도 실행됨)
 
@@ -52,8 +53,8 @@ npm start        # → http://localhost:5000
 | GET | `/api/health` | 서버 켜짐 확인 | — |
 | GET | `/api/files?member=1&kind=audio` | 목록 (kind 생략 시 전체) | `req.query` |
 | GET | `/api/files/:member/:name` | 파일 1개 정보 (없으면 404) | `req.params` |
-| POST | `/api/files` | 업로드 방법 1: JSON `{member, password, data}` (사진) | `req.body` + body-parser |
-| POST | `/api/files/upload` | 업로드 방법 2: 폼 `member, password, file` (음악) | `req.file` + multer |
+| POST | `/api/files` | 업로드 방법 1: JSON `{member, password, data}` (프로필·좋아하는 것 사진) | `req.body` + body-parser |
+| POST | `/api/files/upload` | 업로드 방법 2: 폼 `member, password, file` (스토리 사진·음악) | `req.file` + multer |
 | DELETE | `/api/files/:member/:name` | 삭제 (요청에 따라 비밀번호 검사 없음) | `req.params` |
 | GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |
 | PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
@@ -62,10 +63,10 @@ npm start        # → http://localhost:5000
 - 업로드는 **페이지 주인 비밀번호(1111/2222/3333)** 와 **마스터(0000, 모든 페이지)** 가 통과합니다.
 - 관리자에서 등록하는 곳: 프로필 "사진 올리기"(메인 카드), 스토리 단계 "사진 올리기"
   (소개 타임라인), 좋아하는 것 "자료 올리기"(소개 카드의 사진·음악).
-- 사진은 올리기 전에 **편집 창**(자르기·확대·회전)을 거쳐 JPEG 로 보냅니다.
-- 서버가 닫혀 있으면 관리자의 올리기 버튼이 모두 "⚠ 서버 닫힘 (503)" 으로 막힙니다.
+- 프로필·좋아하는 것 사진은 **편집 창**(정사각형 자르기)을 거쳐 JPEG 로, 스토리 사진은 원본 그대로 보냅니다.
+- 서버가 꺼져 있으면 웹이 연결되지 않습니다. 관리자의 올리기 버튼은 서버가 켜진 뒤에 사용합니다.
 - 사진 jpg·png·gif·webp, 음악 mp3·m4a·wav·ogg, 10MB 이하.
-- 응답 코드: 201 업로드 성공, 400 잘못된 값, 403 비밀번호 틀림, 404 없음, 413 너무 큼.
+- 응답 코드: 201 업로드 성공, 400 잘못된 값, 403 비밀번호 틀림, 404 없음, 413 너무 큼, 500 서버 오류(처리 중 예상 못 한 오류).
 
 ## socket.io 이벤트 (방명록 글 수락)
 
