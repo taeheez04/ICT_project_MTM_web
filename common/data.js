@@ -114,12 +114,7 @@ function makeMember(id, name, intro, color) {
       }
     ],
     futureVision: {
-      businessCard: {
-        job: "Senior Software Engineer",
-        affiliation: "",
-        phone: "",
-        letterToSelf: "10년 전 나에게 보내는 편지 내용..."
-      }
+      letterToSelf: "10년 전 나에게 보내는 편지 내용..."
     },
     guestbook: [
       {
@@ -238,19 +233,17 @@ function normalizeMember(m, id) {
   out.avatarRemoved = !!m.avatarRemoved;
   out.avatar = m.avatar || (m.avatarRemoved ? "" : base.avatar || "");
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
-  // 명함은 직무·소속·전화번호·편지만 쓴다 (예전 사는 곳·하루 일과는 버림)
-  const bc = (m.futureVision && m.futureVision.businessCard) || {};
-  const bb = base.futureVision.businessCard;
+  // 미래 편지: 예전 명함(businessCard) 안에 저장된 편지도 그대로 읽음
+  const fv = m.futureVision || {};
+  const oldCard = fv.businessCard || {};
   const text = function (v, d) {
     return typeof v === "string" ? v : d;
   };
   out.futureVision = {
-    businessCard: {
-      job: text(bc.job, bb.job),
-      affiliation: text(bc.affiliation, bb.affiliation),
-      phone: text(bc.phone, bb.phone),
-      letterToSelf: text(bc.letterToSelf, bb.letterToSelf)
-    }
+    letterToSelf: text(
+      fv.letterToSelf,
+      text(oldCard.letterToSelf, base.futureVision.letterToSelf)
+    )
   };
   return out;
 }

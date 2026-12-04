@@ -2,7 +2,7 @@
 // admin.js 와 나눠 둔 관리자 추가 기능
 // - 로그인 3회 실패 잠금
 // - 기본 정보(이름·연락처) 수정
-// - 10년 후 명함 · 편지 수정
+// - 미래 편지 수정
 // - 방명록 답글 개별 삭제
 // - 전체 초기화 실수 방지(마스터 전용, 경고 → 비밀번호), 백업 내보내기·가져오기
 // admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
@@ -61,33 +61,15 @@ function renderInfo() {
   });
 }
 
-// ---------- 3. 10년 후 명함 · 편지 ----------
-const CARD_FIELDS = [
-  ["job", "직무"],
-  ["affiliation", "소속"],
-  ["phone", "전화번호"]
-];
-
-// [수업적용] 13-1 createElement/innerHTML: 명함·편지 입력칸
-function renderVision() {
+// ---------- 3. 미래 편지 ----------
+// [수업적용] 13-1 createElement/innerHTML: 편지 입력칸
+function renderLetterEdit() {
   const fv = data[currentId].futureVision;
-  const box = $("visionEdit");
-  box.innerHTML = "";
-
-  // 명함
-  const card = document.createElement("div");
-  card.className = "edit-item";
-  CARD_FIELDS.forEach(function (f) {
-    card.appendChild(textInput(fv.businessCard, f[0], f[1]));
-  });
-  box.appendChild(card);
 
   // 편지는 따로 떨어진 칸에 (미래 페이지와 같은 구성)
   const letter = document.createElement("div");
   letter.className = "edit-item";
-  letter.appendChild(
-    areaInput(fv.businessCard, "letterToSelf", "미래의 나에게 편지", "wide")
-  );
+  letter.appendChild(areaInput(fv, "letterToSelf", "미래의 나에게 편지", "wide"));
   $("letterEdit").innerHTML = "";
   $("letterEdit").appendChild(letter);
 }
@@ -323,7 +305,7 @@ $("resetModal").addEventListener("click", function (e) {
 // ---------- admin.js 의 renderAll 에서 호출 ----------
 function renderMore() {
   renderInfo();
-  renderVision();
+  renderLetterEdit();
   // [AI] 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
 }

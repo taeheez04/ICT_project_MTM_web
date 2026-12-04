@@ -15,24 +15,10 @@
   padding: 10px 0;
   border-bottom: 2px dashed var(--panel-2);
 }
-.goal-list input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--member);
-}
-/* [AI] 방문자용 읽기 전용 체크박스: 흐리게 하지 않고 색은 유지 */
-.goal-list input[type="checkbox"]:disabled {
-  opacity: 1;
-  cursor: not-allowed;
-}
-/* [AI] 편지 칸: 줄바꿈을 그대로 보여 줌 */
+/* 편지 칸: 줄바꿈을 그대로 보여 줌 */
 .letter p {
   white-space: pre-wrap;
   line-height: 1.8;
-}
-.goal-hint {
-  margin-top: 12px;
-  font-size: 0.85em;
 }
 .goal-list .term {
   color: var(--member);
@@ -49,30 +35,7 @@
   color: var(--accent);
 }
 
-.card-wrap {
-  display: flex;
-  justify-content: center;
-  margin: 20px 0;
-}
-.biz-card {
-  width: 340px;
-  min-height: 200px; /* [AI] 글이 길면 늘어나게 (저장하기 그림과 같은 규칙) */
-  padding: 20px;
-  position: relative;
-  background: var(--line);
-  color: #000;
-  border: 4px solid #000;
-  box-shadow: 6px 6px 0 var(--member);
-}
-.biz-card h3 {
-  font-size: 1.3rem;
-  margin: 6px 0;
-}
-.biz-card .muted {
-  color: #555;
-  font-size: 0.85rem;
-}
-/* [AI] 기간 필터 라디오 */
+/* 기간 필터 라디오 */
 .term-filter {
   display: flex;
   gap: 14px;

@@ -153,7 +153,7 @@ function renderAll() {
   renderDeep();
   renderGoals();
   renderComments();
-  renderMore(); // [AI] 기본 정보·10년 후 명함 (admin-more.js)
+  renderMore(); // [AI] 기본 정보·미래 편지 (admin-more.js)
   renderFiles(); // [AI] 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
