@@ -190,7 +190,6 @@ function drawCardCanvas() {
 // [수업확장] 13-2 click 등록 + Promise·Blob 다운로드(수업 외): 명함 저장
 // [BOM] [이벤트] click → 폰트가 준비된 뒤 그려서 파일로 내려받기
 document.getElementById("saveBtn").addEventListener("click", function () {
-  const msg = document.getElementById("saveMsg");
   Promise.all([
     document.fonts.load("16px Galmuri11"),
     document.fonts.load("bold 16px Galmuri11")
@@ -198,10 +197,7 @@ document.getElementById("saveBtn").addEventListener("click", function () {
     .catch(function () {}) // 폰트가 없어도 기본 글꼴로 계속
     .then(function () {
       drawCardCanvas().toBlob(function (blob) {
-        if (!blob) {
-          msg.textContent = "저장하지 못했어요. 다시 눌러 주세요.";
-          return;
-        }
+        if (!blob) return;
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -212,7 +208,6 @@ document.getElementById("saveBtn").addEventListener("click", function () {
         setTimeout(function () {
           URL.revokeObjectURL(url);
         }, 1000);
-        msg.textContent = "✅ 명함을 내 컴퓨터에 저장했어요. (다운로드 폴더)";
       }, "image/png");
     });
 });
