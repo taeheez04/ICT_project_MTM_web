@@ -300,6 +300,5 @@ function renderServerBox() {
 
 renderServerBox();
 renderSysInfo();
-// 13-3 setInterval · 13-2 resize: 1초마다, 창 크기가 바뀔 때 갱신
+// 13-3 setInterval: 1초마다 갱신
 setInterval(renderSysInfo, 1000);
-window.addEventListener("resize", renderSysInfo);
