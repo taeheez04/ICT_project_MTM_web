@@ -181,7 +181,7 @@ const TECHS = [
   {
     cat: "BOM",
     name: "scrollTo",
-    where: "TOP 버튼, 소개 하위 메뉴",
+    where: "소개 하위 메뉴",
     link: "../introduce/introduce.html"
   },
   {

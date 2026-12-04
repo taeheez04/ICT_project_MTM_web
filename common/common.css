@@ -179,15 +179,6 @@ body:has(> #footer) > .container {
   cursor: pointer;
 }
 
-/* 맨 위로 버튼 */
-.top-btn {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 60;
-  display: none;
-}
-
 /* EXP 게이지 */
 .exp-bar {
   height: 22px;

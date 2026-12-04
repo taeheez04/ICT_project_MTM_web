@@ -114,21 +114,6 @@ function renderFooter(member) {
     });
 }
 
-// [수업적용] 13-1 createElement + 13-2 scroll + 13-3 scrollTo: TOP 버튼
-// [BOM] scrollTo() 맨 위로 버튼
-function setupTopButton() {
-  const btn = document.createElement("button");
-  btn.className = "pixel-btn top-btn";
-  btn.textContent = "▲ TOP";
-  document.body.appendChild(btn);
-  btn.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  window.addEventListener("scroll", function () {
-    btn.style.display = window.scrollY > 300 ? "block" : "none";
-  });
-}
-
 // [수업확장] 13-1·13-2 초기화 + CSS 변수·localStorage(수업 외)
 // 서브 페이지 공통 초기화
 function initPage(current) {
@@ -139,7 +124,6 @@ function initPage(current) {
   document.title = "MTM · " + member.name + " · " + label;
   renderHeader(member, current);
   renderFooter(member);
-  setupTopButton();
   return { data: data, member: member };
 }
 

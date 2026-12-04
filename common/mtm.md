@@ -39,7 +39,7 @@
 | | `window.location` (`href`, `search`, `hash`) | 멤버별 페이지 이동 및 URL 파라미터(`?id=1`) 파싱을 통한 데이터 바인딩 |
 | | `window.location.href` | 왼쪽 위 `▲ MTM` 로고(홈 버튼) 클릭 시 멤버 선택 화면으로 이동 |
 | | `window.open()` / `close()` | 하단 푸터의 GitHub/Instagram 외부 링크 및 10년 후 명함 팝업 미리보기 |
-| | `window.scrollTo()` / `scrollBy()` | 스토리 타임라인 섹션 이동 및 맨 위로 가기(Top) 버튼 |
+| | `window.scrollTo()` / `scrollBy()` | 스토리 타임라인 섹션 이동 |
 | | `window.print()`, `onbeforeprint`, `onafterprint` | **10년 후 미래 명함 인쇄하기** (인쇄 시에만 MTM 워터마크/로고 표시) |
 | | `navigator`, `screen` | 발표용 대시보드(System Info)에 접속 브라우저 및 해상도 정보 실시간 출력 |
 
