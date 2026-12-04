@@ -308,4 +308,58 @@ function renderMore() {
   renderLetterEdit();
   // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
+  $("serverBackupSec").classList.toggle("hidden", !isMaster);
 }
+
+// ---------- 서버 백업·복구 (마스터 전용, 서버 API 사용) ----------
+// 백업: data/content.json + uploads/ 를 담은 zip 을 내려받음
+$("srvBackupBtn").addEventListener("click", function () {
+  const msg = $("srvBackupMsg");
+  msg.textContent = "백업 만드는 중…";
+  fetch("/api/backup", { headers: { "x-master-password": MASTER_PASSWORD } })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.blob();
+    })
+    .then(function (blob) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mtm-backup-" + new Date().toISOString().slice(0, 10) + ".zip";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      msg.textContent = "백업을 내려받았어요. (content.json + uploads)";
+    })
+    .catch(function (e) {
+      msg.textContent = "백업 실패: " + e.message;
+    });
+});
+
+// 복구: zip 안에 content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
+$("srvRestoreFile").onchange = function () {
+  const f = this.files[0];
+  this.value = "";
+  if (!f) return;
+  if (!confirm("서버의 현재 내용과 사진·음악이 백업으로 바뀝니다. 계속할까요?")) return;
+  const msg = $("srvBackupMsg");
+  msg.textContent = "복구 중…";
+  fetch("/api/restore", {
+    method: "POST",
+    headers: { "x-master-password": MASTER_PASSWORD, "Content-Type": "application/zip" },
+    body: f
+  })
+    .then(function (res) {
+      return res.json().then(function (b) {
+        if (!res.ok) throw new Error(b.error || "HTTP " + res.status);
+        return b;
+      });
+    })
+    .then(function (b) {
+      msg.textContent = "복구 완료 (파일 " + b.files + "개). 화면을 새로고침해요.";
+      setTimeout(function () {
+        location.reload();
+      }, 1200);
+    })
+    .catch(function (e) {
+      msg.textContent = "복구 실패: " + e.message;
+    });
+};

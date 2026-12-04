@@ -1,12 +1,17 @@
 // [수업외] Node fs 모듈(수업 외): 글자 데이터를 JSON 파일에 저장
-// 글자 데이터 저장소: server/data/mtmData.json 한 파일에 저장
+// 글자 데이터 저장소: server/data/content.json 한 파일에 저장
 // 멤버(1~3)마다 소개·목표·방명록 글 한 덩어리를 통째로 저장한다.
 // (파일이 없으면 null → 웹이 data.js 의 기본값으로 채워서 올림)
 const fs = require("fs");
 const path = require("path");
 
 function createDataStore(dir, memberIds) {
-  const file = path.join(dir, "mtmData.json");
+  const file = path.join(dir, "content.json");
+  // 예전 이름(mtmData.json)으로 저장된 파일이 있으면 content.json 으로 옮김
+  const legacy = path.join(dir, "mtmData.json");
+  try {
+    if (!fs.existsSync(file) && fs.existsSync(legacy)) fs.renameSync(legacy, file);
+  } catch (e) {}
 
   // 파일 전체 읽기. 없거나 깨졌으면 빈 객체
   function readAll() {
@@ -41,6 +46,10 @@ function createDataStore(dir, memberIds) {
     member: function (id) {
       const m = readAll()[id];
       return m === undefined ? null : m;
+    },
+    // 복구용: 전체를 통째로 교체
+    replaceAll: function (all) {
+      writeAll(all);
     },
     // 반환: 저장 성공 true / 잘못된 입력 false
     saveMember: function (id, body) {

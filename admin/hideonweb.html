@@ -220,6 +220,27 @@
             </label>
           </div>
         </section>
+
+        <!-- 서버 백업: 마스터 전용 -->
+        <section class="pixel-box admin-sec hidden" id="serverBackupSec">
+          <h3>서버 백업 · 내려받기 / 복구</h3>
+          <p class="muted small sec-desc">
+            글자는 <code>data/content.json</code>, 사진·음악은
+            <code>uploads/</code> 폴더로 묶은 zip 1개를 내려받아요. JSON 에는
+            파일 경로만 들어 있고, 복구할 때는 JSON 과 uploads 파일이 둘 다
+            들어 있는 zip 이어야 해요.
+          </p>
+          <div class="row">
+            <button class="pixel-btn" id="srvBackupBtn" type="button">
+              서버 백업 내려받기 (.zip)
+            </button>
+            <label class="small"
+              >서버 복구 (.zip)
+              <input type="file" id="srvRestoreFile" accept=".zip,application/zip" />
+            </label>
+          </div>
+          <p class="muted small" id="srvBackupMsg" role="status"></p>
+        </section>
       </div>
 
       <section class="admin-sec savebar">

@@ -20,6 +20,7 @@ const config = require("./config");
 const { createMembers } = require("./members");
 const { createFileStore } = require("./file-store");
 const { createDataStore } = require("./data-store");
+const { createBackup } = require("./backup");
 
 // 10장 express() 앱 생성 + http 서버에 socket.io 연결
 const app = express();
@@ -28,6 +29,7 @@ const io = socketIO(server, { cors: { origin: "*" } });
 const members = createMembers(config.ROOT);
 const store = createFileStore(config);
 const dataStore = createDataStore(config.DATA_DIR, config.MEMBERS);
+const backup = createBackup(config, dataStore, store);
 
 // [수업외] multer(수업 외 라이브러리): 업로드 파일을 메모리로 받기
 // multer: 파일을 메모리에 받은 뒤 file-store 가 검사하고 저장
@@ -87,9 +89,36 @@ app.get("/api/data/:id", function (req, res) {
   res.json(dataStore.member(req.params.id));
 });
 
+// 값 안의 "data:image/…;base64,…" 를 uploads 파일로 저장하고 "/uploads/N/이름" 으로 바꿈
+function externalize(value, member) {
+  if (typeof value === "string") {
+    const m = /^data:([\w/+.-]+);base64,(.+)$/s.exec(value);
+    if (!m) return value;
+    const r = store.save(member, m[1], Buffer.from(m[2], "base64"));
+    return r.file ? r.file.url : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(function (v) {
+      return externalize(v, member);
+    });
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    Object.keys(value).forEach(function (k) {
+      out[k] = externalize(value[k], member);
+    });
+    return out;
+  }
+  return value;
+}
+
 // 10장 RESTful PUT + request.body: 멤버 데이터 저장
 // [PUT] 멤버 1명 통째로 저장 (관리자 저장, 방문자 글 등록)
 app.put("/api/data/:id", function (req, res) {
+  // content.json 에는 경로만 남기도록, 글자 안에 섞인 data:… 사진·음악은 파일로 빼냄
+  if (config.MEMBERS.includes(req.params.id)) {
+    req.body = externalize(req.body, req.params.id);
+  }
   if (!dataStore.saveMember(req.params.id, req.body)) {
     return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
   }
@@ -164,6 +193,41 @@ app.delete("/api/files/:member/:name", function (req, res) {
   });
   res.json({ deleted: req.params.name });
 });
+
+// 백업·복구 (마스터 비밀번호 필요, 헤더 x-master-password)
+// [GET] 백업 zip 내려받기: data/content.json + uploads/…
+app.get("/api/backup", function (req, res) {
+  if (!members.checkMaster(req.get("x-master-password"))) {
+    return res.status(403).json({ error: "마스터 비밀번호가 맞지 않아요." });
+  }
+  const stamp = new Date().toISOString().slice(0, 10);
+  res.set({
+    "Content-Type": "application/zip",
+    "Content-Disposition": 'attachment; filename="mtm-backup-' + stamp + '.zip"'
+  });
+  res.send(backup.build());
+});
+
+// [POST] 복구: 본문이 백업 zip. content.json 과 uploads 파일이 모두 있어야 함
+app.post(
+  "/api/restore",
+  express.raw({ type: "*/*", limit: "500mb" }),
+  function (req, res) {
+    if (!members.checkMaster(req.get("x-master-password"))) {
+      return res.status(403).json({ error: "마스터 비밀번호가 맞지 않아요." });
+    }
+    if (!Buffer.isBuffer(req.body) || !req.body.length) {
+      return res.status(400).json({ error: "백업 zip 파일을 보내 주세요." });
+    }
+    const r = backup.restore(req.body);
+    if (r.error) return res.status(400).json({ error: r.error });
+    config.MEMBERS.forEach(function (m) {
+      io.to("admin-" + m).emit("files:changed", { member: m });
+      io.to("talk-" + m).emit("guestbook:refresh", { member: m });
+    });
+    res.json(r);
+  }
+);
 
 // 10장 app.use + 404: 없는 API 주소 응답
 // 없는 API 주소 → 404

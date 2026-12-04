@@ -42,6 +42,10 @@ function createMembers(root) {
         m.password === pw || (Boolean(loaded.master) && loaded.master === pw)
       );
     },
+    // 마스터 비밀번호만 확인 (백업·복구용)
+    checkMaster: function (password) {
+      return Boolean(loaded.master) && loaded.master === String(password || "");
+    },
     name: function (id) {
       return members[id] ? members[id].name : "멤버 " + id;
     }

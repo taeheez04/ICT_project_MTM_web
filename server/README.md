@@ -1,7 +1,7 @@
 # MTM 서버 (웹 제공 + 글자 저장 + 사진·음악 + 방명록 실시간 알림)
 
 DB(Firebase)는 쓰지 않습니다.
-글자(소개·목표·편지·방명록 글)는 `server/data/mtmData.json` 한 파일에,
+글자(소개·목표·편지·방명록 글)는 `server/data/content.json` 한 파일에,
 **사진·음악 파일은** `uploads/<멤버번호>/` 폴더에 저장합니다.
 (파일에는 주소 `/uploads/1/...` 만 적힙니다. 두 폴더 모두 git 에는 올라가지 않습니다.)
 기본값(처음 내용)은 `common/data.js` 의 값이고, 저장한 적이 없으면 그 값으로 시작합니다.
@@ -59,6 +59,8 @@ npm start        # → http://localhost:5000
 | GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |
 | PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
 | GET | `/uploads/1/...` | 파일 자체 | express.static |
+| GET | `/api/backup` | 백업 zip 내려받기 (`data/content.json` + `uploads/…`), 헤더 `x-master-password` | `req.get()` |
+| POST | `/api/restore` | 복구: 본문이 백업 zip. JSON 과 uploads 파일이 둘 다 있어야 함 | express.raw |
 
 - 업로드는 **페이지 주인 비밀번호(1111/2222/3333)** 와 **마스터(0000, 모든 페이지)** 가 통과합니다.
 - 관리자에서 등록하는 곳: 프로필 "사진 올리기"(메인 카드), 스토리 단계 "사진 올리기"
@@ -67,6 +69,14 @@ npm start        # → http://localhost:5000
 - 서버가 꺼져 있으면 웹이 연결되지 않습니다. 관리자의 올리기 버튼은 서버가 켜진 뒤에 사용합니다.
 - 사진 jpg·png·gif·webp, 음악 mp3·m4a·wav·ogg, 10MB 이하.
 - 응답 코드: 201 업로드 성공, 400 잘못된 값, 403 비밀번호 틀림, 404 없음, 413 너무 큼, 500 서버 오류(처리 중 예상 못 한 오류).
+
+## 백업·복구
+
+- 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다
+  (글자 저장 때 `data:…base64` 가 섞여 있으면 서버가 파일로 빼내 경로로 바꿉니다).
+- 관리자(마스터 0000 로그인) → "서버 백업 · 내려받기 / 복구" 에서 zip 1개로 내려받고 올립니다.
+- 복구는 zip 에 `data/content.json` 이 있고 **JSON 이 가리키는 파일이 `uploads/` 에 모두 있어야** 진행됩니다.
+  하나라도 없으면 400 으로 거절하고 서버 파일은 그대로 둡니다. 예전 `mtmData.json` 은 처음 실행 때 `content.json` 으로 이름이 바뀝니다.
 
 ## socket.io 이벤트 (방명록 글 수락)
 
@@ -84,6 +94,6 @@ npm start        # → http://localhost:5000
 - 삭제는 요청대로 비밀번호를 묻지 않으므로, 서버 주소를 아는 사람은 삭제 요청을 보낼 수 있습니다.
   발표 PC 안에서만 쓰는 전제입니다. 실제 서비스라면 삭제에도 인증이 필요합니다.
 - 글자 저장(PUT)도 누구나 보낼 수 있습니다(방문자가 글을 남기기 때문). 발표 PC 안에서 쓰는 전제입니다.
-- `data/mtmData.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
+- `data/content.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
 - `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 제출 zip 에 사진을 넣으려면
   `common/img/` 폴더를 만들어 파일을 넣고 경로로 적는 방법도 있습니다.

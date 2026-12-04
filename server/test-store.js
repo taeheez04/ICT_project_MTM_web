@@ -69,6 +69,48 @@ check("다른 멤버는 그대로 null", ds.member("2") === null);
 check("잘못된 멤버 저장 거절", ds.saveMember("9", { a: 1 }) === false);
 check("객체가 아니면 거절", ds.saveMember("1", [1]) === false);
 
+// 백업·복구 (server/backup.js)
+{
+  const { createBackup } = require("./backup");
+  const c2 = Object.assign({}, config, { UPLOAD_DIR: path.join(tmp, "up2") });
+  const fs2 = createFileStore(c2);
+  const ds2 = createDataStore(path.join(tmp, "data2"), ["1", "2", "3"]);
+  const pic = fs2.save("1", "image/png", png).file;
+  ds2.saveMember("1", { name: "가", photo: pic.url, list: [{ img: pic.url }] });
+  const bk = createBackup(c2, ds2, fs2);
+  const zip = bk.build();
+  const entries = require("./backup").readZip(zip, 1e9);
+  check("백업 zip 에 content.json", entries.has("data/content.json"));
+  check("백업 zip 에 uploads 파일", entries.has("uploads/1/" + pic.name));
+  check(
+    "content.json 에는 경로만",
+    !entries.get("data/content.json").toString().includes("base64") &&
+      entries.get("data/content.json").toString().includes(pic.url)
+  );
+  fs2.remove("1", pic.name);
+  ds2.saveMember("1", { name: "바뀜" });
+  const r = bk.restore(zip);
+  check("복구 성공", r.ok === true);
+  check("복구: 글자 되돌아옴", ds2.member("1").name === "가");
+  check("복구: 파일 되돌아옴", fs2.find("1", pic.name) !== undefined);
+  // uploads 가 빠진 백업은 거절
+  const { makeZip } = require("./backup");
+  const noUp = makeZip([
+    { name: "data/content.json", data: entries.get("data/content.json") }
+  ]);
+  check("uploads 없는 백업 거절", Boolean(bk.restore(noUp).error));
+  const noJson = makeZip([
+    { name: "uploads/1/" + pic.name, data: entries.get("uploads/1/" + pic.name) }
+  ]);
+  check("content.json 없는 백업 거절", Boolean(bk.restore(noJson).error));
+  const evil = makeZip([
+    { name: "data/content.json", data: Buffer.from("{}") },
+    { name: "uploads/1/../../x.txt", data: Buffer.from("x") }
+  ]);
+  check("경로 공격 zip 거절", Boolean(bk.restore(evil).error));
+  check("쓰레기 입력 거절", Boolean(bk.restore(Buffer.from("nope")).error));
+}
+
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("\n" + pass + " 통과 / " + fail + " 실패");
 process.exit(fail ? 1 : 0);
