@@ -1,4 +1,4 @@
-// ===== 소개 페이지 =====
+// ===== story 페이지 =====
 const page = initPage("introduce");
 const member = page.member;
 
@@ -26,15 +26,15 @@ function renderTimeline() {
   });
 }
 
-// [수업외] offsetHeight 계산(수업 외): 상단 메뉴 높이만큼 기준선 보정
-// [AI] 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
+// offsetHeight 계산(수업 외): 상단 메뉴 높이만큼 기준선 보정
+// 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
 function stepOffset() {
   const gnb = document.getElementById("gnb").offsetHeight;
   const nav = document.getElementById("subNav").offsetHeight;
   return gnb + nav + 24;
 }
 
-// [수업확장] 13-1 클래스 탐색 + getBoundingClientRect/classList(수업 외)
+// 13-1 클래스 탐색 + getBoundingClientRect/classList(수업 외)
 // [BOM] window.scrollY 로 위쪽에 맞춰진 노드까지 활성화
 function updateTimeline() {
   const nodes = document.getElementsByClassName("tl-node");
@@ -52,13 +52,13 @@ function updateTimeline() {
   }
 }
 
-// [AI] 한 칸씩 멈추며 스크롤: 휠·방향키로 빠르게 내려도
+// 한 칸씩 멈추며 스크롤: 휠·스페이스로 빠르게 내려도
 // 다음 칸(예: 초등학교 → 중학교)에서 멈추고, 그 칸의 이벤트가 열리는 걸 볼 수 있음
 // 타임라인 끝(마지막 칸)을 지나면 평소처럼 자유롭게 스크롤됨
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
 let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
 
-// [수업적용] 13-3 BOM setTimeout/clearTimeout: 한 칸 이동 중 입력 잠금
+// 13-3 BOM setTimeout/clearTimeout: 한 칸 이동 중 입력 잠금
 function lockFor(ms) {
   stepLocked = true;
   clearTimeout(lockTimer);
@@ -69,7 +69,7 @@ function lockFor(ms) {
 let lastWheelTime = 0;
 let lastWheelDelta = 0;
 
-// [수업외] getBoundingClientRect(수업 외): 각 칸의 스크롤 목표 위치 계산
+// getBoundingClientRect(수업 외): 각 칸의 스크롤 목표 위치 계산
 // 각 칸이 맞춰질 스크롤 위치들
 function stepAnchors() {
   const nodes = document.getElementsByClassName("tl-node");
@@ -80,7 +80,7 @@ function stepAnchors() {
   return out;
 }
 
-// [수업적용] 기본문법 배열 map/find/filter: 다음·이전 칸 위치 찾기
+// 기본문법 배열 map/find/filter: 다음·이전 칸 위치 찾기
 // dir: 1(아래로) / -1(위로). 이동할 위치를 돌려주고, 평소 스크롤이면 null
 function stepTarget(dir) {
   // 페이지 맨 아래보다 더 내려갈 수 없으므로 그 안으로 맞춤
@@ -105,7 +105,7 @@ function stepTarget(dir) {
   return prev.length ? prev[prev.length - 1] : null;
 }
 
-// [수업적용] 13-3 BOM scrollTo: 목표 칸으로 부드럽게 이동
+// 13-3 BOM scrollTo: 목표 칸으로 부드럽게 이동
 // 한 칸 이동 (smooth) 후 잠깐 잠금
 function goStep(target) {
   lockFor(700);
@@ -113,8 +113,8 @@ function goStep(target) {
 }
 
 function setupStepScroll() {
-  // [수업적용] 13-2 wheel 이벤트 + preventDefault: 휠 한 번에 한 칸
-  // [이벤트] wheel: 휠·트랙패드 (preventDefault 를 쓰려면 passive:false)
+  // 13-2 wheel 이벤트 + preventDefault: 휠 한 번에 한 칸
+  // wheel: 휠·트랙패드
   window.addEventListener(
     "wheel",
     function (e) {
@@ -137,14 +137,10 @@ function setupStepScroll() {
     { passive: false }
   );
 
-  // [수업적용] 13-2 keydown + e.key: 방향키·스페이스로 한 칸 이동
-  // [이벤트] keydown: 방향키·PageUp/Down·스페이스도 한 칸씩
+  // [수업적용] 13-2 keydown + e.key: 스페이스로 한 칸 아래로 (Shift+스페이스는 위로)
   window.addEventListener("keydown", function (e) {
-    const down = ["ArrowDown", "PageDown", " "];
-    const up = ["ArrowUp", "PageUp"];
-    const isDown = down.includes(e.key) && !e.shiftKey;
-    const isUp = up.includes(e.key) || (e.key === " " && e.shiftKey);
-    if (!isDown && !isUp) return;
+    if (e.key !== " ") return;
+    const isDown = !e.shiftKey;
     const t = e.target.tagName;
     if (t === "INPUT" || t === "TEXTAREA" || t === "BUTTON") return;
     const target = stepTarget(isDown ? 1 : -1);
@@ -154,6 +150,7 @@ function setupStepScroll() {
   });
 }
 
+// ===== story 페이지 =====
 // ---------- 2. Favorites (탭 + 캐러셀) ----------
 let currentCat = "food";
 let currentIdx = 0;
