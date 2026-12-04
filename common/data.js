@@ -1,8 +1,8 @@
 // ===== 팀원 3명 초기 데이터 + LocalStorage 유틸 =====
 // 내용은 모두 임시(placeholder)입니다. 각자 실제 내용으로 바꿔주세요.
 
-function makeMember(id, name, intro, color, extra) {
-  const member = {
+function makeMember(id, name, intro, color) {
+  return {
     id: id,
     name: name,
     oneLineIntro: intro,
@@ -137,14 +137,6 @@ function makeMember(id, name, intro, color, extra) {
       }
     ]
   };
-  // [AI] 멤버별 기본값(사진·연락처·스토리)은 extra 로 덮어씀
-  if (extra) {
-    if (extra.avatar) member.avatar = extra.avatar;
-    if (extra.contact) Object.assign(member.contact, extra.contact);
-    if (extra.story) member.story = extra.story;
-    if (extra.favorites) member.favorites = extra.favorites;
-  }
-  return member;
 }
 
 const initialMembersData = {
@@ -157,82 +149,8 @@ const initialMembersData = {
   2: makeMember(
     2,
     "최민준",
-    "최민준입니다.",
-    "#41a6f6",
-    {
-      // [AI] 프로필 사진: 저장소 안 파일. 관리자에서 '사진 지우기'로 삭제 가능
-      avatar: "../common/assets/choi-minjun.jpg",
-      contact: {
-        phone: "010-2835-4003",
-        email: "choeminjun90@gmail.com",
-        github: "https://github.com/choi20233081"
-      },
-      story: [
-        {
-          stage: "초등학교",
-          year: "2017",
-          title: "초등학교 생기부",
-          desc: "밝고 긍정적인 성품과 바른 예의를 바탕으로 학급 규칙을 철저히 준수하며, 깊은 배려심과 책임감으로 친구들 사이에서 두터운 신뢰를 얻는 모범적인 학생입니다. 높은 학업 열정과 성실한 태도로 수업과 토의·발표 활동에 적극 참여하여 꾸준한 성장을 이루어 왔습니다. 또한 뛰어난 운동신경과 신체 표현력을 갖추어 체육을 비롯한 예체능 및 봉사활동에도 능동적으로 참여하며 다방면에서 고른 역량을 보여줍니다."
-        },
-        {
-          stage: "중학교",
-          year: "2020",
-          title: "중학교 생기부",
-          desc: "단정한 품행과 바른 예의를 바탕으로 학교생활에 성실히 임하며, 밝고 친화력 있는 성격으로 급우들과 원만하게 어울리며 높은 인기를 얻는 모범적인 학생입니다. 자신의 학습 습관을 객관적으로 파악해 효과적인 계획을 세우고 실천하는 자기주도성을 갖추었으며, 진학과 학업에 대한 열의가 높아 지속적인 성장이 기대됩니다. 특히 모바일 게임과 프로그래밍 분야에 깊은 관심과 우수한 재능을 보여 또래들 사이에서도 두각을 나타냅니다."
-        },
-        {
-          stage: "고등학교",
-          year: "2023",
-          title: "고등학교 생기부",
-          desc: "밝고 긍정적인 성품과 바른 예의를 갖추었으며, 철저한 규칙 준수와 깊은 배려심으로 주변과 원만하게 어울릴 뿐 아니라 학급 정보도우미와 분리수거 등 맡은 역할을 책임감 있게 수행하는 성실한 학생입니다. 높은 학업 열의를 바탕으로 취약 과목의 원인을 분석해 반복 학습하고, 방학 중 정독실 활용과 체계적인 계획 실천을 통해 자기주도적인 학업 성장을 이루어 왔습니다. 특히 컴퓨터 공학 분야에 대한 뚜렷한 진로 의지를 가지고 꾸준한 독학과 진로 탐색 활동에 매진하는 한편, 감사노트 작성과 아침 스포츠클럽 활동으로 바른 인성과 협동심까지 고루 함양했습니다."
-        },
-        {
-          stage: "군입대",
-          year: "2024",
-          title: "해군 20개월 복무",
-          desc: "해군기초군사교육단 -> 후반기 교육 -> 문무대왕함 승조 -> 해군사관학교 근무지원대대 전역"
-        },
-        {
-          stage: "현재",
-          year: "2026",
-          title: "정신차리고 현생살기",
-          desc: "현재 2학년 복학 후, 살아남은 동기들과 앞으로 취업을 어떻게 할지 고민의 늪에 빠짐"
-        }
-      ],
-      // [AI] 사진·음원은 저장소 안 파일 (common/assets). 관리자 '자료 빼기'로 뺄 수 있음
-      favorites: {
-        food: [
-          {
-            title: "김치찌개",
-            desc: "엄마가 가장 많이해준 음식",
-            img: "../common/assets/kimchi-jjigae.jpg"
-          },
-          {
-            title: "부산 밀면",
-            desc: "솔직히 겨울에도 있다면 먹을 수 있음",
-            img: "../common/assets/milmyeon.jpg"
-          }
-        ],
-        music: [
-          {
-            title: "그대라는 사치",
-            desc: "발라드 중에서 가장 많이 들은 곡",
-            img: "",
-            audio: "../common/assets/geudaeraneun-sachi.mp3"
-          },
-          {
-            title: "갈매기의 꿈",
-            desc: "랩 노래 중에서 밝아서 좋은 곡",
-            img: "",
-            audio: "../common/assets/wing-wing.mp3"
-          }
-        ],
-        hobby: [
-          { title: "취미 1", desc: "좋아하는 취미 설명", img: "" },
-          { title: "취미 2", desc: "좋아하는 취미 설명", img: "" }
-        ]
-      }
-    }
+    "한 줄 자기소개를 적어주세요.",
+    "#41a6f6"
   ),
   3: makeMember(
     3,
