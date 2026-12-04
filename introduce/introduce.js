@@ -215,9 +215,9 @@ function timeText(sec) {
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 
-// [수업외] Audio play/pause·currentTime·ontimeupdate(수업 외): 음악 재생 조작
-// [AI] 카드에 음악이 있으면 처음부터·재생 버튼 + 구간 조절 막대 + 음량 조절 붙이기
-// play()/pause(), currentTime(위치 이동), ontimeupdate(진행), onended(끝)
+// Audio play/pause·currentTime·ontimeupdate(수업 외): 음악 재생 조작
+// 카드에 음악이 있으면 처음부터·재생 버튼 + 구간 조절 막대 + 음량 조절 붙이기
+// play()/pause(), currentTime(위치 이동), duration(길이), ontimeupdate(진행)
 function setupFavAudio(src) {
   const box = document.createElement("div");
   box.className = "fav-audio";
@@ -226,7 +226,7 @@ function setupFavAudio(src) {
     "⏮</button>" +
     '<button class="pixel-btn" type="button" id="playBtn" aria-label="재생">' +
     "▶</button>" +
-    '<input type="range" id="seekRange" class="seek" min="0" max="100"' +
+    '<input type="range" id="seekRange" class="seek" min="0" max="0"' +
     ' step="0.1" value="0" aria-label="재생 위치">' +
     '<span class="time" id="playTime">0:00 / 0:00</span>' +
     '<button class="pixel-btn" type="button" id="muteBtn"></button>' +
@@ -236,52 +236,39 @@ function setupFavAudio(src) {
   const btn = document.getElementById("playBtn");
   const seek = document.getElementById("seekRange");
   const time = document.getElementById("playTime");
+  // 막대 위치와 "현재 / 전체" 시간을 함께 갱신
   function showTime() {
+    seek.value = player.currentTime;
     time.textContent =
       timeText(player.currentTime) + " / " + timeText(player.duration);
   }
-  function play() {
-    player.play().catch(function () {
-      btn.textContent = "⚠ 재생 실패";
-    });
+  // 재생 상태에 맞게 버튼 모양 바꾸기
+  function showState() {
+    btn.textContent = player.paused ? "▶" : "❚❚";
+    btn.setAttribute("aria-label", player.paused ? "재생" : "일시정지");
   }
   player.src = src;
   setupVolume();
   btn.onclick = function () {
-    if (player.paused) {
-      play();
-    } else {
-      player.pause();
-    }
+    if (player.paused) player.play();
+    else player.pause();
   };
   document.getElementById("restartBtn").onclick = function () {
     player.currentTime = 0;
-    play();
+    player.play();
   };
   // 막대를 끌거나 누르면 그 위치로 이동
   seek.oninput = function () {
-    if (!player.duration) return;
-    player.currentTime = (this.value / 100) * player.duration;
+    player.currentTime = this.value;
+  };
+  // 길이를 알게 되면 막대의 끝을 노래 길이(초)로 맞춤
+  player.onloadedmetadata = function () {
+    seek.max = player.duration;
     showTime();
   };
-  player.onloadedmetadata = showTime;
-  player.onplay = function () {
-    btn.textContent = "❚❚";
-    btn.setAttribute("aria-label", "일시정지");
-  };
-  player.onpause = function () {
-    btn.textContent = "▶";
-    btn.setAttribute("aria-label", "재생");
-  };
-  player.ontimeupdate = function () {
-    if (player.duration) {
-      seek.value = (player.currentTime / player.duration) * 100;
-    }
-    showTime();
-  };
-  player.onended = function () {
-    seek.value = 0;
-  };
+  player.ontimeupdate = showTime;
+  player.onplay = showState;
+  player.onpause = showState;
 }
 
 // [수업적용] 13-1 innerHTML/createElement + 13-2 click: 좋아하는 것 카드
