@@ -1,6 +1,6 @@
 // ===== 관리자: 파일 서버 + 새 글 실시간 알림 =====
 // - 사진·음악 업로드는 페이지 주인 계정과 마스터(0000)
-// - 서버가 켜져 있으면 server/uploads 에 저장하고 데이터에는 주소만 저장
+// - 파일은 server/uploads 에, 데이터에는 주소만 저장
 // - socket.io: 새 글 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
@@ -16,8 +16,7 @@ function applyUploadState(btn) {
   btn.title = "";
 }
 
-// 13-1 createElement(input file) + 13-2 onclick: 올리기 버튼
-// 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
+// 13-1 createElement + 13-2 onclick: 올리기 버튼 (숨긴 file 입력)
 // accept: "image/*" 또는 "image/*,audio/*"
 // edit : 사진 편집 창 설정 { title, size }, null 이면 원본 그대로 올림
 // onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
@@ -34,7 +33,6 @@ function uploadBtn(label, accept, edit, onDone) {
   btn.onclick = function () {
     file.click();
   };
-  // [수업외] Promise(수업 외): 고른 파일 업로드 처리
   file.onchange = function () {
     const fl = this.files[0];
     this.value = "";
@@ -116,7 +114,6 @@ function sizeText(bytes) {
     : Math.ceil(bytes / 1024) + "KB";
 }
 
-// [수업외] Promise·fetch(수업 외): 서버 파일 목록 받기
 // [GET] 서버 파일 목록 그리기 (등록은 각 항목 안의 올리기 버튼에서)
 function renderFiles() {
   joinAdminRoom();
@@ -150,7 +147,6 @@ const G_FOOD = 2;
 const G_MUSIC = 3;
 const G_UNUSED = 5;
 
-// 기본문법 배열 map/sort: 파일 목록 정렬
 // 정렬: 묶음별(프로필 → 스토리 → 음식 → 음악 → 취미 → 안 쓰는 파일),
 // 묶음 안에서는 사진 먼저 그다음 음원, 각각 소개 페이지의 위 → 아래 순서.
 // 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음에 모음
@@ -183,7 +179,6 @@ function sortFiles(files) {
     });
 }
 
-// 13-1 createElement/appendChild: 소제목·목록 그리기
 // 목록에 소제목 한 줄 넣기
 function addGroupTitle(ul, text, cls) {
   const li = document.createElement("li");
@@ -216,11 +211,9 @@ function drawFiles() {
   });
 }
 
-// 13-1 createElement(img)/textContent: 파일 한 줄 만들기
 // 파일 1줄: 미리보기 + 정보 + 쓰는 곳 + 삭제
 function fileItem(f) {
   const li = document.createElement("li");
-  li.className = "file-item";
   let preview;
   if (f.kind === "audio") {
     preview = document.createElement("audio");
@@ -253,18 +246,15 @@ function fileItem(f) {
   li.appendChild(info);
 
   // 13-2 onclick + confirm: 삭제 확인
-  // [DELETE] 요청에 따라 비밀번호 검사(인증) 없이 삭제. 버튼은 관리자 화면에만
-  // 있지만 서버가 주인인지 확인하지는 않음
   li.appendChild(
     smallBtn("삭제", "danger", function () {
       const msg = used.length
         ? "쓰고 있는 파일이에요. 삭제하면 그 자리에서도 빠져요. 삭제할까요?"
         : "이 파일을 서버에서 삭제할까요?";
       if (!confirm(msg)) return;
-      // [수업확장] Promise(수업 외) 후 13-1 removeChild/parentElement
       deleteFile(currentId, f.name)
         .then(function () {
-          // [DOM] removeChild + parentElement: 지운 파일 줄만 바로 빼기
+          // 13-1 removeChild·parentElement: 지운 파일 줄만 빼기
           // (실시간 알림으로 목록이 먼저 다시 그려졌으면 이미 빠져 있음)
           if (li.parentElement) li.parentElement.removeChild(li);
           if (shownFiles) {
@@ -291,7 +281,6 @@ function fileItem(f) {
   return li;
 }
 
-// [수업확장] socket.io emit/on(수업) + Promise·classList(수업 외)
 // ---------- socket.io ----------
 // 관리자 화면이 보고 있는 멤버의 방에 들어가기 (마스터가 멤버를 바꾸면 다시)
 function joinAdminRoom() {
@@ -322,7 +311,6 @@ function joinAdminRoom() {
   });
 }
 
-// [수업외] onclick 외 fetch·Promise(수업 외): 방명록 새로 받기
 // "불러오기": 서버에서 방명록만 새로 받아 작업본에 넣기
 $("liveLoad").addEventListener("click", function () {
   if (dirty && !confirm("저장하지 않은 방명록 변경은 사라져요. 불러올까요?")) {
@@ -339,7 +327,6 @@ $("liveLoad").addEventListener("click", function () {
     });
 });
 
-// socket.io자료 emit: 저장 후 소통란에 새로고침 알림
 // 저장이 끝나면 소통란 화면들에 "다시 불러와" 알림 (admin.js 에서 호출)
 // (마스터는 여러 멤버를 한 번에 저장할 수 있어 3명 모두에게 알림)
 function notifyGuestbook() {

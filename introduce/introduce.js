@@ -26,7 +26,6 @@ function renderTimeline() {
   });
 }
 
-// offsetHeight 계산(수업 외): 상단 메뉴 높이만큼 기준선 보정
 // 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
 function stepOffset() {
   const gnb = document.getElementById("gnb").offsetHeight;
@@ -34,8 +33,7 @@ function stepOffset() {
   return gnb + nav + 24;
 }
 
-// 13-1 클래스 탐색 + getBoundingClientRect/classList(수업 외)
-// [BOM] window.scrollY 로 위쪽에 맞춰진 노드까지 활성화
+// 13-1 클래스 탐색: 기준선을 지난 칸까지 활성화
 function updateTimeline() {
   const nodes = document.getElementsByClassName("tl-node");
   const line = window.scrollY + stepOffset() + 40;
@@ -52,9 +50,7 @@ function updateTimeline() {
   }
 }
 
-// 한 칸씩 멈추며 스크롤: 휠·스페이스로 빠르게 내려도
-// 다음 칸(예: 초등학교 → 중학교)에서 멈추고, 그 칸의 이벤트가 열리는 걸 볼 수 있음
-// 타임라인 끝(마지막 칸)을 지나면 평소처럼 자유롭게 스크롤됨
+// 한 칸씩 멈추는 스크롤 (타임라인을 지나면 자유 스크롤)
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
 let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
 
@@ -69,7 +65,6 @@ function lockFor(ms) {
 let lastWheelTime = 0;
 let lastWheelDelta = 0;
 
-// getBoundingClientRect(수업 외): 각 칸의 스크롤 목표 위치 계산
 // 각 칸이 맞춰질 스크롤 위치들
 function stepAnchors() {
   const nodes = document.getElementsByClassName("tl-node");
@@ -105,8 +100,7 @@ function stepTarget(dir) {
   return prev.length ? prev[prev.length - 1] : null;
 }
 
-// 13-3 BOM scrollTo: 목표 칸으로 부드럽게 이동
-// 한 칸 이동 (smooth) 후 잠깐 잠금
+// 13-3 scrollTo: 목표 칸으로 부드럽게 이동한 뒤 잠깐 잠금
 function goStep(target) {
   lockFor(400);
   window.scrollTo({ top: target, behavior: "smooth" });
@@ -114,7 +108,6 @@ function goStep(target) {
 
 function setupStepScroll() {
   // 13-2 wheel 이벤트 + preventDefault: 휠 한 번에 한 칸
-  // wheel: 휠·트랙패드
   window.addEventListener(
     "wheel",
     function (e) {
@@ -156,7 +149,6 @@ let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
 
 // 13-2 new Image(): 좋아하는 것 사진 미리 불러오기
-// new Image() 로 이미지 프리로딩
 function preloadImages() {
   for (const cat in member.favorites) {
     member.favorites[cat].forEach(function (item) {
@@ -169,8 +161,7 @@ function preloadImages() {
   }
 }
 
-// Audio API·localStorage(수업 외): 음악 재생기와 음량 저장
-// 음악 재생기: 카드마다 새로 만들지 않고 하나를 다시 씀
+// Audio·localStorage(수업 외): 재생기 하나를 카드들이 함께 씀
 const player = new Audio();
 player.preload = "metadata"; // 재생 전에도 길이를 알아야 원하는 부분을 고를 수 있음
 
@@ -179,8 +170,7 @@ const VOLUME_KEY = "mtmVolume";
 const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
 player.volume = savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.7;
 
-// 13-2 oninput/onclick 등록 + Audio 음량 제어(수업 외)
-// 음량 조절: 슬라이더(oninput) + 스피커 버튼(음소거 켜고 끄기)
+// 13-2 oninput·onclick: 음량 슬라이더와 음소거 버튼
 function setupVolume() {
   const range = document.getElementById("volumeRange");
   const mute = document.getElementById("muteBtn");
@@ -215,9 +205,7 @@ function timeText(sec) {
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 
-// Audio play/pause·currentTime·ontimeupdate(수업 외): 음악 재생 조작
-// 카드에 음악이 있으면 처음부터·재생 버튼 + 구간 조절 막대 + 음량 조절 붙이기
-// play()/pause(), currentTime(위치 이동), duration(길이), ontimeupdate(진행)
+// 음악이 있는 카드: 처음부터·재생 버튼, 구간 막대, 음량
 function setupFavAudio(src) {
   const box = document.createElement("div");
   box.className = "fav-audio";
@@ -320,7 +308,7 @@ function setupFavorites() {
   for (const tab of tabs) {
     tab.addEventListener("click", function () {
       for (const t of tabs) t.classList.remove("active");
-      this.classList.add("active"); // [DOM] this 로 클릭한 탭 활성화
+      this.classList.add("active");
       currentCat = this.dataset.cat;
       currentIdx = 0;
       renderFav();
@@ -354,8 +342,7 @@ function loadFavImage(src) {
   img.src = src;
 }
 
-// 13-2 click + 13-3 scrollTo, 위치 계산은 수업 외 API
-// 하위 메뉴: 버튼을 누르면 해당 섹션으로 [BOM] scrollTo
+// 13-2 click + 13-3 scrollTo: 하위 메뉴를 누르면 해당 섹션으로
 function setupSubNav() {
   const nav = document.getElementById("subNav");
   const gnbHeight = document.getElementById("gnb").offsetHeight;
@@ -373,8 +360,7 @@ function setupSubNav() {
   }
 }
 
-// 13-1 DOM 생성 + 13-2 onclick·this, 뒤집기는 classList(수업 외)
-// ===== Personal 특징 플립 카드 =====
+// ===== Personal 특징 플립 카드 (13-1 DOM, 13-2 onclick·this) =====
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
   member.deep.forEach(function (d) {
@@ -393,7 +379,6 @@ function renderDeep() {
       escapeHTML(d.backText) +
       "</p></div>" +
       "</div>";
-    // [이벤트] onclick + this: 클릭한 카드만 뒤집기
     card.onclick = function () {
       this.classList.toggle("flipped");
     };

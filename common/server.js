@@ -1,13 +1,11 @@
 // ===== 파일 서버 연결 (사진·음악 업로드, 목록, 삭제, 실시간 알림) =====
 // 글자 데이터는 data.js 가 읽고 써서 서버 JSON 에 저장, 파일은 server 폴더의 Express 서버
-// 웹은 서버 주소(http://localhost:5000)로만 열며, 서버가 꺼져 있으면 연결되지 않는다.
 
-// 13-3 location.origin: 서버 주소 = 지금 열고 있는 주소 (웹은 서버 주소로만 연다)
+// 13-3 location.origin: 서버 주소 = 지금 열고 있는 주소
 function serverUrl() {
   return location.origin;
 }
 
-// [수업외] fetch·FormData(수업 외): 파일 업로드·목록·삭제 요청
 // 서버 대답 처리: 실패면 서버가 보낸 안내 문구로 오류
 function readJSON(res) {
   return res.json().then(function (body) {
@@ -58,9 +56,8 @@ function deleteFile(member, name) {
   ).then(readJSON);
 }
 
-// [수업확장] 13-1 createElement('script') + 13-2 onload + socket.io 연결
-// [DOM] socket.io 클라이언트를 서버에서 받아 붙이기 → Promise<socket>
-// <script> 를 동적으로 만들고 onload / onerror 로 성공 여부 판단
+// 13-1 createElement('script') + 13-2 onload·onerror
+// socket.io 클라이언트를 서버에서 받아 연결 → Promise<socket>
 function connectSocket(room) {
   return new Promise(function (resolve, reject) {
     function start() {

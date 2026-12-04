@@ -114,6 +114,10 @@
   margin-top: 12px;
   visibility: hidden;
 }
+.hero-card:hover .quick-menu,
+.hero-card:focus-within .quick-menu {
+  visibility: visible;
+}
 .quick-menu .pixel-btn {
   padding: 6px 8px;
   font-size: 0.8rem;

@@ -1,4 +1,3 @@
-// [수업확장] jQuery자료 new Date() + 정규식(수업 외): 날짜 쪼개기
 // ===== 작은 달력: 년 / 월 / 일을 따로 고르는 날짜 선택기 =====
 // createDatePicker("2026-12-20", function (value) { ... }) → DOM 요소
 function createDatePicker(initial, onChange) {
@@ -11,11 +10,7 @@ function createDatePicker(initial, onChange) {
   };
   const today = new Date();
   let value = parse(initial) ? initial : "";
-  let view = parse(value) || {
-    y: today.getFullYear(),
-    m: today.getMonth() + 1,
-    d: 0
-  };
+  let view = parse(value) || { y: today.getFullYear(), m: today.getMonth() + 1 };
 
   // 13-1 createElement/appendChild: 달력 버튼·팝업 틀
   const wrap = document.createElement("div");
@@ -32,7 +27,7 @@ function createDatePicker(initial, onChange) {
     btn.textContent = "📅 " + (value || "날짜 선택");
   }
 
-  // jQuery자료 new Date(): 그 달의 날짜 수
+  // new Date(): 그 달의 날짜 수
   function daysIn(y, m) {
     return new Date(y, m, 0).getDate();
   }
@@ -114,13 +109,11 @@ function createDatePicker(initial, onChange) {
     pop.appendChild(grid);
   }
 
-  // [수업확장] 13-2 onclick + stopPropagation, 열고 닫기는 classList(수업 외)
+  // 13-2 onclick + stopPropagation: 열고 닫기
   btn.onclick = function (e) {
     e.stopPropagation();
     const open = pop.classList.contains("hidden");
-    document.querySelectorAll(".dp-pop").forEach(function (p) {
-      p.classList.add("hidden");
-    });
+    closePickers();
     if (open) {
       view = parse(value) || view;
       build();
@@ -134,16 +127,14 @@ function createDatePicker(initial, onChange) {
   label();
   return wrap;
 }
-// [수업확장] 13-2 document click + classList(수업 외): 바깥 누르면 닫기
-document.addEventListener("click", function () {
+// 13-2 click·keydown: 바깥을 누르거나 Esc 면 닫기
+document.addEventListener("click", closePickers);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closePickers();
+});
+
+function closePickers() {
   document.querySelectorAll(".dp-pop").forEach(function (p) {
     p.classList.add("hidden");
   });
-});
-// 13-2 keydown + e.key: Esc 로 달력 닫기
-document.addEventListener("keydown", function (e) {
-  if (e.key === "Escape")
-    document.querySelectorAll(".dp-pop").forEach(function (p) {
-      p.classList.add("hidden");
-    });
-});
+}

@@ -126,8 +126,6 @@ select {
   font-weight: bold;
   color: var(--member);
   margin-right: auto;
-  cursor: pointer;
-  user-select: none;
 }
 .gnb a {
   text-decoration: none;

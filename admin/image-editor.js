@@ -38,7 +38,6 @@ function drawEditor() {
   ctx.drawImage(e.src, e.x, e.y, e.src.width * scale, e.src.height * scale);
   // 3분할 안내선
   ctx.strokeStyle = "rgba(255,255,255,0.35)";
-  ctx.lineWidth = 1;
   for (let i = 1; i < 3; i++) {
     const p = (EDIT_W * i) / 3;
     ctx.beginPath();
@@ -65,7 +64,7 @@ function closeEditor(result) {
   document.getElementById("imgEditor").classList.add("hidden");
   document.removeEventListener("keydown", editorKeys);
   if (result) e.resolve(result);
-  else e.reject({ cancel: true, message: "취소" });
+  else e.reject({ cancel: true });
 }
 
 // 13-2 keydown + e.key: Esc 취소, Enter 적용

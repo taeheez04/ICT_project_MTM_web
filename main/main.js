@@ -1,12 +1,8 @@
 // ===== 인트로 로딩 + 메인 캐릭터 선택 =====
-// 이 파일은 두 개의 화면을 다룹니다.
-//  1) 로딩 화면 (#loading): 게이지가 0~100%까지 차는 화면
-//  2) 멤버 선택 화면 (#main): 캐릭터 카드 3장이 있는 화면
 
-// 로딩이 끝나면 로딩 화면을 숨기고 멤버 선택 화면을 보여 줍니다.
 let loadTimer = null;
 
-// 13-2 이벤트 window.onload: 문서 로딩 완료 후 초기화
+// 13-2 window.onload: 문서 로딩 후 초기화
 window.onload = function () {
   const data = loadData();
   renderCards(data);
@@ -36,7 +32,7 @@ function startLoading() {
 // ----- [전환] -----
 // 13-3 clearInterval + classList(수업 외): 로딩 화면 숨기기
 function showMain() {
-  clearInterval(loadTimer); // [BOM] clearInterval()
+  clearInterval(loadTimer);
   document.getElementById("loading").classList.add("hidden");
   document.getElementById("main").classList.remove("hidden");
 }
@@ -49,8 +45,8 @@ function renderCards(data) {
     const m = data[id];
     const card = document.createElement("div");
     card.className = "hero-card";
+    card.tabIndex = 0; // 키보드로 선택 → 메뉴 표시 (CSS :focus-within)
     card.style.setProperty("--card-color", m.color);
-    // common.js 의 escapeHTML 사용
     card.innerHTML =
       '<div class="avatar">' +
       avatarInner(m) +
@@ -98,17 +94,14 @@ function avatarInner(m) {
 function focusCard(target) {
   const cards = document.getElementsByClassName("hero-card");
   for (const other of cards) {
-    const menu = other.querySelector(".quick-menu");
     if (other === target) {
       other.style.transform = "scale(1.08)";
       other.style.filter = "none";
       other.style.opacity = "1";
-      menu.style.visibility = "visible";
     } else {
       other.style.transform = "scale(0.95)";
       other.style.filter = "blur(3px)";
       other.style.opacity = "0.5";
-      menu.style.visibility = "hidden";
     }
   }
 }
@@ -120,6 +113,5 @@ function clearFocus() {
     other.style.transform = "";
     other.style.filter = "";
     other.style.opacity = "";
-    other.querySelector(".quick-menu").style.visibility = "hidden";
   }
 }
