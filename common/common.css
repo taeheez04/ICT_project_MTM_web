@@ -131,7 +131,7 @@ select {
   text-decoration: none;
   padding: 4px 8px;
 }
-.gnb a:hover,
+.gnb a:not(.logo):hover,
 .gnb a.active {
   background: var(--member);
   color: #000;
