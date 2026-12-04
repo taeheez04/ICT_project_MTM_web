@@ -72,10 +72,6 @@
   color: #555;
   font-size: 0.85rem;
 }
-.biz-year {
-  color: var(--member);
-  font-weight: bold;
-}
 /* [AI] 기간 필터 라디오 */
 .term-filter {
   display: flex;

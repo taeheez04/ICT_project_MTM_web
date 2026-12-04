@@ -11,13 +11,13 @@
   <header id="gnb"></header>
 
   <div class="container">
-    <!-- 섹션 1: 목표 체크리스트 -->
+    <!-- 1: 목표 체크리스트 -->
     <section class="section" id="quest">
       <h2 class="section-title">FUTURE QUEST · 목표 체크리스트</h2>
       <div class="pixel-box quest-box">
         <p>EXP: <span id="expText">0</span>%</p>
         <div class="exp-bar"><div class="exp-fill" id="expFill"></div></div>
-        <!-- [AI] 기간별 보기 (라디오 버튼) -->
+        <!-- 기간별 보기 (라디오 버튼) -->
         <form class="term-filter">
           <label><input type="radio" name="term" value="전체" checked>
             전체</label>
@@ -26,17 +26,14 @@
           <label><input type="radio" name="term" value="장기"> 장기</label>
         </form>
         <ul class="goal-list" id="goalList"></ul>
-        <!-- [AI] 방문자 안내: 달성 체크는 관리자 페이지에서만 -->
-        <p class="muted goal-hint">🔒 달성 체크는 관리자만 할 수 있어요</p>
       </div>
     </section>
 
-    <!-- 섹션 2: 10년 후 -->
+    <!-- 2: 10년 후 -->
     <section class="section" id="vision">
-      <h2 class="section-title">10-YEAR VISION · 10년 후 나의 미래</h2>
+      <h2 class="section-title">10-YEAR VISION · 10년 후 명함</h2>
       <div class="card-wrap">
         <div class="biz-card" id="bizCard">
-          <p class="biz-year" id="bizYear">2036</p>
           <h3 id="bizName"></h3>
           <p id="bizJob"></p>
           <p class="muted" id="bizLocation"></p>

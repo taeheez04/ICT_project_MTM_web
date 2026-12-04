@@ -90,7 +90,6 @@ function applyTermFilter() {
 
 // [수업적용] 13-1 getElementById + textContent: 명함 정보 채우기
 // ---------- 2. 10년 후 명함 ----------
-// [AI] 명함은 2036년 한 장
 function renderCard() {
   const card = member.futureVision.businessCard;
   document.getElementById("bizName").textContent = member.name;
@@ -108,7 +107,7 @@ function renderLetter() {
 
 // ---------- 3. 명함 저장하기 ----------
 // [AI] 명함을 <canvas> 에 그려서 PNG 파일로 내 컴퓨터에 저장
-// (화면의 명함과 같은 모양: 연도·이름·직업·위치·하루 일과)
+// (화면의 명함과 같은 모양: 이름·직업·위치·하루 일과)
 
 // [수업외] Canvas measureText(수업 외): 명함 글자 줄바꿈 계산
 // 글자를 칸 너비에 맞춰 줄 나누기 (한글은 글자 단위로 끊음)
@@ -137,7 +136,6 @@ function drawCardCanvas() {
   const MARGIN = 16; // 그림 바깥 여백 (그림자 포함)
   const FONT = "Galmuri11, Galmuri9, monospace";
   const rows = [
-    { text: "2036", font: "bold 16px " + FONT, color: member.color, lh: 26 },
     { text: member.name, font: "bold 21px " + FONT, color: "#000", lh: 34 },
     { text: c.job, font: "16px " + FONT, color: "#000", lh: 26 },
     { text: "📍 " + c.location, font: "14px " + FONT, color: "#555", lh: 24 },
