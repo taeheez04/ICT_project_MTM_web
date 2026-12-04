@@ -206,10 +206,10 @@
             내 설정을 zip 1개로 내려받아요. 글자는
             <code>data/content.json</code>, 사진·음악은
             <code>uploads/</code> 폴더에 담기고 JSON 에는 파일 경로만 들어
-            있어요. 방명록·비밀번호는 빼요. 가져올 때는 JSON 과 uploads 파일이
+            있어요. 방명록·비밀번호는 빼요. 본인 비밀번호로 들어오면 내 내용만, 마스터로 들어오면 전체 3명(방명록 포함)을 다뤄요. 가져올 때는 JSON 과 uploads 파일이
             둘 다 들어 있는 zip 이어야 복구돼요.
           </p>
-          <div class="row">
+          <div class="row" id="backupMemberRow">
             <button class="pixel-btn" id="exportBtn" type="button">
               내보내기 (.zip)
             </button>
@@ -220,10 +220,10 @@
           </div>
           <div class="row hidden" id="backupAllRow">
             <button class="pixel-btn" id="exportAllBtn" type="button">
-              마스터: 전체 3명 내보내기 (.zip, 방명록 포함)
+              전체 3명 내보내기 (.zip, 방명록 포함)
             </button>
             <label class="small"
-              >마스터: 전체 가져오기 (.zip)
+              >전체 3명 가져오기 (.zip)
               <input type="file" id="importAllFile" accept=".zip,application/zip" />
             </label>
           </div>

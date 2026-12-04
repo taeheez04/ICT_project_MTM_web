@@ -171,7 +171,7 @@ function mergeNewPosts() {
 // ---------- 6. 백업 내보내기 / 가져오기 ----------
 // 서버가 zip 1개로 묶어 줌: data/content.json(글자, 사진·음악은 경로만) + uploads/(파일)
 // 내보내기: 방명록·비밀번호·id 는 빼고 '내가 쓴 내용'만. 가져오기: JSON 과 uploads 가 둘 다 있어야 복구.
-// 마스터는 전체 3명(방명록 포함)도 내보내고 가져올 수 있음.
+// 본인 비밀번호로 들어가면 내 내용만, 마스터로 들어가면 전체 3명(방명록 포함).
 
 function backupMsg(text) {
   $("srvBackupMsg").textContent = text;
@@ -334,6 +334,8 @@ function renderMore() {
   renderLetterEdit();
   // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
+  // 본인 비밀번호: 내 내용만 / 마스터: 전체 3명 (서버도 같은 규칙으로 검사)
+  $("backupMemberRow").classList.toggle("hidden", isMaster);
   $("backupAllRow").classList.toggle("hidden", !isMaster);
 }
 

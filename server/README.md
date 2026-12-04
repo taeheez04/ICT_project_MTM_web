@@ -59,7 +59,7 @@ npm start        # → http://localhost:5000
 | GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |
 | PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
 | GET | `/uploads/1/...` | 파일 자체 | express.static |
-| GET | `/api/backup?member=1` | 백업 zip (`data/content.json` + `uploads/…`). member 생략 = 전체(마스터만). 헤더 `x-password` | `req.query` |
+| GET | `/api/backup?member=1` | 백업 zip (`data/content.json` + `uploads/…`). member 지정 = 그 멤버 본인 비밀번호만, 생략 = 전체 3명(마스터만). 헤더 `x-password` | `req.query` |
 | POST | `/api/restore?member=1` | 복구: 본문이 백업 zip. JSON 과 uploads 파일이 둘 다 있어야 함 | express.raw |
 
 - 업로드는 **페이지 주인 비밀번호(1111/2222/3333)** 와 **마스터(0000, 모든 페이지)** 가 통과합니다.
@@ -74,8 +74,8 @@ npm start        # → http://localhost:5000
 
 - 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다
   (글자 저장 때 `data:…base64` 가 섞여 있으면 서버가 파일로 빼내 경로로 바꿉니다).
-- 관리자의 "백업 · 내보내기 / 가져오기" 가 이 zip 을 씁니다. 멤버 본인은 자기 내용(방명록·비밀번호 제외),
-  마스터(0000)는 전체 3명(방명록 포함)도 내보내고 가져올 수 있습니다. 멤버 가져오기는 방명록을 그대로 둡니다.
+- 관리자의 "백업 · 내보내기 / 가져오기" 가 이 zip 을 씁니다. 본인 비밀번호로 들어가면 자기 내용만(방명록·비밀번호 제외),
+  마스터(0000)로 들어가면 전체 3명(방명록 포함)만 내보내고 가져옵니다. 서버도 같은 규칙으로 검사합니다(마스터는 멤버 단위 요청 거절). 멤버 가져오기는 방명록을 그대로 둡니다.
 - 복구는 zip 에 `data/content.json` 이 있고 **JSON 이 가리키는 파일이 `uploads/` 에 모두 있어야** 진행됩니다.
   하나라도 없으면 400 으로 거절하고 서버 파일은 그대로 둡니다. 예전 `mtmData.json` 은 처음 실행 때 `content.json` 으로 이름이 바뀝니다.
 

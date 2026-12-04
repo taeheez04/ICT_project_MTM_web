@@ -48,6 +48,7 @@ const members = createMembers(path.join(__dirname, ".."));
 check("주인 비밀번호 확인", members.checkOwner("1", "1111") === true);
 check("다른 멤버 비밀번호 거절", members.checkOwner("1", "2222") === false);
 check("마스터 비밀번호 허용(모든 권한)", members.checkOwner("1", "0000") === true);
+check("checkSelf: 본인만 통과, 마스터 거절", members.checkSelf("1", "1111") === true && members.checkSelf("1", "0000") === false && members.checkSelf("1", "2222") === false);
 check("마스터는 다른 멤버 페이지도 허용", members.checkOwner("3", "0000") === true);
 check("빈 비밀번호 거절", members.checkOwner("1", "") === false);
 check("없는 멤버 거절", members.checkOwner("9", "0000") === false);

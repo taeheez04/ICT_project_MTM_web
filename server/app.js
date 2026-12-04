@@ -194,8 +194,8 @@ app.delete("/api/files/:member/:name", function (req, res) {
   res.json({ deleted: req.params.name });
 });
 
-// 백업·복구: 헤더 x-password(페이지 주인 또는 마스터 비밀번호)
-// ?member=1 → 그 멤버 1명, member 생략 → 전체(마스터만)
+// 백업·복구: 헤더 x-password
+// ?member=1 → 그 멤버 1명(본인 비밀번호만), member 생략 → 전체 3명(마스터만)
 function backupAuth(req, res) {
   const member = req.query.member ? String(req.query.member) : "";
   const pw = req.get("x-password");
@@ -203,11 +203,12 @@ function backupAuth(req, res) {
     res.status(400).json({ error: "member=1~3 이어야 해요." });
     return null;
   }
-  const ok = member ? members.checkOwner(member, pw) : members.checkMaster(pw);
+  // 멤버 번호가 있으면 그 멤버 본인만, 없으면(전체 3명) 마스터만
+  const ok = member ? members.checkSelf(member, pw) : members.checkMaster(pw);
   if (!ok) {
     res.status(403).json({
       error: member
-        ? "페이지 주인(또는 마스터) 비밀번호가 맞지 않아요."
+        ? "이 멤버 본인 비밀번호만 쓸 수 있어요. (마스터는 전체 백업을 쓰세요)"
         : "전체 백업은 마스터 비밀번호가 필요해요."
     });
     return null;
