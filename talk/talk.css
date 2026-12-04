@@ -22,12 +22,6 @@
   justify-content: space-between;
   align-items: center;
 }
-.warn {
-  color: var(--danger);
-  font-size: 0.85rem;
-  min-height: 1.2em;
-}
-
 .comment-list {
   list-style: none;
   margin-top: 24px;
@@ -76,7 +70,7 @@
   color: var(--member);
 }
 
-/* [AI] 후기 승인 안내, 대기 표시, 답글 접기 */
+/* [AI] 글 수락 안내, 대기 표시, 답글 접기 */
 .greeting {
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -95,12 +89,6 @@
 .comment.pending {
   border-style: dashed;
   opacity: 0.75;
-}
-.pending-badge {
-  border: 2px solid var(--member);
-  color: var(--member);
-  padding: 0 6px;
-  font-size: 0.7rem;
 }
 .list-hint {
   margin-top: 20px;

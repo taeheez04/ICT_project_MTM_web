@@ -88,7 +88,7 @@ app.get("/api/data/:id", function (req, res) {
   res.json(dataStore.member(req.params.id));
 });
 
-// [PUT] 멤버 1명 통째로 저장 (관리자 저장, 방문자 후기 등록)
+// [PUT] 멤버 1명 통째로 저장 (관리자 저장, 방문자 글 등록)
 app.put("/api/data/:id", function (req, res) {
   if (!dataStore.saveMember(req.params.id, req.body)) {
     return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
@@ -148,7 +148,8 @@ app.post("/api/files/upload", upload.single("file"), function (req, res) {
   saveFile(res, b.member, b.password, req.file.mimetype, req.file.buffer);
 });
 
-// [DELETE] 삭제 — 페이지 주인이 관리자 화면에서만 누름 (요청에 따라 비밀번호 검사 없음)
+// [DELETE] 삭제 — 요청에 따라 인증 없음. 삭제 버튼은 관리자 화면에만 있지만
+// 서버가 요청한 사람이 주인인지 확인하지는 않음
 app.delete("/api/files/:member/:name", function (req, res) {
   const ok = store.remove(req.params.member, req.params.name);
   if (!ok) return res.status(404).json({ error: "파일이 없어요." });
@@ -196,7 +197,7 @@ io.on("connection", function (socket) {
     if (ROOMS.includes(room)) socket.join(room);
   });
 
-  // 방문자가 후기를 남김 → 그 페이지 주인의 관리자 화면에 "새 후기" 알림
+  // 방문자가 글을 남김 → 그 페이지 주인의 관리자 화면에 "새 글" 알림
   socket.on("guestbook:new", function (data) {
     const m = memberOf(data);
     if (m) io.to("admin-" + m).emit("guestbook:pending", { member: m });

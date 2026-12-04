@@ -1,12 +1,13 @@
-// ===== [AI] 관리자: 파일 서버 + 후기 실시간 알림 =====
+// ===== [AI] 관리자: 파일 서버 + 새 글 실시간 알림 =====
 // - 사진·음악 업로드는 페이지 주인 계정과 마스터(0000)
-// - 서버가 켜져 있으면 server/uploads 에 저장하고 base 에는 주소만 저장
+// - 서버가 켜져 있으면 server/uploads 에 저장하고 데이터에는 주소만 저장
 // - 서버가 닫혀 있으면 모든 '사진·자료 올리기' 버튼을 503 표시로 막음
-// - socket.io: 새 후기 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
+// - socket.io: 새 글 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
 let adminSocket = null;
 let joinedRoom = "";
+let adminConnecting = false; // 연결 중에 또 만들지 않게
 let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
 let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
@@ -170,7 +171,7 @@ function renderFiles() {
     if (!on) {
       note.textContent = onServerPage()
         ? CLOSED_HELP
-        : "⚠ 파일 등록은 서버를 켜고 " +
+        : "⚠ 파일 올리기는 서버를 켜고 " +
           MTM_SERVER +
           "/admin/hideonweb.html 로 열어야 할 수 있어요. (503)";
       return;
@@ -302,7 +303,8 @@ function fileItem(f) {
       : "");
   li.appendChild(info);
 
-  // [DELETE] 요청에 따라 비밀번호 검사 없이 삭제 (주인 화면에서만 보임)
+  // [DELETE] 요청에 따라 비밀번호 검사(인증) 없이 삭제. 버튼은 관리자 화면에만
+  // 있지만 서버가 주인인지 확인하지는 않음
   li.appendChild(
     smallBtn("삭제", "danger", function () {
       const msg = used.length
@@ -325,9 +327,10 @@ function fileItem(f) {
             });
             markDirty(); // 주소를 비웠으니 저장 필요
             setStatus("파일을 지웠어요. 저장을 눌러 반영하세요.", "");
+            renderAll(); // 프로필·좋아하는 것 화면도 갱신
+          } else {
+            drawFiles(); // 빈 묶음의 소제목 정리
           }
-          if (used.length) renderAll(); // 프로필·좋아하는 것 화면도 갱신
-          else drawFiles(); // 빈 묶음의 소제목 정리
         })
         .catch(function (err) {
           alert("삭제하지 못했어요: " + err.message);
@@ -348,11 +351,17 @@ function joinAdminRoom() {
     adminSocket.emit("join", { room: room });
     return;
   }
+  if (adminConnecting) return; // 연결되면 마지막으로 고른 방에 들어감
+  adminConnecting = true;
   connectSocket(room).then(function (s) {
-    if (!s) return;
+    adminConnecting = false;
+    if (!s) {
+      joinedRoom = ""; // 실패하면 다음에 다시 시도
+      return;
+    }
     adminSocket = s;
     if (joinedRoom !== room) s.emit("join", { room: joinedRoom });
-    // 서버 emit("guestbook:pending") → 여기 on: 새 후기 도착 표시
+    // 서버 emit("guestbook:pending") → 여기 on: 새 글 도착 표시
     s.on("guestbook:pending", function (d) {
       if (String(d.member) === String(currentId)) {
         $("liveBanner").classList.remove("hidden");

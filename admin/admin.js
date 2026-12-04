@@ -54,7 +54,7 @@ $("loginForm").onsubmit = function (e) {
     failCount++; // [AI] 실패 횟수 세기 → 3번이면 잠금 (admin-more.js)
     $("pwInput").value = "";
     if (failCount >= 3) return lockLogin();
-    $("loginWarn").textContent = "비밀번호가 틀렸습니다. (" + failCount + "/3)";
+    $("loginWarn").textContent = "비밀번호가 틀렸어요. (" + failCount + "/3)";
     return;
   }
   failCount = 0;
@@ -192,7 +192,7 @@ function renderProfile() {
     markDirty();
   };
 
-  // [AI] 후기 인사 문구 (소통란 맨 위에 표시)
+  // [AI] 소통란 인사 문구 (소통란 맨 위에 표시)
   const greeting = $("greetingInput");
   greeting.value = m.greeting || "";
   greeting.oninput = function () {
@@ -295,7 +295,7 @@ function renderStory() {
         s.img = up.url;
         markDirty();
         renderStory();
-      }),
+      })
     );
     if (s.img)
       act.appendChild(
@@ -303,7 +303,7 @@ function renderStory() {
           s.img = "";
           markDirty();
           renderStory();
-        }),
+        })
       );
     // [AI] 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
     // ▲ ▼ 삭제는 한 묶음으로 줄의 오른쪽 끝에 붙임
@@ -311,7 +311,7 @@ function renderStory() {
     end.className = "item-end";
     [
       ["▲", -1, "위로"],
-      ["▼", 1, "아래로"],
+      ["▼", 1, "아래로"]
     ].forEach(function (move) {
       const b = smallBtn(move[0], "move-btn", function () {
         moveStory(i, move[1]);
@@ -327,7 +327,7 @@ function renderStory() {
         list.splice(i, 1);
         markDirty();
         renderStory();
-      }),
+      })
     );
     act.appendChild(end);
     item.appendChild(act);
@@ -410,7 +410,7 @@ function renderFavorites() {
           f.noDefault = false;
           markDirty();
           renderFavorites();
-        }),
+        })
       );
       if (f.img || f.audio)
         act.appendChild(
@@ -420,14 +420,14 @@ function renderFavorites() {
             f.audio = ""; // [AI] 음악도 함께 빼기 (서버 파일은 '내 파일'에서 삭제)
             markDirty();
             renderFavorites();
-          }),
+          })
         );
       act.appendChild(
         smallBtn("삭제", "danger", function () {
           favs[cat].splice(i, 1);
           markDirty();
           renderFavorites();
-        }),
+        })
       );
       item.appendChild(act);
       list.appendChild(item);
@@ -438,14 +438,14 @@ function renderFavorites() {
         favs[cat].push({ title: "새 항목", desc: "", img: "", audio: "" });
         markDirty();
         renderFavorites();
-      }),
+      })
     );
     box.appendChild(group);
   });
   drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
 }
 
-// ---------- Introduce: Deep 카드 ----------
+// ---------- Introduce: Personal 특징 카드 ----------
 function renderDeep() {
   const box = $("deepEdit");
   box.innerHTML = "";
@@ -468,7 +468,7 @@ function renderDeep() {
         list.splice(i, 1);
         markDirty();
         renderDeep();
-      }),
+      })
     );
     item.appendChild(act);
     box.appendChild(item);
@@ -479,7 +479,7 @@ function renderDeep() {
       frontTitle: "새 카드",
       frontText: "",
       backTitle: "",
-      backText: "",
+      backText: ""
     });
     markDirty();
     renderDeep();
@@ -522,7 +522,7 @@ function renderGoals() {
       createDatePicker(g.targetDate, function (v) {
         g.targetDate = v;
         markDirty();
-      }),
+      })
     );
     li.appendChild(
       smallBtn("삭제", "danger", function () {
@@ -531,7 +531,7 @@ function renderGoals() {
         });
         markDirty();
         renderGoals();
-      }),
+      })
     );
     ul.appendChild(li);
   });
@@ -542,7 +542,7 @@ function renderGoals() {
   slot.appendChild(
     createDatePicker("", function (v) {
       newGoalDate = v;
-    }),
+    })
   );
 }
 
@@ -554,23 +554,24 @@ $("goalAdd").addEventListener("click", function () {
     term: $("goalTerm").value,
     text: text,
     targetDate: newGoalDate,
-    checked: false,
+    checked: false
   });
   $("goalText").value = "";
   markDirty();
   renderGoals();
 });
 
-// ---------- 방명록: 대댓글 / 삭제 ----------
+// ---------- 방명록: 답글 / 삭제 ----------
 function renderComments() {
   const ul = $("commentAdminList");
   ul.innerHTML = "";
   const m = data[currentId];
+  rememberPosts(); // 화면에서 본 글 (admin-more.js)
   if (!m.guestbook.length) {
     ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
     return;
   }
-  // [AI] 승인 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
+  // [AI] 수락 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
   const waiting = m.guestbook.filter(function (c) {
     return c.status === "pending";
   });
@@ -580,14 +581,14 @@ function renderComments() {
   const ordered = waiting.concat(
     m.guestbook.filter(function (c) {
       return c.status !== "pending";
-    }),
+    })
   );
   ordered.forEach(function (c) {
     const li = document.createElement("li");
     if (c.status === "pending") li.className = "pending";
     li.innerHTML =
       (c.status === "pending"
-        ? "<span class='pending-badge'>승인 대기</span> "
+        ? '<span class="pending-badge">수락 대기</span> '
         : "") +
       "<span><b>" +
       escapeHTML(c.nickname) +
@@ -601,31 +602,31 @@ function renderComments() {
       ")</small></span>";
     li.appendChild(replyList(c)); // [AI] 답글 개별 삭제 (admin-more.js)
 
-    // [AI] 쇼핑몰 후기처럼: 수락하면 게시, 거절하면 삭제
+    // [AI] 쇼핑몰 후기 게시판처럼: 수락하면 게시, 거절하면 삭제
     if (c.status === "pending") {
       li.appendChild(
         smallBtn("수락", "", function () {
           c.status = "approved";
           markDirty();
           renderComments();
-        }),
+        })
       );
       li.appendChild(
         smallBtn("거절", "danger", function () {
-          if (!confirm("이 후기를 거절할까요? (저장하면 삭제돼요)")) return;
+          if (!confirm("이 글을 거절할까요? (저장하면 삭제돼요)")) return;
           m.guestbook = m.guestbook.filter(function (x) {
             return x.id !== c.id;
           });
           markDirty();
           renderComments();
-        }),
+        })
       );
       ul.appendChild(li);
-      return; // 승인 전 글에는 답글·숨기기 버튼을 두지 않음
+      return; // 수락 전 글에는 답글·숨기기 버튼을 두지 않음
     }
 
     const replyInput = document.createElement("input");
-    replyInput.placeholder = "대댓글";
+    replyInput.placeholder = "답글";
     li.appendChild(replyInput);
     li.appendChild(
       smallBtn("답글", "", function () {
@@ -634,11 +635,11 @@ function renderComments() {
         c.replies.push({
           author: m.name,
           content: v,
-          createdAt: new Date().toLocaleString(),
+          createdAt: nowString()
         });
         markDirty();
         renderComments();
-      }),
+      })
     );
     // [AI] 숨기기/보이기 (숨긴 글은 소통란에서 내용이 가려짐)
     li.appendChild(
@@ -646,17 +647,17 @@ function renderComments() {
         c.isHidden = !c.isHidden;
         markDirty();
         renderComments();
-      }),
+      })
     );
     li.appendChild(
       smallBtn("삭제", "danger", function () {
-        if (!confirm("이 댓글을 삭제할까요? (저장하면 영구 삭제)")) return;
+        if (!confirm("이 글을 삭제할까요? (저장하면 영구 삭제)")) return;
         m.guestbook = m.guestbook.filter(function (x) {
           return x.id !== c.id;
         });
         markDirty();
         renderComments();
-      }),
+      })
     );
     ul.appendChild(li);
   });
@@ -664,38 +665,45 @@ function renderComments() {
 
 // ---------- 저장 / 초기화 ----------
 $("saveBtn").addEventListener("click", function () {
-  const m = data[currentId];
-  m.oneLineIntro = sanitize(m.oneLineIntro);
-  m.greeting = sanitize(m.greeting || "");
-  if (!m.oneLineIntro) {
-    setStatus("한 줄 소개를 입력하세요.", "err");
-    return;
-  }
-  const extraErr = validateMore(); // [AI] 이름·연락처 검사
-  if (extraErr) {
-    setStatus(extraErr, "err");
-    return;
+  // 마스터는 여러 멤버를 고칠 수 있으니 3명 모두 검사
+  for (const id of isMaster ? ["1", "2", "3"] : [currentId]) {
+    const m = data[id];
+    m.oneLineIntro = sanitize(m.oneLineIntro);
+    m.greeting = sanitize(m.greeting || "");
+    const err = !m.oneLineIntro
+      ? "한 줄 소개를 입력하세요."
+      : validateMore(m); // [AI] 이름·연락처 검사
+    if (err) {
+      setStatus(id === currentId ? err : m.name + ": " + err, "err");
+      return;
+    }
   }
   const btn = this;
   btn.disabled = true;
   setStatus("저장 중…", "");
-  saveData(data)
+  let added = 0;
+  mergeNewPosts() // 그사이 들어온 방문자 글이 덮이지 않게 (admin-more.js)
+    .then(function (count) {
+      added = count;
+      return saveData(data);
+    })
     .then(function (r) {
       dirty = false;
       btn.classList.remove("dirty");
       notifyGuestbook(); // [AI] 소통란 화면들에 실시간 반영 (admin-files.js)
       setStatus(
-        r.remote
+        (r.remote
           ? "저장했어요. 모든 방문자에게 반영돼요."
-          : "이 브라우저에 저장했어요.",
-        "ok",
+          : "이 브라우저에 저장했어요.") +
+          (added ? " 새 글 " + added + "건이 수락 대기에 있어요." : ""),
+        "ok"
       );
     })
     .catch(function (err) {
       // 로컬 저장은 이미 끝난 상태. 서버만 실패한 경우를 알려줌
       setStatus(
         "저장하지 못했어요 (" + err.message + "). 다시 눌러 주세요.",
-        "err",
+        "err"
       );
     })
     .then(function () {

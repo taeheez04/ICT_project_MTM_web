@@ -17,6 +17,25 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
+// 지금 시각 "YYYY-MM-DD HH:MM" (방명록 글·답글 작성 시각)
+function nowString() {
+  const d = new Date();
+  const p = function (n) {
+    return String(n).padStart(2, "0");
+  };
+  return (
+    d.getFullYear() +
+    "-" +
+    p(d.getMonth() + 1) +
+    "-" +
+    p(d.getDate()) +
+    " " +
+    p(d.getHours()) +
+    ":" +
+    p(d.getMinutes())
+  );
+}
+
 // 상단 GNB 렌더링 (current: 현재 메뉴 이름)
 function renderHeader(member, current) {
   const id = member.id;
@@ -109,7 +128,8 @@ function initPage(current) {
   const data = loadData();
   const member = data[getMemberId()];
   document.documentElement.style.setProperty("--member", member.color);
-  document.title = "MTM · " + member.name + " · " + current;
+  const label = current.charAt(0).toUpperCase() + current.slice(1);
+  document.title = "MTM · " + member.name + " · " + label;
   renderHeader(member, current);
   renderFooter(member);
   setupTopButton();
@@ -124,11 +144,8 @@ function safeImageSrc(src) {
     : "";
 }
 
-// [AI] 화면에 쓸 이미지 주소 고르기
-// - 업로드한 사진(data:image), http(s) 주소, 폴더 안 상대 경로(../common/img/a.jpg)
-//   만 허용하고 javascript: 같은 위험한 주소는 빈 값으로
 // [AI] 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
-// base 에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (다른 컴퓨터에서 열어도
+// 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (다른 컴퓨터에서 열어도
 // 그 컴퓨터가 접속한 서버 주소가 붙도록). 예전에 저장된
 // "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
 function serverFileSrc(src) {
@@ -156,6 +173,9 @@ function audioSrc(src) {
   return "";
 }
 
+// [AI] 화면에 쓸 이미지 주소 고르기
+// - 업로드한 사진(data:image), http(s) 주소, 폴더 안 상대 경로(../폴더/a.jpg)
+//   만 허용하고 javascript: 같은 위험한 주소는 빈 값으로
 function imageSrc(src) {
   if (safeImageSrc(src)) return src;
   if (typeof src !== "string") return "";

@@ -22,7 +22,7 @@ function startLoading() {
   loadTimer = setInterval(function () {
     percent += 5;
     fill.style.width = percent + "%";
-    label.innerHTML = percent;
+    label.textContent = percent;
     if (percent >= 100) showMain();
   }, 100);
 }
@@ -41,7 +41,7 @@ function renderCards(data) {
     const card = document.createElement("div");
     card.className = "hero-card";
     card.style.setProperty("--card-color", m.color);
-    // [AI] escapeChar 대신 common.js 의 escapeHTML 로 통일
+    // [AI] common.js 의 escapeHTML 사용
     card.innerHTML =
       '<div class="avatar">' +
       avatarInner(m) +
@@ -55,13 +55,13 @@ function renderCards(data) {
       '<div class="quick-menu">' +
       '<a class="pixel-btn" href="../introduce/introduce.html?id=' +
       id +
-      '">Intro</a>' +
+      '">Introduce</a>' +
       '<a class="pixel-btn" href="../future/future.html?id=' +
       id +
       '">Future</a>' +
       '<a class="pixel-btn" href="../talk/talk.html?id=' +
       id +
-      '">Guestbook</a>' +
+      '">Talk</a>' +
       "</div>";
     row.appendChild(card);
   }
@@ -89,7 +89,7 @@ function renderCards(data) {
 }
 
 // [AI] 호버·클릭이 같이 쓰도록 기존 호버 코드를 함수로 분리
-// 프로필 사진이 있으면 사진, 없으면 이름 첫 글자 (main 브랜치에서 합침)
+// 프로필 사진이 있으면 사진, 없으면 이름 첫 글자
 function avatarInner(m) {
   const src = imageSrc(m.avatar);
   return src

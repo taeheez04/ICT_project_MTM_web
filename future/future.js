@@ -1,6 +1,5 @@
 // ===== 미래 설계: 체크리스트 EXP, D-Day, 10년 후 명함 =====
 const page = initPage("future");
-const data = page.data;
 const member = page.member;
 
 // ---------- 1. 목표 체크리스트 ----------
@@ -26,7 +25,7 @@ function updateExp() {
     if (b.checked) checked++;
   }
   const percent = total ? Math.round((checked / total) * 100) : 0;
-  document.getElementById("expText").innerHTML = percent;
+  document.getElementById("expText").textContent = percent;
   document.getElementById("expFill").style.width = percent + "%";
 }
 
@@ -88,13 +87,10 @@ function applyTermFilter() {
 // [AI] 명함은 2036년 한 장
 function renderCard() {
   const card = member.futureVision.businessCard;
-  document.getElementById("bizYear").innerHTML = "2036";
-  document.getElementById("bizName").innerHTML = escapeHTML(member.name);
-  document.getElementById("bizJob").innerHTML = escapeHTML(card.job);
-  document.getElementById("bizLocation").innerHTML =
-    "📍 " + escapeHTML(card.location);
-  document.getElementById("bizRoutine").innerHTML =
-    "⏰ " + escapeHTML(card.routine);
+  document.getElementById("bizName").textContent = member.name;
+  document.getElementById("bizJob").textContent = card.job;
+  document.getElementById("bizLocation").textContent = "📍 " + card.location;
+  document.getElementById("bizRoutine").textContent = "⏰ " + card.routine;
 }
 
 // [AI] 편지는 명함 그리기와 따로 처리 (명함이 바뀌어도 편지는 영향 없음)

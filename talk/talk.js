@@ -10,7 +10,7 @@ const LAST_POST_KEY = "mtmLastPost";
 let lastPostTime = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
 let cooldownTimer = null;
 
-// [AI] 내가 쓴 글 id 목록 → 승인 전이라도 '내 글'은 대기 중으로 보여 줌
+// [AI] 내가 쓴 글 id 목록 → 수락 전이라도 '내 글'은 대기 중으로 보여 줌
 const MY_POSTS_KEY = "mtmMyPosts";
 let myPosts = [];
 try {
@@ -36,24 +36,6 @@ function renderGreeting() {
 }
 renderGreeting();
 
-function nowString() {
-  const d = new Date();
-  const p = function (n) {
-    return String(n).padStart(2, "0");
-  };
-  return (
-    d.getFullYear() +
-    "-" +
-    p(d.getMonth() + 1) +
-    "-" +
-    p(d.getDate()) +
-    " " +
-    p(d.getHours()) +
-    ":" +
-    p(d.getMinutes())
-  );
-}
-
 // 금칙어 필터: 포함되면 *** 로 치환
 function filterBadWords(text) {
   let result = text;
@@ -63,11 +45,11 @@ function filterBadWords(text) {
   return result;
 }
 
-// [DOM] createElement / appendChild 로 댓글 렌더링
+// [DOM] createElement / appendChild 로 방명록 렌더링
 function renderComments() {
   const list = document.getElementById("commentList");
   list.innerHTML = "";
-  // [AI] 승인된 글 + (승인 전인) 내가 쓴 글만 보여 줌 (배열 filter)
+  // [AI] 수락된 글 + (수락 전인) 내가 쓴 글만 보여 줌 (배열 filter)
   const shown = member.guestbook.filter(function (c) {
     return c.status !== "pending" || myPosts.includes(c.id);
   });
@@ -92,17 +74,17 @@ function renderComments() {
         escapeHTML(c.createdAt) +
         "</span>";
 
-      // [AI] 승인 전 내 글: '승인 대기' 표시
+      // [AI] 수락 전 내 글: '수락 대기' 표시
       if (pending) {
         const badge = document.createElement("span");
         badge.className = "pending-badge";
-        badge.textContent = "승인 대기 · 나만 보여요";
+        badge.textContent = "수락 대기 · 나만 보여요";
         head.appendChild(badge);
       }
 
       const body = document.createElement("p");
       body.className = "comment-body" + (c.isHidden ? " hidden-msg" : "");
-      body.textContent = c.isHidden ? "숨겨진 메시지입니다." : c.content;
+      body.textContent = c.isHidden ? "숨겨진 메시지예요." : c.content;
 
       li.appendChild(head);
       li.appendChild(body);
@@ -127,7 +109,7 @@ function renderComments() {
         });
         li.appendChild(ul);
 
-        // [AI] [이벤트] 댓글(li) 클릭 시 답글 접기/펼치기
+        // [AI] [이벤트] 글(li) 클릭 시 답글 접기/펼치기
         li.addEventListener("click", function () {
           ul.classList.toggle("closed");
         });
@@ -152,7 +134,7 @@ contentInput.onkeyup = function () {
 nickInput.onblur = function () {
   nickWarn.textContent =
     this.value.trim() === ""
-      ? "⚠ 닉네임을 입력해야 댓글을 남길 수 있어요."
+      ? "⚠ 닉네임을 입력해야 글을 남길 수 있어요."
       : "";
 };
 
@@ -186,7 +168,7 @@ form.onsubmit = function (e) {
   const content = contentInput.value;
 
   if (nick === "") {
-    nickWarn.textContent = "⚠ 닉네임을 입력해야 댓글을 남길 수 있어요.";
+    nickWarn.textContent = "⚠ 닉네임을 입력해야 글을 남길 수 있어요.";
     nickInput.focus(); // 포커스 강제 이동
     return;
   }

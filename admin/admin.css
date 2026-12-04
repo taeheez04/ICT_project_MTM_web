@@ -13,11 +13,6 @@
   gap: 12px;
   width: min(340px, 100%);
 }
-.warn {
-  color: var(--danger);
-  font-size: 0.85rem;
-  min-height: 1.2em;
-}
 
 input,
 select {
@@ -51,12 +46,6 @@ select {
   padding: 10px 14px;
   margin-bottom: 24px;
 }
-.page-title small {
-  display: inline-block;
-  margin-left: 8px;
-  font-size: 0.8rem;
-  font-weight: normal;
-}
 .admin-sec {
   padding: 16px;
   margin-bottom: 56px;
@@ -66,9 +55,6 @@ select {
 }
 .sec-desc {
   margin-bottom: 12px;
-}
-.savebar {
-  margin-top: 48px;
 }
 .admin-sec h3 {
   color: var(--member);
@@ -322,6 +308,7 @@ textarea {
 
 /* ----- 하단 저장 바 ----- */
 .savebar {
+  margin-top: 48px;
   display: flex;
   gap: 12px;
   align-items: center;
@@ -435,7 +422,7 @@ textarea:focus-visible {
   color: var(--danger);
 }
 
-/* [AI] 파일 서버 · 후기 승인 */
+/* [AI] 파일 서버 · 글 수락 */
 .file-list .file-item {
   align-items: center;
   gap: 8px;
@@ -483,12 +470,6 @@ textarea:focus-visible {
 /* .admin-list li span 의 flex: 1 이 적용되지 않게 (글자 크기만큼만) */
 .admin-list li .pending-badge {
   flex: 0 0 auto;
-}
-.pending-badge {
-  border: 2px solid var(--member);
-  color: var(--member);
-  padding: 0 6px;
-  font-size: 0.75rem;
 }
 #pendingCount {
   color: var(--member);

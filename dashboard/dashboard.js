@@ -22,7 +22,7 @@ function renderStats() {
       m.color +
       '"></div></div></div>';
 
-    // [AI] 승인된 후기만 통계에 넣고, 대기 중은 따로 셈
+    // [AI] 수락된 글만 통계에 넣고, 대기 중은 따로 셈
     const approved = m.guestbook.filter(function (c) {
       return c.status !== "pending";
     });
@@ -43,7 +43,7 @@ function renderStats() {
       (total ? Math.round((replied / total) * 100) : 0) +
       "% · 숨김 " +
       hidden +
-      "개 · 승인 대기 " +
+      "개 · 수락 대기 " +
       waiting +
       "개</p>";
   }
@@ -100,7 +100,7 @@ const TECHS = [
   {
     cat: "DOM",
     name: "createElement · appendChild",
-    where: "메인 카드, 타임라인, 방명록 댓글",
+    where: "메인 카드, 타임라인, 방명록 글",
     link: "../talk/talk.html"
   },
   {
@@ -232,7 +232,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "socket.io 클라이언트 emit · on",
-    where: "새 후기 알림, 수락 즉시 소통란 갱신",
+    where: "새 글 알림, 수락 즉시 소통란 갱신",
     link: "../talk/talk.html"
   },
   {
