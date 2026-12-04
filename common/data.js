@@ -1,7 +1,7 @@
 // ===== 팀원 3명 초기 데이터 + LocalStorage 유틸 =====
 // 내용은 모두 임시(placeholder)입니다. 각자 실제 내용으로 바꿔주세요.
 
-// [수업적용] 기본문법 함수·객체·배열: 멤버 1명 기본 데이터
+// 기본문법 함수·객체·배열: 멤버 1명 기본 데이터
 function makeMember(id, name, intro, color) {
   return {
     id: id,
@@ -9,7 +9,7 @@ function makeMember(id, name, intro, color) {
     oneLineIntro: intro,
     color: color,
     avatar: "",
-    // [AI] 글을 남기러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
+    // 글을 남기러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
     greeting: "",
     password: String(id).repeat(4), // 1111, 2222, 3333
     contact: {
@@ -135,7 +135,7 @@ function makeMember(id, name, intro, color) {
   };
 }
 
-// [수업적용] 기본문법 객체 리터럴: 멤버 3명 기본값
+// 기본문법 객체 리터럴: 멤버 3명 기본값
 const initialMembersData = {
   1: makeMember(
     1,
@@ -168,7 +168,7 @@ let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
 let syncDone = false; // 첫 동기화가 끝났는지
 let seeding = false; // 서버가 비어 있어 처음 채우는 중
 
-// [수업적용] 기본문법 재귀·JSON.stringify: 내용 비교용 문자열
+// 기본문법 재귀·JSON.stringify: 내용 비교용 문자열
 // 키 순서와 상관없이 같은 내용이면 같은 문자열
 function stableStringify(v) {
   if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
@@ -187,7 +187,7 @@ function stableStringify(v) {
   return JSON.stringify(v);
 }
 
-// [수업적용] 기본문법 Object.assign·filter: 빠진 항목 기본값 채우기
+// 기본문법 Object.assign·filter: 빠진 항목 기본값 채우기
 // 저장된 값에 빠진 항목이 있어도 기본 구조를 복원 (기본값은 위 makeMember)
 function normalizeMember(m, id) {
   const base = initialMembersData[id];
@@ -209,7 +209,7 @@ function normalizeMember(m, id) {
         ? []
         : base.favorites[c];
   });
-  // [AI] 저장된 항목에 사진·음원이 비어 있으면 같은 제목의 기본 자료로 채움
+  // 저장된 항목에 사진·음원이 비어 있으면 같은 제목의 기본 자료로 채움
   // (관리자가 '자료 빼기'로 일부러 뺀 항목은 noDefault 표시로 제외)
   ["food", "music", "hobby"].forEach(function (c) {
     out.favorites[c].forEach(function (f) {
@@ -224,12 +224,12 @@ function normalizeMember(m, id) {
   });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];
-    // [AI] 글 수락: "pending"(대기)만 따로 표시, 예전 글은 수락된 것으로
+    // 글 수락: "pending"(대기)만 따로 표시, 예전 글은 수락된 것으로
     c.status = c.status === "pending" ? "pending" : "approved";
   });
   // 색은 #rrggbb 만 (화면의 style 에 그대로 들어감)
   if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = base.color;
-  // [AI] 사진이 비어 있어도 관리자가 일부러 지운 게 아니면(avatarRemoved) 기본 사진 사용
+  // 사진이 비어 있어도 관리자가 일부러 지운 게 아니면(avatarRemoved) 기본 사진 사용
   out.avatarRemoved = !!m.avatarRemoved;
   out.avatar = m.avatar || (m.avatarRemoved ? "" : base.avatar || "");
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
@@ -270,7 +270,7 @@ function withoutSecrets(member) {
   return copy;
 }
 
-// [AI] 브라우저 저장. 저장 공간(약 5MB)이 가득 차면 setItem 이 오류를
+// 브라우저 저장. 저장 공간(약 5MB)이 가득 차면 setItem 이 오류를
 // 던지므로 잡아서 안내하고 성공 여부(true/false)를 돌려줌
 function saveLocal(data) {
   try {
@@ -285,17 +285,17 @@ function saveLocal(data) {
 // [수업외] fetch·Promise(수업 외): 서버와 데이터 동기화
 // 브라우저 캐시 + 서버 저장. 반환: Promise
 function saveData(data) {
-  // [AI] 로컬 저장부터 실패하면 서버로 보내지 않음
+  // 로컬 저장부터 실패하면 서버로 보내지 않음
   if (!saveLocal(data)) {
     return Promise.reject(new Error("브라우저 저장 공간 부족"));
   }
   return pushRemote(data);
 }
 
-// 변경된 멤버만 서버에 PUT ([AI] saveData 에서 분리: 소통란처럼
+// 변경된 멤버만 서버에 PUT (saveData 에서 분리: 소통란처럼
 // 로컬 저장 성공 여부를 먼저 확인해야 하는 곳에서 따로 호출)
 function pushRemote(data) {
-  // [AI] 첫 동기화가 끝나기 전에 저장하면 오래된 브라우저 내용이 서버를 덮을 수
+  // 첫 동기화가 끝나기 전에 저장하면 오래된 브라우저 내용이 서버를 덮을 수
   // 있으므로, 동기화가 끝난 뒤에 보냄 (서버를 처음 채우는 중은 예외)
   if (!syncDone && !seeding && window.mtmSyncReady) {
     return window.mtmSyncReady.then(function () {
@@ -320,7 +320,7 @@ function pushRemote(data) {
   return Promise.all(jobs);
 }
 
-// [수업적용] 기본문법 JSON.parse/stringify: 기본값 복사
+// 기본문법 JSON.parse/stringify: 기본값 복사
 // 초기값으로 되돌린 데이터를 반환(저장은 saveData 로 따로)
 function resetData() {
   return JSON.parse(JSON.stringify(initialMembersData));
@@ -366,7 +366,7 @@ function syncRemote() {
 }
 window.mtmSyncReady = syncRemote();
 
-// [AI] 멤버 1명만 서버에서 다시 받아 오기 (새로고침 없이 화면 갱신용)
+// 멤버 1명만 서버에서 다시 받아 오기 (새로고침 없이 화면 갱신용)
 // 소통란이 실시간 알림(socket.io)을 받았을 때 사용 → Promise<member>
 function syncMember(id) {
   return fetch(REMOTE_BASE + "/" + id, { cache: "no-store" })

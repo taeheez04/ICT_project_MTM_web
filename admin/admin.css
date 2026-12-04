@@ -32,7 +32,7 @@ select {
   text-decoration: none;
   font-size: 0.85rem;
 }
-/* [AI] 간격: 페이지 묶음 사이는 크게(112px), 묶음 안 칸 사이는 작게(56px) */
+/* 간격: 페이지 묶음 사이는 크게(112px), 묶음 안 칸 사이는 작게(56px) */
 .admin-page {
   margin-top: 112px;
 }
@@ -58,7 +58,7 @@ select {
 }
 .admin-sec h3 {
   color: var(--member);
-  font-size: 1.4rem; /* [AI] 칸 제목 > 음식·음악·취미(1.2) > 버튼(1) */
+  font-size: 1.4rem; /* 칸 제목 > 음식·음악·취미(1.2) > 버튼(1) */
   margin-bottom: 10px;
 }
 .row {
@@ -203,7 +203,7 @@ input[type="color"] {
   align-items: center;
   flex-wrap: wrap;
 }
-/* [AI] ▲ ▼ 삭제 묶음: 줄의 오른쪽 끝 (자리가 모자라면 다음 줄 오른쪽) */
+/* ▲ ▼ 삭제 묶음: 줄의 오른쪽 끝 (자리가 모자라면 다음 줄 오른쪽) */
 .edit-item .item-end {
   display: flex;
   gap: 8px;
@@ -357,7 +357,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* [AI] 기본 정보 · 미래 계획 · 답글 삭제 */
+/* 기본 정보 · 미래 계획 · 답글 삭제 */
 .info-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -368,7 +368,7 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
-/* [AI] 순서 바꾸기 버튼: 끝 칸에서는 흐리게 */
+/* 순서 바꾸기 버튼: 끝 칸에서는 흐리게 */
 .move-btn:disabled {
   opacity: 0.4;
   cursor: default;
@@ -382,7 +382,7 @@ textarea:focus-visible {
   padding: 0 6px;
 }
 
-/* [AI] Reset 확인 창 */
+/* Reset 확인 창 */
 .modal-back {
   position: fixed;
   inset: 0;
@@ -419,12 +419,12 @@ textarea:focus-visible {
   color: var(--danger);
 }
 
-/* [AI] 파일 서버 · 글 수락 */
+/* 파일 서버 · 글 수락 */
 .file-list .file-item {
   align-items: center;
   gap: 8px;
 }
-/* [AI] 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
+/* 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
 .admin-list li.file-group {
   margin-top: 40px;
   font-size: 1.3rem;
@@ -434,7 +434,7 @@ textarea:focus-visible {
 .admin-list li.file-group:first-child {
   margin-top: 0;
 }
-/* [AI] 좋아하는 것 안의 음식·음악·취미 소제목 */
+/* 좋아하는 것 안의 음식·음악·취미 소제목 */
 .admin-list li.file-sub {
   margin-top: 20px;
   font-size: 1.15rem;
@@ -473,7 +473,7 @@ textarea:focus-visible {
   font-size: 0.85rem;
 }
 
-/* [AI] 서버가 닫혔거나 주인이 아니면 누를 수 없는 버튼으로 보이게 */
+/* 서버가 닫혔거나 주인이 아니면 누를 수 없는 버튼으로 보이게 */
 .upload-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -481,7 +481,7 @@ textarea:focus-visible {
   transform: none;
 }
 
-/* [AI] 사진 편집 창 */
+/* 사진 편집 창 */
 .editor-box {
   width: min(380px, 100%);
   padding: 20px;

@@ -1,4 +1,4 @@
-// [AI] MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
+// MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
 // 글자 데이터는 server/data/mtmData.json 에, 파일은 uploads 폴더에 저장
 //
 // 수업 내용 적용
@@ -8,7 +8,7 @@
 //  - socket.io    : 클라이언트 emit → 서버 on → 서버 emit → 클라이언트 on, 방(room)
 //  - 그 밖        : multer(폼 파일 업로드) — 수업 외, 음악처럼 큰 파일용
 
-// [수업적용] socket.io자료 require: express·socket.io 모듈 가져오기
+// socket.io자료 require: express·socket.io 모듈 가져오기
 const express = require("express");
 const http = require("http");
 const bodyParser = require("body-parser");
@@ -21,7 +21,7 @@ const { createMembers } = require("./members");
 const { createFileStore } = require("./file-store");
 const { createDataStore } = require("./data-store");
 
-// [수업적용] 10장 express() 앱 생성 + http 서버에 socket.io 연결
+// 10장 express() 앱 생성 + http 서버에 socket.io 연결
 const app = express();
 const server = http.createServer(app);
 const io = socketIO(server, { cors: { origin: "*" } });
@@ -36,49 +36,49 @@ const upload = multer({
   limits: { fileSize: config.MAX_MB * 1024 * 1024 }
 });
 
-// [수업적용] 10장 morgan 미들웨어: 요청 로그 출력
+// 10장 morgan 미들웨어: 요청 로그 출력
 // ---------- 미들웨어 ----------
 app.use(morgan("dev")); // 요청마다 "GET /api/files 200 3ms" 같은 로그
 
-// [수업적용] 10장 body-parser: JSON·폼 본문을 request.body 로
+// 10장 body-parser: JSON·폼 본문을 request.body 로
 // body-parser: JSON 본문(사진을 글자로 바꾼 것)과 폼 본문 해석
 // 사진 10MB 를 base64 로 바꾸면 약 1.4배가 되므로 여유 있게 15mb
 app.use(bodyParser.json({ limit: "15mb" }));
 app.use(bodyParser.urlencoded({ extended: false }));
 
-// [수업적용] 10장 app.use + status(404): 서버 코드 폴더 노출 막기
+// 10장 app.use + status(404): 서버 코드 폴더 노출 막기
 // 서버 코드 폴더는 공개하지 않음 (올린 파일은 아래 /uploads 로 따로 공개)
 app.use("/server", function (req, res) {
   res.status(404).json({ error: "찾을 수 없어요." });
 });
 
 // 정적 파일: 올린 파일 + 웹 전체 → http://localhost:5000/main/main.html
-// [AI] 설치 폴더·서버 설정 파일은 공개하지 않음
+// 설치 폴더·서버 설정 파일은 공개하지 않음
 app.use(["/node_modules", "/package.json", "/package-lock.json"], function (
   req,
   res
 ) {
   res.status(404).json({ error: "찾을 수 없어요." });
 });
-// [수업적용] 10장 express.static: 웹 파일·업로드 폴더 공개
+// 10장 express.static: 웹 파일·업로드 폴더 공개
 app.use("/uploads", express.static(config.UPLOAD_DIR));
 app.use(express.static(config.ROOT));
 
-// [수업적용] 10장 app.get + response.json: 서버 켜짐 확인 API
+// 10장 app.get + response.json: 서버 켜짐 확인 API
 // ---------- REST API ----------
 // 서버가 켜져 있는지 확인 (웹이 업로드 버튼을 켤지 정할 때 사용)
 app.get("/api/health", function (req, res) {
   res.json({ ok: true, maxMB: config.MAX_MB });
 });
 
-// [수업적용] 10장 RESTful GET: 전체 글자 데이터 반환
-// [AI] 글자 데이터(소개·목표·명함·방명록) — 이 서버에 저장
+// 10장 RESTful GET: 전체 글자 데이터 반환
+// 글자 데이터(소개·목표·방명록) — 이 서버에 저장
 // [GET] 전체: 아직 저장된 게 없으면 null
 app.get("/api/data", function (req, res) {
   res.json(dataStore.all());
 });
 
-// [수업적용] 10장 request.params(:id): 멤버 1명 데이터 반환
+// 10장 request.params(:id): 멤버 1명 데이터 반환
 // [GET] 멤버 1명
 app.get("/api/data/:id", function (req, res) {
   if (!config.MEMBERS.includes(req.params.id)) {
@@ -87,7 +87,7 @@ app.get("/api/data/:id", function (req, res) {
   res.json(dataStore.member(req.params.id));
 });
 
-// [수업적용] 10장 RESTful PUT + request.body: 멤버 데이터 저장
+// 10장 RESTful PUT + request.body: 멤버 데이터 저장
 // [PUT] 멤버 1명 통째로 저장 (관리자 저장, 방문자 글 등록)
 app.put("/api/data/:id", function (req, res) {
   if (!dataStore.saveMember(req.params.id, req.body)) {
@@ -96,7 +96,7 @@ app.put("/api/data/:id", function (req, res) {
   res.json({ ok: true });
 });
 
-// [수업적용] 10장 request.query(?member=&kind=): 파일 목록 필터
+// 10장 request.query(?member=&kind=): 파일 목록 필터
 // [GET] 목록 — req.query: /api/files?member=1&kind=audio
 app.get("/api/files", function (req, res) {
   const member = String(req.query.member || "");
@@ -106,7 +106,7 @@ app.get("/api/files", function (req, res) {
   res.json(store.list(member, req.query.kind));
 });
 
-// [수업적용] 10장 request.params 2개: 파일 1개 정보
+// 10장 request.params 2개: 파일 1개 정보
 // [GET] 1개 정보 — req.params: /api/files/1/123-abc.jpg
 app.get("/api/files/:member/:name", function (req, res) {
   const f = store.find(req.params.member, req.params.name);
@@ -114,7 +114,7 @@ app.get("/api/files/:member/:name", function (req, res) {
   res.json(f);
 });
 
-// [수업적용] 10장 status(403/201).json + socket emit: 저장 결과 응답
+// 10장 status(403/201).json + socket emit: 저장 결과 응답
 // 저장 공통: 주인 확인 → 저장 → 201 Created
 function saveFile(res, member, password, mime, buffer) {
   if (!members.checkOwner(member, password)) {
@@ -153,7 +153,7 @@ app.post("/api/files/upload", upload.single("file"), function (req, res) {
   saveFile(res, b.member, b.password, req.file.mimetype, req.file.buffer);
 });
 
-// [수업적용] 10장 RESTful DELETE + request.params: 파일 삭제
+// 10장 RESTful DELETE + request.params: 파일 삭제
 // [DELETE] 삭제 — 요청에 따라 인증 없음. 삭제 버튼은 관리자 화면에만 있지만
 // 서버가 요청한 사람이 주인인지 확인하지는 않음
 app.delete("/api/files/:member/:name", function (req, res) {
@@ -165,7 +165,7 @@ app.delete("/api/files/:member/:name", function (req, res) {
   res.json({ deleted: req.params.name });
 });
 
-// [수업적용] 10장 app.use + 404: 없는 API 주소 응답
+// 10장 app.use + 404: 없는 API 주소 응답
 // 없는 API 주소 → 404
 app.use("/api", function (req, res) {
   res.status(404).json({ error: "없는 주소예요." });
@@ -186,7 +186,7 @@ app.use(function (err, req, res, next) {
   res.status(500).json({ error: "서버 오류가 났어요." });
 });
 
-// [수업적용] 기본문법 배열 forEach/push: 멤버별 소켓 방 이름 목록
+// 기본문법 배열 forEach/push: 멤버별 소켓 방 이름 목록
 // ---------- socket.io: 방명록 실시간 알림 ----------
 // 방 이름: "talk-1"(소통란 보는 사람들), "admin-1"(1번 주인의 관리자 화면)
 const ROOMS = [];
@@ -220,7 +220,7 @@ io.on("connection", function (socket) {
   });
 });
 
-// [수업적용] socket.io자료 server.listen: 서버 실행
+// socket.io자료 server.listen: 서버 실행
 // node app.js 로 실행할 때만 서버 시작 (시험 코드에서 불러올 때는 시작 안 함)
 // "0.0.0.0": 이 컴퓨터의 모든 네트워크 주소로 접속을 받음
 // → 같은 와이파이의 다른 컴퓨터도 http://<이 컴퓨터 IP>:5000 으로 접속 가능

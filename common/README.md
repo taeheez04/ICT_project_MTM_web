@@ -12,7 +12,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 
 | 무엇 | 어디에 저장 |
 | --- | --- |
-| 글자(소개·목표·명함·방명록 글) | 서버 `server/data/mtmData.json` (DB 없음, 기본값은 `common/data.js`) |
+| 글자(소개·목표·편지·방명록 글) | 서버 `server/data/mtmData.json` (DB 없음, 기본값은 `common/data.js`) |
 | 사진·음악 파일 | 서버 `server/uploads/` (글자 데이터에는 주소만) |
 
 ## 폴더 구성
@@ -20,12 +20,12 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 | --- | --- |
 | main | 로딩 화면 + 캐릭터 선택 (main.html, main.css, main.js) |
 | introduce | 스토리 / 좋아하는 것 / Personal 특징 (introduce.*) — `?id=1~3` |
-| future | 목표 체크리스트 / 10년 후 (future.*) |
+| future | 목표 리스트 / 미래의 나에게 편지 (future.*) |
 | talk | 방명록(글 수락 방식) + 방어 기능 (talk.*) |
 | admin | 숨은 수정 페이지 (hideonweb.html, admin.*, admin-more.js, admin-files.js, image-editor.js, datepicker.js) — 서브 페이지 하단 "▲ MTM" 더블클릭 |
 | dashboard | 발표용 통계 + 시스템 정보 + 강의 기술 현황판 (dashboard.*, guard.js) |
 | common/assets | 공통 이미지 등 자료 |
-| common | 공통 파일(common.css, common.js, data.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 피그마용 시안(figma-sheet.html), 이 README |
+| common | 공통 파일(common.css, common.js, data.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 이 README |
 | server | 파일 서버: 사진·음악 업로드 + 방명록 실시간 알림 (Express, socket.io) — `server/README.md` |
 
 관리자 임시 비밀번호: 멤버1 1111 / 멤버2 2222 / 멤버3 3333 / 마스터 0000
@@ -46,7 +46,6 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 | express, body-parser, morgan, multer, socket.io | npm | MIT | server 폴더 (파일 서버) |
 
 ## AI 사용 표기
-`// [AI]`, `/* [AI] */`, `<!-- [AI] -->` 가 붙은 함수·블록은 AI(Claude)가
-작성하거나 수정한 부분입니다. 표기가 없는 부분은 팀원이 작성한 코드이거나, main 브랜치의 PR #4·#5
-(관리자 편집·공유 저장)에서 합쳐진 코드입니다.
+main·introduce·future·talk·admin·dashboard·common·server 폴더의 코드에는
+AI(Claude)가 작성하거나 수정한 부분이 있습니다.
 `server` 폴더, `common/server.js`, `admin/admin-files.js` 는 전체가 AI 작성입니다.

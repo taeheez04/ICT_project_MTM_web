@@ -1,5 +1,5 @@
 // [수업외] Node fs·os(수업 외): 저장소 자동 시험 코드
-// [AI] file-store · members · data-store 시험 (npm 설치 없이 실행: node test-store.js)
+// file-store · members · data-store 시험 (npm 설치 없이 실행: node test-store.js)
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -53,7 +53,7 @@ check("빈 비밀번호 거절", members.checkOwner("1", "") === false);
 check("없는 멤버 거절", members.checkOwner("9", "0000") === false);
 check("멤버 이름 읽기", members.name("2").length > 0);
 
-// [AI] 글자 데이터 저장소 (server/data-store.js)
+// 글자 데이터 저장소 (server/data-store.js)
 const { createDataStore } = require("./data-store");
 const ds = createDataStore(path.join(tmp, "data"), ["1", "2", "3"]);
 check("저장 전 전체는 null", ds.all() === null);

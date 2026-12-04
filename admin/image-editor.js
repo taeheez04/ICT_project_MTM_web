@@ -1,5 +1,5 @@
 // [수업외] Canvas·FileReader·Promise(수업 외) 중심 사진 편집기 파일
-// ===== [AI] 사진 편집 창 (카카오톡처럼 올리기 전에 자르기·크기 조절) =====
+// ===== 사진 편집 창 (카카오톡처럼 올리기 전에 자르기·크기 조절) =====
 // editImage(file, opts) → Promise<"data:image/jpeg;base64,...">
 //   opts.ratios : 고를 수 있는 비율 목록 (숫자 = 가로/세로, "orig" = 원본 비율)
 //   opts.size   : 저장 가로 크기(px, 용도별 고정)
@@ -33,7 +33,7 @@ function rotatedSource(img, turns) {
   return c;
 }
 
-// [수업적용] 기본문법 Math.min/max: 자르는 틀 크기·위치 계산
+// 기본문법 Math.min/max: 자르는 틀 크기·위치 계산
 // 틀(자르는 영역) 크기 계산
 function frameSize(e) {
   const r = e.ratio === "orig" ? e.src.width / e.src.height : e.ratio;
@@ -113,7 +113,7 @@ function outputSize(e) {
   return { w: w, h: Math.max(1, Math.round((w * f.h) / f.w)) };
 }
 
-// [수업적용] 13-1 createElement(button) + 13-2 onclick: 비율 버튼
+// 13-1 createElement(button) + 13-2 onclick: 비율 버튼
 // 비율 버튼 만들기
 function renderRatioButtons(e) {
   const box = document.getElementById("edRatios");
@@ -146,7 +146,7 @@ function closeEditor(result) {
   else e.reject({ cancel: true, message: "취소" });
 }
 
-// [수업적용] 13-2 keydown + e.key: Esc 취소, Enter 적용
+// 13-2 keydown + e.key: Esc 취소, Enter 적용
 // [키 이벤트] Esc 취소, Enter 적용
 function editorKeys(ev) {
   if (!editor) return;
@@ -209,7 +209,7 @@ function editImage(file, opts) {
   const cv = document.getElementById("edCanvas");
   let drag = null;
 
-  // [수업적용] 13-2 mousedown/mousemove/mouseup + clientX: 사진 끌기
+  // 13-2 mousedown/mousemove/mouseup + clientX: 사진 끌기
   // [마우스 이벤트] 끌어서 위치 옮기기
   cv.addEventListener("mousedown", function (ev) {
     if (!editor) return;
@@ -227,7 +227,7 @@ function editImage(file, opts) {
     drag = null;
     cv.classList.remove("dragging");
   });
-  // [수업적용] 13-2 onwheel + preventDefault: 휠로 확대·축소
+  // 13-2 onwheel + preventDefault: 휠로 확대·축소
   // [마우스 이벤트] 휠로 확대·축소
   cv.onwheel = function (ev) {
     if (!editor) return;
@@ -236,7 +236,7 @@ function editImage(file, opts) {
     drawEditor();
   };
 
-  // [수업적용] 13-2 oninput + this.value: 확대 슬라이더
+  // 13-2 oninput + this.value: 확대 슬라이더
   // [폼 이벤트] range 슬라이더로 확대
   document.getElementById("edZoom").oninput = function () {
     if (!editor) return;
@@ -258,7 +258,7 @@ function editImage(file, opts) {
   document.getElementById("edCancel").onclick = function () {
     closeEditor(null);
   };
-  // [수업적용] 13-2 click + e.target: 바깥 클릭하면 취소
+  // 13-2 click + e.target: 바깥 클릭하면 취소
   document.getElementById("imgEditor").addEventListener("click", function (ev) {
     if (ev.target === this) closeEditor(null); // 바깥 어두운 곳 클릭 = 취소
   });

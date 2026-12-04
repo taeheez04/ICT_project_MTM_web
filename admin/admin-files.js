@@ -1,4 +1,4 @@
-// ===== [AI] 관리자: 파일 서버 + 새 글 실시간 알림 =====
+// ===== 관리자: 파일 서버 + 새 글 실시간 알림 =====
 // - 사진·음악 업로드는 페이지 주인 계정과 마스터(0000)
 // - 서버가 켜져 있으면 server/uploads 에 저장하고 데이터에는 주소만 저장
 // - socket.io: 새 글 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
@@ -9,15 +9,15 @@ let joinedRoom = "";
 let adminConnecting = false; // 연결 중에 또 만들지 않게
 let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
-// [수업적용] 13-1 disabled/textContent: 업로드 버튼 글자를 원래 이름으로 되돌림
+// 13-1 disabled/textContent: 업로드 버튼 글자를 원래 이름으로 되돌림
 function applyUploadState(btn) {
   btn.disabled = false;
   btn.textContent = btn.dataset.label;
   btn.title = "";
 }
 
-// [수업적용] 13-1 createElement(input file) + 13-2 onclick: 올리기 버튼
-// [AI] 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
+// 13-1 createElement(input file) + 13-2 onclick: 올리기 버튼
+// 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
 // accept: "image/*" 또는 "image/*,audio/*"
 // edit : 사진 편집 창 설정 { title, ratios, size } (image-editor.js)
 // onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
@@ -87,7 +87,7 @@ const EDIT_STORY = {
 // 좋아하는 것 카드의 그림 칸이 정사각형이라 1:1
 const EDIT_FAV = { title: "좋아하는 것 사진 편집", ratios: [1], size: 800 };
 
-// [수업적용] 기본문법 객체·배열: 파일이 쓰이는 곳 찾기
+// 기본문법 객체·배열: 파일이 쓰이는 곳 찾기
 // 이 주소를 지금 쓰고 있는 곳 (삭제할 때 같이 비우기 위해)
 // 예전 방식 전체 주소(http://localhost:5000/uploads/..)도 같은 파일로 봄
 function sameFile(a, b) {
@@ -117,7 +117,7 @@ function usagesOf(url) {
   return out;
 }
 
-// [수업적용] 기본문법 조건·산술: 바이트를 KB/MB 로
+// 기본문법 조건·산술: 바이트를 KB/MB 로
 function sizeText(bytes) {
   return bytes > 1024 * 1024
     ? (bytes / 1024 / 1024).toFixed(1) + "MB"
@@ -158,7 +158,7 @@ const G_FOOD = 2;
 const G_MUSIC = 3;
 const G_UNUSED = 5;
 
-// [수업적용] 기본문법 배열 map/sort: 파일 목록 정렬
+// 기본문법 배열 map/sort: 파일 목록 정렬
 // 정렬: 묶음별(프로필 → 스토리 → 음식 → 음악 → 취미 → 안 쓰는 파일),
 // 묶음 안에서는 사진 먼저 그다음 음원, 각각 소개 페이지의 위 → 아래 순서.
 // 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음에 모음
@@ -191,7 +191,7 @@ function sortFiles(files) {
     });
 }
 
-// [수업적용] 13-1 createElement/appendChild: 소제목·목록 그리기
+// 13-1 createElement/appendChild: 소제목·목록 그리기
 // 목록에 소제목 한 줄 넣기
 function addGroupTitle(ul, text, cls) {
   const li = document.createElement("li");
@@ -224,7 +224,7 @@ function drawFiles() {
   });
 }
 
-// [수업적용] 13-1 createElement(img)/textContent: 파일 한 줄 만들기
+// 13-1 createElement(img)/textContent: 파일 한 줄 만들기
 // 파일 1줄: 미리보기 + 정보 + 쓰는 곳 + 삭제
 function fileItem(f) {
   const li = document.createElement("li");
@@ -260,7 +260,7 @@ function fileItem(f) {
       : "");
   li.appendChild(info);
 
-  // [수업적용] 13-2 onclick + confirm: 삭제 확인
+  // 13-2 onclick + confirm: 삭제 확인
   // [DELETE] 요청에 따라 비밀번호 검사(인증) 없이 삭제. 버튼은 관리자 화면에만
   // 있지만 서버가 주인인지 확인하지는 않음
   li.appendChild(
@@ -347,7 +347,7 @@ $("liveLoad").addEventListener("click", function () {
     });
 });
 
-// [수업적용] socket.io자료 emit: 저장 후 소통란에 새로고침 알림
+// socket.io자료 emit: 저장 후 소통란에 새로고침 알림
 // 저장이 끝나면 소통란 화면들에 "다시 불러와" 알림 (admin.js 에서 호출)
 // (마스터는 여러 멤버를 한 번에 저장할 수 있어 3명 모두에게 알림)
 function notifyGuestbook() {

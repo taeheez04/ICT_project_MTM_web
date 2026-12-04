@@ -1,7 +1,7 @@
 // ===== 발표용 대시보드: 통계 + BOM(navigator/screen) =====
 const data = loadData();
 
-// [수업적용] 13-1 innerHTML: 멤버별 달성률·방명록 통계 표시
+// 13-1 innerHTML: 멤버별 달성률·방명록 통계 표시
 function renderStats() {
   let bars = "",
     stats = "";
@@ -23,7 +23,7 @@ function renderStats() {
       m.color +
       '"></div></div></div>';
 
-    // [AI] 수락된 글만 통계에 넣고, 대기 중은 따로 셈
+    // 수락된 글만 통계에 넣고, 대기 중은 따로 셈
     const approved = m.guestbook.filter(function (c) {
       return c.status !== "pending";
     });
@@ -52,7 +52,7 @@ function renderStats() {
   document.getElementById("talkStats").innerHTML = stats;
 }
 
-// [수업적용] 13-3 BOM navigator/screen/location/history: 브라우저 정보
+// 13-3 BOM navigator/screen/location/history: 브라우저 정보
 // [BOM] navigator / screen 정보 실시간 출력
 function renderSysInfo() {
   document.getElementById("sysInfo").textContent =
@@ -78,7 +78,7 @@ function renderSysInfo() {
     " x " +
     window.innerHeight +
     "\n" +
-    // [AI] [BOM] location 정보
+    // [BOM] location 정보
     "> location  : " +
     decodeURI(location.pathname).split("/").slice(-2).join("/") +
     location.search +
@@ -90,8 +90,8 @@ function renderSysInfo() {
     new Date().toLocaleTimeString();
 }
 
-// [수업적용] 기본문법 배열·객체: 기술 현황표 데이터
-// ---------- [AI] 강의 핵심 기술 적용 현황판 ----------
+// 기본문법 배열·객체: 기술 현황표 데이터
+// ---------- 강의 핵심 기술 적용 현황판 ----------
 // 객체 배열로 정리 → 반복문으로 표 생성 → jQuery 로 분류 필터
 const TECHS = [
   {
@@ -294,7 +294,7 @@ const TECHS = [
   }
 ];
 
-// [수업적용] 13-1 createElement(tr)/appendChild: 기술 현황표 그리기
+// 13-1 createElement(tr)/appendChild: 기술 현황표 그리기
 function renderTechBoard() {
   const body = document.getElementById("techBody");
   for (const t of TECHS) {
@@ -317,7 +317,7 @@ function renderTechBoard() {
   }
 }
 
-// [수업적용] jQuery $(document).ready + $(선택자): jQuery 적용 부분
+// jQuery $(document).ready + $(선택자): jQuery 적용 부분
 // [jQuery] 분류 버튼으로 표 행 걸러 보기 (실습 11_30 의 .on() 방식)
 $(document).ready(function () {
   renderTechBoard();
@@ -339,7 +339,7 @@ $(document).ready(function () {
 });
 
 // [수업외] Promise·fetch(수업 외): 파일 서버 상태 표시
-// [AI] 파일 서버 상태 + 멤버별 올린 파일 수 (fetch → /api/files)
+// 파일 서버 상태 + 멤버별 올린 파일 수 (fetch → /api/files)
 function renderServerBox() {
   const box = document.getElementById("serverInfo");
   checkServer().then(function (on) {
@@ -373,6 +373,6 @@ function renderServerBox() {
 renderStats();
 renderServerBox();
 renderSysInfo();
-// [수업적용] 13-3 setInterval + 13-2 resize: 1초마다·창 크기 변경 시 갱신
+// 13-3 setInterval + 13-2 resize: 1초마다·창 크기 변경 시 갱신
 setInterval(renderSysInfo, 1000);
 window.addEventListener("resize", renderSysInfo);

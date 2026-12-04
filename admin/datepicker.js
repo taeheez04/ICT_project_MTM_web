@@ -17,7 +17,7 @@ function createDatePicker(initial, onChange) {
     d: 0
   };
 
-  // [수업적용] 13-1 createElement/appendChild: 달력 버튼·팝업 틀
+  // 13-1 createElement/appendChild: 달력 버튼·팝업 틀
   const wrap = document.createElement("div");
   wrap.className = "dp";
   const btn = document.createElement("button");
@@ -32,12 +32,12 @@ function createDatePicker(initial, onChange) {
     btn.textContent = "📅 " + (value || "날짜 선택");
   }
 
-  // [수업적용] jQuery자료 new Date(): 그 달의 날짜 수
+  // jQuery자료 new Date(): 그 달의 날짜 수
   function daysIn(y, m) {
     return new Date(y, m, 0).getDate();
   }
 
-  // [수업적용] 13-1 createElement/new Option + 13-2 onchange/onclick: 달력
+  // 13-1 createElement/new Option + 13-2 onchange/onclick: 달력
   function build() {
     pop.innerHTML = "";
     const head = document.createElement("div");
@@ -127,7 +127,7 @@ function createDatePicker(initial, onChange) {
       pop.classList.remove("hidden");
     }
   };
-  // [수업적용] 13-2 stopPropagation: 팝업 안 클릭이 밖으로 안 번지게
+  // 13-2 stopPropagation: 팝업 안 클릭이 밖으로 안 번지게
   pop.onclick = function (e) {
     e.stopPropagation();
   };
@@ -140,7 +140,7 @@ document.addEventListener("click", function () {
     p.classList.add("hidden");
   });
 });
-// [수업적용] 13-2 keydown + e.key: Esc 로 달력 닫기
+// 13-2 keydown + e.key: Esc 로 달력 닫기
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape")
     document.querySelectorAll(".dp-pop").forEach(function (p) {

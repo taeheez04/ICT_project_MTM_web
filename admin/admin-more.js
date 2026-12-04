@@ -1,4 +1,4 @@
-// ===== [AI] 관리자 확장 =====
+// ===== 관리자 확장 =====
 // admin.js 와 나눠 둔 관리자 추가 기능
 // - 로그인 3회 실패 잠금
 // - 기본 정보(이름·연락처) 수정
@@ -8,7 +8,7 @@
 // admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
 // admin.js 와 같은 방식: 고치면 작업본만 바뀌고 "저장"을 눌러야 반영된다.
 
-// [수업적용] 13-3 BOM setTimeout: 3회 실패 시 30초 잠금
+// 13-3 BOM setTimeout: 3회 실패 시 30초 잠금
 // ---------- 1. 로그인 잠금 ----------
 // [BOM] setTimeout: 30초 뒤 다시 입력 가능
 function lockLogin() {
@@ -36,7 +36,7 @@ const INFO_FIELDS = [
   [["contact", "instagram"], "Instagram 주소 (https://...)"]
 ];
 
-// [수업적용] 기본문법 배열 reduce: 경로로 중첩 객체 찾기
+// 기본문법 배열 reduce: 경로로 중첩 객체 찾기
 // 경로 배열로 중첩된 객체 찾기: ["contact", "phone"] → m.contact
 function parentOf(obj, path) {
   return path.slice(0, -1).reduce(function (o, k) {
@@ -44,7 +44,7 @@ function parentOf(obj, path) {
   }, obj);
 }
 
-// [수업적용] 13-1 createElement/appendChild: 기본 정보 입력칸
+// 13-1 createElement/appendChild: 기본 정보 입력칸
 function renderInfo() {
   const m = data[currentId];
   const box = $("infoEdit");
@@ -62,7 +62,7 @@ function renderInfo() {
 }
 
 // ---------- 3. 미래 편지 ----------
-// [수업적용] 13-1 createElement/innerHTML: 편지 입력칸
+// 13-1 createElement/innerHTML: 편지 입력칸
 function renderLetterEdit() {
   const fv = data[currentId].futureVision;
 
@@ -74,7 +74,7 @@ function renderLetterEdit() {
   $("letterEdit").appendChild(letter);
 }
 
-// [수업적용] 13-1 createElement + 13-2 onclick: 답글 목록과 삭제
+// 13-1 createElement + 13-2 onclick: 답글 목록과 삭제
 // ---------- 4. 방명록 답글 개별 삭제 ----------
 // admin.js 의 renderComments 에서 글마다 호출
 function replyList(c) {
@@ -187,7 +187,7 @@ $("exportBtn").addEventListener("click", function () {
   URL.revokeObjectURL(a.href);
 });
 
-// [수업적용] 기본문법 재귀·for...in: 가져온 값 정리
+// 기본문법 재귀·for...in: 가져온 값 정리
 // 가져온 값 안의 모든 문자열 정리 (재귀). 업로드 사진은 그대로
 function cleanDeep(v) {
   if (typeof v === "string") return safeImageSrc(v) ? v : sanitize(v);
@@ -251,12 +251,12 @@ function closeResetModal() {
   $("resetPw").value = "";
 }
 
-// [AI] 전체 초기화는 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
+// 전체 초기화는 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
 function isLoginPassword(pw) {
   return isMaster && pw === MASTER_PASSWORD;
 }
 
-// [수업적용] 13-2 onclick 프로퍼티: 취소 버튼 연결
+// 13-2 onclick 프로퍼티: 취소 버튼 연결
 $("resetCancel1").onclick = closeResetModal;
 $("resetCancel2").onclick = closeResetModal;
 $("resetNext").onclick = function () {
@@ -265,7 +265,7 @@ $("resetNext").onclick = function () {
   $("resetPw").focus();
 };
 
-// [수업적용] 13-2 onsubmit + preventDefault: 초기화 비밀번호 확인
+// 13-2 onsubmit + preventDefault: 초기화 비밀번호 확인
 // [이벤트] onsubmit + preventDefault: Enter 로도 실행
 $("resetStep2").onsubmit = function (e) {
   e.preventDefault();
@@ -289,14 +289,14 @@ $("resetStep2").onsubmit = function (e) {
   setStatus("초기값으로 되돌렸어요. 저장을 눌러야 반영돼요.", "err");
 };
 
-// [수업적용] 13-2 keydown + e.key: Esc 로 창 닫기
+// 13-2 keydown + e.key: Esc 로 창 닫기
 // Esc 키 또는 바깥 어두운 영역 클릭 → 취소
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && !$("resetModal").classList.contains("hidden")) {
     closeResetModal();
   }
 });
-// [수업적용] 13-2 click + e.target: 바깥 클릭하면 취소
+// 13-2 click + e.target: 바깥 클릭하면 취소
 $("resetModal").addEventListener("click", function (e) {
   if (e.target === this) closeResetModal(); // 안쪽 상자 클릭은 무시
 });
@@ -306,6 +306,6 @@ $("resetModal").addEventListener("click", function (e) {
 function renderMore() {
   renderInfo();
   renderLetterEdit();
-  // [AI] 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
+  // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
 }

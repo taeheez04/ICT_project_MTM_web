@@ -24,7 +24,7 @@
       <div class="admin-top">
         <h1 class="section-title">ADMIN · <span id="adminName"></span></h1>
         <select id="memberSelect" class="hidden"></select>
-        <!-- [AI] 대시보드는 마스터(0000)만: 상단 오른쪽 빈 자리 -->
+        <!-- 대시보드는 마스터(0000)만: 상단 오른쪽 빈 자리 -->
         <a
           class="pixel-btn dash-link hidden"
           id="dashLink"
@@ -52,7 +52,7 @@
                 class="hidden"
               />
               <div class="row">
-                <!-- [AI] upload-btn: 사진 올리기 버튼 (admin-files.js) -->
+                <!-- upload-btn: 사진 올리기 버튼 (admin-files.js) -->
                 <button
                   class="pixel-btn upload-btn"
                   id="avatarPick"
@@ -99,7 +99,7 @@
           </div>
         </section>
 
-        <!-- [AI] 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
+        <!-- 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
         <section class="pixel-box admin-sec">
           <h3>기본 정보 · 연락처</h3>
           <p class="muted small sec-desc">
@@ -136,7 +136,7 @@
             누르면 뒤집히는 카드의 앞면과 뒷면 내용이에요.
           </p>
           <div id="deepEdit" class="edit-list"></div>
-          <!-- [AI] 카드 추가 (삭제는 카드마다 있음) -->
+          <!-- 카드 추가 (삭제는 카드마다 있음) -->
           <button class="pixel-btn" id="deepAdd" type="button">
             + 카드 추가
           </button>
@@ -165,14 +165,13 @@
 
         <section class="pixel-box admin-sec">
           <h3>Letter · 미래의 나에게 보내는 편지</h3>
-          <p class="muted small sec-desc">명함 아래에 따로 보이는 편지예요.</p>
           <div id="letterEdit"></div>
         </section>
       </div>
 
       <div class="admin-page">
         <h2 class="page-title">TALK · 소통란</h2>
-        <!-- [AI] 글을 남기러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
+        <!-- 글을 남기러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
         <section class="pixel-box admin-sec">
           <h3>소통란 인사 문구</h3>
           <p class="muted small sec-desc">
@@ -189,7 +188,7 @@
           <p class="muted small sec-desc">
             방문자가 쓴 글은 '수락'해야 소통란에 보여요. (수락 후 저장)
           </p>
-          <!-- [AI] socket.io 실시간 알림: 새 글이 들어오면 표시 -->
+          <!-- socket.io 실시간 알림: 새 글이 들어오면 표시 -->
           <div class="live-banner hidden" id="liveBanner">
             🔔 새 글이 도착했어요.
             <button class="pixel-btn" id="liveLoad" type="button">
@@ -202,7 +201,7 @@
 
       <div class="admin-page">
         <h2 class="page-title">MANAGE · 관리</h2>
-        <!-- [AI] 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
+        <!-- 파일 서버: 사진·음악 (페이지 주인·마스터가 업로드·삭제) -->
         <section class="pixel-box admin-sec">
           <h3>내 파일 · 사진 / 음악</h3>
           <p class="muted small sec-desc">여기서 파일들을 삭제할 수 있어요.</p>
@@ -210,7 +209,7 @@
           <ul id="fileList" class="admin-list file-list"></ul>
         </section>
 
-        <!-- [AI] 백업: 전체 초기화 전에 내 내용을 파일로 보관 -->
+        <!-- 백업: 전체 초기화 전에 내 내용을 파일로 보관 -->
         <section class="pixel-box admin-sec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
@@ -234,7 +233,7 @@
       </div>
 
       <section class="admin-sec savebar">
-        <!-- [AI] 마스터 로그인 때만 보임 (admin-more.js renderMore) -->
+        <!-- 마스터 로그인 때만 보임 (admin-more.js renderMore) -->
         <button class="pixel-btn danger hidden" id="resetBtn" type="button">
           ⟲ 전체 초기화
         </button>
@@ -248,7 +247,7 @@
       </section>
     </div>
 
-    <!-- [AI] 전체 초기화 실수 방지 창: 1단계 경고 → 2단계 비밀번호 -->
+    <!-- 전체 초기화 실수 방지 창: 1단계 경고 → 2단계 비밀번호 -->
     <div class="modal-back hidden" id="resetModal">
       <div class="pixel-box reset-box">
         <div id="resetStep1">
@@ -294,7 +293,7 @@
       </div>
     </div>
 
-    <!-- [AI] 사진 편집 창: 올리기 전에 자르기·확대·회전 -->
+    <!-- 사진 편집 창: 올리기 전에 자르기·확대·회전 -->
     <div class="modal-back hidden" id="imgEditor">
       <div class="pixel-box editor-box">
         <h2 class="editor-title" id="edTitle">사진 편집</h2>
@@ -340,9 +339,9 @@
     <script src="datepicker.js"></script>
     <script src="image-editor.js"></script>
     <script src="admin.js"></script>
-    <!-- [AI] 파일 서버(업로드·목록·삭제) + 새 글 실시간 알림 -->
+    <!-- 파일 서버(업로드·목록·삭제) + 새 글 실시간 알림 -->
     <script src="admin-files.js"></script>
-    <!-- [AI] 관리자 추가 기능 (잠금·기본 정보·미래 편지·초기화 확인) -->
+    <!-- 관리자 추가 기능 (잠금·기본 정보·미래 편지·초기화 확인) -->
     <script src="admin-more.js"></script>
   </body>
 </html>

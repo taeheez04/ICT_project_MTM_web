@@ -19,7 +19,7 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-// [수업적용] jQuery자료 new Date(): 작성 시각 문자열 만들기
+// jQuery자료 new Date(): 작성 시각 문자열 만들기
 // 지금 시각 "YYYY-MM-DD HH:MM" (방명록 글·답글 작성 시각)
 function nowString() {
   const d = new Date();
@@ -39,7 +39,7 @@ function nowString() {
   );
 }
 
-// [수업적용] 13-1 innerHTML + 13-2 click + 13-3 location.href: 상단 메뉴
+// 13-1 innerHTML + 13-2 click + 13-3 location.href: 상단 메뉴
 // 상단 GNB 렌더링 (current: 현재 메뉴 이름)
 function renderHeader(member, current) {
   const id = member.id;
@@ -75,7 +75,7 @@ function renderHeader(member, current) {
   });
 }
 
-// [수업적용] 13-2 click/dblclick + 13-3 window.open: 하단 영역
+// 13-2 click/dblclick + 13-3 window.open: 하단 영역
 // 하단 푸터 렌더링
 function renderFooter(member) {
   const c = member.contact;
@@ -136,7 +136,7 @@ function safeImageSrc(src) {
     : "";
 }
 
-// [AI] 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
+// 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
 // 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (웹은 서버 주소로 열리므로 경로 그대로 쓰면 됨).
 // 예전에 저장된 "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
 function serverFileSrc(src) {
@@ -151,7 +151,7 @@ function serverFileSrc(src) {
   return path;
 }
 
-// [AI] 음악 주소: 서버 파일, http(s) 또는 폴더 안 경로(.mp3 등)만 허용
+// 음악 주소: 서버 파일, http(s) 또는 폴더 안 경로(.mp3 등)만 허용
 function audioSrc(src) {
   if (typeof src !== "string") return "";
   if (serverFileSrc(src)) return serverFileSrc(src);
@@ -160,13 +160,13 @@ function audioSrc(src) {
   return "";
 }
 
-// [AI] 화면에 쓸 이미지 주소 고르기
+// 화면에 쓸 이미지 주소 고르기
 // - 업로드한 사진(data:image), http(s) 주소, 폴더 안 상대 경로(../폴더/a.jpg)
 //   만 허용하고 javascript: 같은 위험한 주소는 빈 값으로
 function imageSrc(src) {
   if (safeImageSrc(src)) return src;
   if (typeof src !== "string") return "";
-  if (serverFileSrc(src)) return serverFileSrc(src); // [AI] 파일 서버
+  if (serverFileSrc(src)) return serverFileSrc(src); // 파일 서버
   if (/^https?:\/\//.test(src)) return src;
   if (/^(\.\.?\/)*[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(src)) return src;
   return "";

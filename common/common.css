@@ -1,5 +1,5 @@
 /* ===== MTM 공통 레트로 픽셀 테마 ===== */
-/* [AI] 발표장 인터넷이 없어도 폰트가 깨지지 않게 로컬 파일 사용
+/* 발표장 인터넷이 없어도 폰트가 깨지지 않게 로컬 파일 사용
    출처: Galmuri (https://github.com/quiple/galmuri, SIL OFL 1.1)
    라이선스 전문: fonts/OFL.md */
 @font-face {
@@ -29,7 +29,7 @@
   --ok: #a7f070;
   --member: var(--accent);
   --font: "Galmuri11", "Galmuri9", monospace;
-  /* [AI] 모니터 폭에 맞춰 본문 폭을 늘림 (작은 화면 960px, 와이드 최대 1600px) */
+  /* 모니터 폭에 맞춰 본문 폭을 늘림 (작은 화면 960px, 와이드 최대 1600px) */
   --page-w: clamp(960px, 70vw, 1600px);
 }
 
@@ -40,7 +40,7 @@
 }
 html {
   scroll-behavior: smooth;
-  /* [AI] rem 기준 글자·간격도 화면이 크면 조금씩 커지게 (16px ~ 22px) */
+  /* rem 기준 글자·간격도 화면이 크면 조금씩 커지게 (16px ~ 22px) */
   font-size: clamp(16px, 0.35vw + 11.5px, 22px);
 }
 body {
@@ -139,7 +139,7 @@ select {
   color: #000;
 }
 
-/* [AI] 푸터가 있는 페이지: 내용이 짧아도 푸터를 화면 맨 아래에 둠 */
+/* 푸터가 있는 페이지: 내용이 짧아도 푸터를 화면 맨 아래에 둠 */
 body:has(> #footer) {
   display: flex;
   flex-direction: column;
