@@ -108,7 +108,7 @@ function stepTarget(dir) {
 // 13-3 BOM scrollTo: 목표 칸으로 부드럽게 이동
 // 한 칸 이동 (smooth) 후 잠깐 잠금
 function goStep(target) {
-  lockFor(700);
+  lockFor(400);
   window.scrollTo({ top: target, behavior: "smooth" });
 }
 
@@ -340,9 +340,8 @@ function setupFavorites() {
   });
 }
 
-// [수업적용] 13-2 img.onload: 사진 다 받은 뒤에만 표시
-// [AI] 이미지가 다 받아진 뒤에만 표시
-// (경로가 틀리면 아이콘을 그대로 두어 깨진 그림이 보이지 않음)
+// 13-2 img.onload: 사진 다 받은 뒤에만 표시
+// (경로가 틀리면 아이콘 표시)
 function loadFavImage(src) {
   const img = new Image();
   img.alt = "";
@@ -355,8 +354,8 @@ function loadFavImage(src) {
   img.src = src;
 }
 
-// [수업확장] 13-2 click + 13-3 scrollTo, 위치 계산은 수업 외 API
-// [AI] 하위 메뉴: 버튼을 누르면 해당 섹션으로 [BOM] scrollTo
+// 13-2 click + 13-3 scrollTo, 위치 계산은 수업 외 API
+// 하위 메뉴: 버튼을 누르면 해당 섹션으로 [BOM] scrollTo
 function setupSubNav() {
   const nav = document.getElementById("subNav");
   const gnbHeight = document.getElementById("gnb").offsetHeight;
@@ -368,14 +367,14 @@ function setupSubNav() {
       // GNB + 하위 메뉴 높이만큼 덜 내려가야 제목이 가려지지 않음
       const offset = gnbHeight + nav.offsetHeight + 8;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      lockFor(800); // [AI] 이동하는 동안 한 칸 스크롤이 끼어들지 않게
+      lockFor(500); // 이동하는 동안 한 칸 스크롤이 끼어들지 않게
       window.scrollTo({ top: top, behavior: "smooth" });
     });
   }
 }
 
-// [수업확장] 13-1 DOM 생성 + 13-2 onclick·this, 뒤집기는 classList(수업 외)
-// ---------- 3. Personal 특징 플립 카드 ----------
+// 13-1 DOM 생성 + 13-2 onclick·this, 뒤집기는 classList(수업 외)
+// ===== Personal 특징 플립 카드 =====
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
   member.deep.forEach(function (d) {
@@ -407,8 +406,8 @@ preloadImages();
 setupFavorites();
 renderFav();
 renderDeep();
-setupSubNav(); // [AI]
-setupStepScroll(); // [AI]
-// [수업적용] 13-2 addEventListener('scroll'): 스크롤마다 타임라인 갱신
+setupSubNav(); 
+setupStepScroll();
+// 13-2 addEventListener('scroll'): 스크롤마다 타임라인 갱신
 window.addEventListener("scroll", updateTimeline);
 updateTimeline();
