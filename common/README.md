@@ -4,7 +4,7 @@
 (최상위 `index.html` 을 열어도 main 으로 이동합니다)
 
 사진·음악 파일과 방명록 실시간 알림까지 쓰려면 파일 서버를 켜고
-**http://localhost:5000** 으로 접속하세요. (`server/README.md` 참고)
+**http://localhost:5000** 으로 접속합니다. (`server/README.md` 참고)
 
 ```bash
 npm install && npm start     # 프로젝트 맨 위 폴더에서
@@ -18,12 +18,13 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 ## 폴더 구성
 | 폴더 | 내용 |
 | --- | --- |
-| main | 로딩 화면 + 캐릭터 선택 (index.html, main.css, main.js) |
+| main | 로딩 화면 + 캐릭터 선택 (main.html, main.css, main.js) |
 | introduce | 스토리 / 좋아하는 것 / Personal 특징 (introduce.*) — `?id=1~3` |
 | future | 목표 체크리스트 / 10년 후 (future.*) |
 | talk | 방명록(글 수락 방식) + 방어 기능 (talk.*) |
 | admin | 숨은 수정 페이지 (hideonweb.html, admin.*, admin-more.js, admin-files.js, image-editor.js, datepicker.js) — 서브 페이지 하단 "▲ MTM" 더블클릭 |
-| dashboard | 발표용 통계 + 시스템 정보 + 강의 기술 현황판 (dashboard.*) |
+| dashboard | 발표용 통계 + 시스템 정보 + 강의 기술 현황판 (dashboard.*, guard.js) |
+| common/assets | 공통 이미지 등 자료 |
 | common | 공통 파일(common.css, common.js, data.js, config.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 피그마용 시안(figma-sheet.html), 이 README |
 | server | 파일 서버: 사진·음악 업로드 + 방명록 실시간 알림 (Express, socket.io) — `server/README.md` |
 

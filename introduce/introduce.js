@@ -37,7 +37,6 @@ function stepOffset() {
 }
 
 // [BOM] window.scrollY 로 위쪽에 맞춰진 노드까지 활성화
-// [AI] 예전에는 화면 중앙 기준이라 한 번에 여러 칸이 한꺼번에 열렸음
 function updateTimeline() {
   const nodes = document.getElementsByClassName("tl-node");
   const line = window.scrollY + stepOffset() + 40;

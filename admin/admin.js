@@ -280,7 +280,7 @@ function renderStory() {
     item.appendChild(d);
     const act = document.createElement("div");
     act.className = "item-actions";
-    // [AI] 스토리 사진 (초·중·고 각 단계마다): 미리보기 + 올리기 + 빼기
+    // [AI] 스토리 사진 (각 단계마다): 미리보기 + 올리기 + 빼기
     const src = imageSrc(s.img);
     if (src) {
       const th = document.createElement("img");
@@ -548,7 +548,7 @@ function renderGoals() {
 
 $("goalAdd").addEventListener("click", function () {
   const text = sanitize($("goalText").value);
-  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력하세요.");
+  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력해 주세요.");
   data[currentId].goals.push({
     id: "g" + Date.now(),
     term: $("goalTerm").value,
@@ -671,7 +671,7 @@ $("saveBtn").addEventListener("click", function () {
     m.oneLineIntro = sanitize(m.oneLineIntro);
     m.greeting = sanitize(m.greeting || "");
     const err = !m.oneLineIntro
-      ? "한 줄 소개를 입력하세요."
+      ? "한 줄 소개를 입력해 주세요."
       : validateMore(m); // [AI] 이름·연락처 검사
     if (err) {
       setStatus(id === currentId ? err : m.name + ": " + err, "err");

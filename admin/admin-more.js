@@ -113,8 +113,8 @@ function replyList(c) {
 // 문제가 있으면 안내 문구, 없으면 빈 문자열
 function validateMore(m) {
   m.name = sanitize(m.name);
-  if (!m.name) return "이름을 입력하세요.";
-  if (m.name.length > 30) return "이름은 30자 이하로 입력하세요.";
+  if (!m.name) return "이름을 입력해 주세요.";
+  if (m.name.length > 30) return "이름은 30자 이하로 입력해 주세요.";
   const c = m.contact;
   if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) {
     return "이메일 형식이 올바르지 않아요.";

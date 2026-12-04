@@ -1,4 +1,4 @@
-// [AI] file-store 시험 (npm 설치 없이 실행: node test-store.js)
+// [AI] file-store · members · data-store 시험 (npm 설치 없이 실행: node test-store.js)
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -37,7 +37,7 @@ check(
 );
 const big = Buffer.alloc(config.MAX_MB * 1024 * 1024 + 1);
 check("용량 초과 거절", Boolean(store.save("1", "image/png", big).error));
-check("잘못된 멤버 거절", Boolean(store.save("9", "image/png", png).error));
+check("잘못된 멤버 파일 저장 거절", Boolean(store.save("9", "image/png", png).error));
 check("경로 공격 삭제 막기", store.remove("1", "../config.js") === false);
 check("삭제", store.remove("1", a.file.name) === true);
 check("삭제 후 1개", store.list("1").length === 1);
@@ -65,7 +65,7 @@ check("비밀번호는 저장 안 함", ds.member("1").password === undefined);
 check("저장한 내용 읽기", ds.member("1").name === "가");
 check("전체 읽기", Object.keys(ds.all()).join() === "1");
 check("다른 멤버는 그대로 null", ds.member("2") === null);
-check("잘못된 멤버 거절", ds.saveMember("9", { a: 1 }) === false);
+check("잘못된 멤버 저장 거절", ds.saveMember("9", { a: 1 }) === false);
 check("객체가 아니면 거절", ds.saveMember("1", [1]) === false);
 
 fs.rmSync(tmp, { recursive: true, force: true });

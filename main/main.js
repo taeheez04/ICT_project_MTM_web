@@ -88,7 +88,6 @@ function renderCards(data) {
   document.addEventListener("click", clearFocus);
 }
 
-// [AI] 호버·클릭이 같이 쓰도록 기존 호버 코드를 함수로 분리
 // 프로필 사진이 있으면 사진, 없으면 이름 첫 글자
 function avatarInner(m) {
   const src = imageSrc(m.avatar);

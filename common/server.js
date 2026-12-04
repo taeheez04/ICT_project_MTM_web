@@ -15,11 +15,6 @@ function onServerPage() {
   return /^https?:$/.test(location.protocol) && location.port === "5000";
 }
 
-// 서버에 저장된 파일 경로(/uploads/...)를 미리보기용 주소로
-function fileUrl(path) {
-  return serverFileSrc(path);
-}
-
 // [fetch + Promise] 서버가 켜져 있는지 확인 (1.5초 안에 대답 없으면 꺼짐)
 // force=true 면 저장된 결과를 쓰지 않고 다시 물어봄 (관리자 업로드 직전)
 let serverCheck = null;
@@ -78,9 +73,8 @@ function listFiles(member, kind) {
   return fetch(serverUrl() + "/api/files" + q)
     .then(readJSON)
     .then(function (list) {
-      // url 은 base 와 비교할 경로 그대로, src 는 화면 표시용 주소
       list.forEach(function (f) {
-        f.src = fileUrl(f.url);
+        f.src = serverFileSrc(f.url);
       });
       return list;
     });

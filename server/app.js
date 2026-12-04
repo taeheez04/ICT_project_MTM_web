@@ -22,7 +22,6 @@ const { createDataStore } = require("./data-store");
 
 const app = express();
 const server = http.createServer(app);
-// cors: 웹을 파일(file://)로 열어도 실시간 알림을 받을 수 있게 허용
 const io = socketIO(server, { cors: { origin: "*" } });
 const members = createMembers(config.ROOT);
 const store = createFileStore(config);
@@ -38,6 +37,7 @@ const upload = multer({
 app.use(morgan("dev")); // 요청마다 "GET /api/files 200 3ms" 같은 로그
 
 // CORS: 웹을 파일(file://)로 열었을 때도 이 서버에 요청할 수 있게 허용
+// (REST 는 아래 미들웨어, 실시간 알림은 위 socket.io 의 cors 옵션이 맡음)
 app.use(function (req, res, next) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
@@ -51,9 +51,8 @@ app.use(function (req, res, next) {
 app.use(bodyParser.json({ limit: "15mb" }));
 app.use(bodyParser.urlencoded({ extended: false }));
 
-// 서버 코드 폴더는 공개하지 않음 (uploads 만 아래에서 따로 공개)
-app.use("/server", function (req, res, next) {
-  if (req.path.startsWith("/uploads/")) return next();
+// 서버 코드 폴더는 공개하지 않음 (올린 파일은 아래 /uploads 로 따로 공개)
+app.use("/server", function (req, res) {
   res.status(404).json({ error: "찾을 수 없어요." });
 });
 

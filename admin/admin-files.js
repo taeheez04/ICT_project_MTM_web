@@ -12,8 +12,8 @@ let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
 let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
 // 서버가 응답하지 않을 때 보여 줄 표시
-// 404 는 "서버는 켜져 있는데 주소가 없음"이라, 서버가 아예 닫힌 경우에는
-// HTTP 503(Service Unavailable, 서비스 이용 불가)으로 표시
+// 404 는 "서버는 켜져 있는데 주소가 없음"이라, 서버가 아예 닫힌 경우를 구분하려고
+// 503 을 붙여 보여 줌 (서버가 대답하지 않을 때 화면에만 쓰는 안내 문구이고, 실제 HTTP 응답이 아님)
 const CLOSED_TEXT = "⚠ 서버 닫힘 (503)";
 const CLOSED_HELP =
   "파일 서버가 닫혀 있어요 (503). 프로젝트 폴더에서 npm start 후 " +
@@ -161,7 +161,7 @@ function sizeText(bytes) {
     : Math.ceil(bytes / 1024) + "KB";
 }
 
-// [GET] 서버 파일 목록 그리기 (등록은 각 항목의 "자료 올리기"에서)
+// [GET] 서버 파일 목록 그리기 (등록은 각 항목 안의 올리기 버튼에서)
 function renderFiles() {
   joinAdminRoom();
   const note = $("fileNote");

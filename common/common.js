@@ -78,7 +78,7 @@ function renderFooter(member) {
   footer.className = "footer";
   footer.innerHTML =
     '<div class="footer-inner">' +
-    '<span class="footer-logo" id="footerLogo" title="">▲ MTM</span>' +
+    '<span class="footer-logo" id="footerLogo">▲ MTM</span>' +
     "<span>☎ " +
     escapeHTML(c.phone) +
     "</span>" +
@@ -136,7 +136,7 @@ function initPage(current) {
   return { data: data, member: member };
 }
 
-// data:image 로 시작하는 값만 이미지로 인정
+// data:image 중 jpeg·png·webp·gif 형식(base64)만 이미지로 인정
 function safeImageSrc(src) {
   return typeof src === "string" &&
     /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(src)
