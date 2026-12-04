@@ -199,44 +199,32 @@
           <ul id="fileList" class="admin-list file-list"></ul>
         </section>
 
-        <!-- 백업: 전체 초기화 전에 내 내용을 파일로 보관 -->
+        <!-- 백업: 글자는 data/content.json, 사진·음악은 uploads/ 로 묶은 zip -->
         <section class="pixel-box admin-sec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
-            방명록·비밀번호는 빼고 내 내용만 JSON 파일로 저장해요. 가져온 뒤
-            저장을 눌러야 반영돼요.
+            내 설정을 zip 1개로 내려받아요. 글자는
+            <code>data/content.json</code>, 사진·음악은
+            <code>uploads/</code> 폴더에 담기고 JSON 에는 파일 경로만 들어
+            있어요. 방명록·비밀번호는 빼요. 가져올 때는 JSON 과 uploads 파일이
+            둘 다 들어 있는 zip 이어야 복구돼요.
           </p>
           <div class="row">
             <button class="pixel-btn" id="exportBtn" type="button">
-              내보내기 (.json)
+              내보내기 (.zip)
             </button>
             <label class="small"
-              >가져오기 (.json)
-              <input
-                type="file"
-                id="importFile"
-                accept=".json,application/json"
-              />
+              >가져오기 (.zip)
+              <input type="file" id="importFile" accept=".zip,application/zip" />
             </label>
           </div>
-        </section>
-
-        <!-- 서버 백업: 마스터 전용 -->
-        <section class="pixel-box admin-sec hidden" id="serverBackupSec">
-          <h3>서버 백업 · 내려받기 / 복구</h3>
-          <p class="muted small sec-desc">
-            글자는 <code>data/content.json</code>, 사진·음악은
-            <code>uploads/</code> 폴더로 묶은 zip 1개를 내려받아요. JSON 에는
-            파일 경로만 들어 있고, 복구할 때는 JSON 과 uploads 파일이 둘 다
-            들어 있는 zip 이어야 해요.
-          </p>
-          <div class="row">
-            <button class="pixel-btn" id="srvBackupBtn" type="button">
-              서버 백업 내려받기 (.zip)
+          <div class="row hidden" id="backupAllRow">
+            <button class="pixel-btn" id="exportAllBtn" type="button">
+              마스터: 전체 3명 내보내기 (.zip, 방명록 포함)
             </button>
             <label class="small"
-              >서버 복구 (.zip)
-              <input type="file" id="srvRestoreFile" accept=".zip,application/zip" />
+              >마스터: 전체 가져오기 (.zip)
+              <input type="file" id="importAllFile" accept=".zip,application/zip" />
             </label>
           </div>
           <p class="muted small" id="srvBackupMsg" role="status"></p>

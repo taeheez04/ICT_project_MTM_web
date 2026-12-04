@@ -93,6 +93,18 @@ check("객체가 아니면 거절", ds.saveMember("1", [1]) === false);
   check("복구 성공", r.ok === true);
   check("복구: 글자 되돌아옴", ds2.member("1").name === "가");
   check("복구: 파일 되돌아옴", fs2.find("1", pic.name) !== undefined);
+  // 멤버 1명 백업: 방명록 제외, 복구해도 방명록은 유지
+  ds2.saveMember("1", { name: "가", photo: pic.url, guestbook: [{ id: 1 }], password: "x" });
+  const one = bk.build("1");
+  const oneFiles = require("./backup").readZip(one, 1e9);
+  const oneJson = JSON.parse(oneFiles.get("data/content.json").toString());
+  check("멤버 백업: 방명록 제외", oneJson["1"].guestbook === undefined && oneJson["1"].name === "가");
+  check("멤버 백업: 사진 포함", oneFiles.has("uploads/1/" + pic.name));
+  ds2.saveMember("1", { name: "바뀜", guestbook: [{ id: 2 }, { id: 3 }] });
+  check("멤버 복구 성공", bk.restore(one, "1").ok === true);
+  check("멤버 복구: 글자 되돌아옴", ds2.member("1").name === "가");
+  check("멤버 복구: 방명록 유지", ds2.member("1").guestbook.length === 2);
+  check("다른 멤버 zip 거절", Boolean(bk.restore(one, "2").error));
   // uploads 가 빠진 백업은 거절
   const { makeZip } = require("./backup");
   const noUp = makeZip([

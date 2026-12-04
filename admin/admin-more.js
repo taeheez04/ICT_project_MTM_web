@@ -169,64 +169,90 @@ function mergeNewPosts() {
 }
 
 // ---------- 6. 백업 내보내기 / 가져오기 ----------
-// 방명록·비밀번호·id 는 빼고 '내가 쓴 내용'만 파일로 만든다.
-const SKIP_KEYS = ["id", "password", "guestbook"];
+// 서버가 zip 1개로 묶어 줌: data/content.json(글자, 사진·음악은 경로만) + uploads/(파일)
+// 내보내기: 방명록·비밀번호·id 는 빼고 '내가 쓴 내용'만. 가져오기: JSON 과 uploads 가 둘 다 있어야 복구.
+// 마스터는 전체 3명(방명록 포함)도 내보내고 가져올 수 있음.
 
-// [수업외] Blob 다운로드(수업 외): 내 내용 백업 파일 저장
-$("exportBtn").addEventListener("click", function () {
-  const out = {};
-  const m = data[currentId];
-  for (const k in m) if (!SKIP_KEYS.includes(k)) out[k] = m[k];
-  const blob = new Blob([JSON.stringify(out, null, 2)], {
-    type: "application/json"
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "member-" + currentId + ".json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-});
-
-// 기본문법 재귀·for...in: 가져온 값 정리
-// 가져온 값 안의 모든 문자열 정리 (재귀). 업로드 사진은 그대로
-function cleanDeep(v) {
-  if (typeof v === "string") return safeImageSrc(v) ? v : sanitize(v);
-  if (Array.isArray(v)) return v.map(cleanDeep);
-  if (v && typeof v === "object") {
-    const o = {};
-    for (const k in v) o[k] = cleanDeep(v[k]);
-    return o;
-  }
-  return v;
+function backupMsg(text) {
+  $("srvBackupMsg").textContent = text;
 }
 
-// [수업외] FileReader(수업 외): 백업 파일 읽어오기
-$("importFile").onchange = function () {
-  const file = this.files[0];
-  this.value = ""; // 같은 파일을 다시 골라도 동작하도록
+// [수업외] fetch + Blob 다운로드(수업 외): 서버가 만든 백업 zip 저장
+function downloadBackup(member) {
+  backupMsg("백업 만드는 중…");
+  const q = member ? "?member=" + member : "";
+  fetch("/api/backup" + q, { headers: { "x-password": ownerPassword } })
+    .then(function (res) {
+      if (!res.ok) {
+        return res.json().then(function (b) {
+          throw new Error(b.error || "HTTP " + res.status);
+        });
+      }
+      const name = /filename="([^"]+)"/.exec(
+        res.headers.get("Content-Disposition") || ""
+      );
+      return res.blob().then(function (blob) {
+        return { blob: blob, name: name ? name[1] : "mtm-backup.zip" };
+      });
+    })
+    .then(function (r) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(r.blob);
+      a.download = r.name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      backupMsg("내려받았어요: " + r.name + " (data/content.json + uploads/)");
+    })
+    .catch(function (e) {
+      backupMsg("백업 실패: " + e.message + " (서버가 켜져 있어야 해요)");
+    });
+}
+
+// zip 을 서버로 보내 복구: content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
+function restoreBackup(file, member) {
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function () {
-    let c;
-    try {
-      c = JSON.parse(reader.result);
-    } catch (e) {
-      return alert("JSON 파일이 아니에요.");
-    }
-    if (!c || typeof c !== "object" || !c.name || !c.futureVision) {
-      return alert("형식이 맞지 않는 파일이에요.");
-    }
-    if (!confirm("현재 멤버의 내용을 이 파일로 바꿀까요?")) return;
-    c = cleanDeep(c);
-    for (const k of SKIP_KEYS) delete c[k];
-    // data.js 의 normalizeMember 로 빠진 항목을 기본값으로 채움
-    const m = data[currentId];
-    data[currentId] = normalizeMember(Object.assign({}, m, c), currentId);
-    markDirty();
-    renderAll();
-    alert("가져왔어요. 저장을 눌러야 반영돼요.");
-  };
-  reader.readAsText(file);
+  const msg = member
+    ? "현재 멤버의 내용과 사진·음악이 이 백업으로 바뀝니다. (방명록은 유지) 계속할까요?"
+    : "3명 전체의 내용과 사진·음악이 이 백업으로 바뀝니다. 계속할까요?";
+  if (!confirm(msg)) return;
+  backupMsg("가져오는 중…");
+  fetch("/api/restore" + (member ? "?member=" + member : ""), {
+    method: "POST",
+    headers: { "x-password": ownerPassword, "Content-Type": "application/zip" },
+    body: file
+  })
+    .then(function (res) {
+      return res.json().then(function (b) {
+        if (!res.ok) throw new Error(b.error || "HTTP " + res.status);
+        return b;
+      });
+    })
+    .then(function (b) {
+      backupMsg("가져왔어요 (파일 " + b.files + "개). 화면을 새로고침해요.");
+      setTimeout(function () {
+        location.reload();
+      }, 1200);
+    })
+    .catch(function (e) {
+      backupMsg("가져오기 실패: " + e.message);
+    });
+}
+
+$("exportBtn").addEventListener("click", function () {
+  downloadBackup(currentId);
+});
+$("exportAllBtn").addEventListener("click", function () {
+  downloadBackup("");
+});
+$("importFile").onchange = function () {
+  const f = this.files[0];
+  this.value = ""; // 같은 파일을 다시 골라도 동작하도록
+  restoreBackup(f, currentId);
+};
+$("importAllFile").onchange = function () {
+  const f = this.files[0];
+  this.value = "";
+  restoreBackup(f, "");
 };
 
 // ---------- 7. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
@@ -308,58 +334,6 @@ function renderMore() {
   renderLetterEdit();
   // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
-  $("serverBackupSec").classList.toggle("hidden", !isMaster);
+  $("backupAllRow").classList.toggle("hidden", !isMaster);
 }
 
-// ---------- 서버 백업·복구 (마스터 전용, 서버 API 사용) ----------
-// 백업: data/content.json + uploads/ 를 담은 zip 을 내려받음
-$("srvBackupBtn").addEventListener("click", function () {
-  const msg = $("srvBackupMsg");
-  msg.textContent = "백업 만드는 중…";
-  fetch("/api/backup", { headers: { "x-master-password": MASTER_PASSWORD } })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.blob();
-    })
-    .then(function (blob) {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "mtm-backup-" + new Date().toISOString().slice(0, 10) + ".zip";
-      a.click();
-      URL.revokeObjectURL(a.href);
-      msg.textContent = "백업을 내려받았어요. (content.json + uploads)";
-    })
-    .catch(function (e) {
-      msg.textContent = "백업 실패: " + e.message;
-    });
-});
-
-// 복구: zip 안에 content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
-$("srvRestoreFile").onchange = function () {
-  const f = this.files[0];
-  this.value = "";
-  if (!f) return;
-  if (!confirm("서버의 현재 내용과 사진·음악이 백업으로 바뀝니다. 계속할까요?")) return;
-  const msg = $("srvBackupMsg");
-  msg.textContent = "복구 중…";
-  fetch("/api/restore", {
-    method: "POST",
-    headers: { "x-master-password": MASTER_PASSWORD, "Content-Type": "application/zip" },
-    body: f
-  })
-    .then(function (res) {
-      return res.json().then(function (b) {
-        if (!res.ok) throw new Error(b.error || "HTTP " + res.status);
-        return b;
-      });
-    })
-    .then(function (b) {
-      msg.textContent = "복구 완료 (파일 " + b.files + "개). 화면을 새로고침해요.";
-      setTimeout(function () {
-        location.reload();
-      }, 1200);
-    })
-    .catch(function (e) {
-      msg.textContent = "복구 실패: " + e.message;
-    });
-};
