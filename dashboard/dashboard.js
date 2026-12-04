@@ -1,8 +1,7 @@
 // ===== 발표용 대시보드 =====
 const data = loadData();
 
-// 13-3 BOM navigator/screen/location/history: 브라우저 정보
-// [BOM] navigator / screen 정보 실시간 출력
+// 13-3 BOM navigator·screen·location·history: 브라우저 정보 출력
 function renderSysInfo() {
   document.getElementById("sysInfo").textContent =
     "> userAgent : " +
@@ -27,7 +26,6 @@ function renderSysInfo() {
     " x " +
     window.innerHeight +
     "\n" +
-    // [BOM] location 정보
     "> location  : " +
     decodeURI(location.pathname).split("/").slice(-2).join("/") +
     location.search +
@@ -40,8 +38,6 @@ function renderSysInfo() {
 }
 
 // 기본문법 배열·객체: 기술 현황표 데이터
-// ---------- 강의 핵심 기술 적용 현황판 ----------
-// 객체 배열로 정리 → 반복문으로 표 생성 → jQuery 로 분류 필터
 const TECHS = [
   {
     cat: "DOM",
@@ -75,7 +71,7 @@ const TECHS = [
   },
   {
     cat: "이벤트",
-    name: "mouseenter · mouseleave · click",
+    name: "mouseenter · mouseleave",
     where: "메인 카드 확대·흐림·퀵메뉴",
     link: "../main/main.html?skip=1"
   },
@@ -94,14 +90,8 @@ const TECHS = [
   {
     cat: "이벤트",
     name: "stopPropagation (버블링)",
-    where: "메인 카드 클릭 vs 바깥 클릭(선택 해제)",
-    link: "../main/main.html?skip=1"
-  },
-  {
-    cat: "이벤트",
-    name: "onfocus · onblur",
-    where: "방명록 닉네임",
-    link: "../talk/talk.html"
+    where: "관리자 달력 팝업",
+    link: "../admin/hideonweb.html"
   },
   {
     cat: "이벤트",
@@ -124,7 +114,7 @@ const TECHS = [
   {
     cat: "BOM",
     name: "setTimeout",
-    where: "관리자 로그인 잠금, 안내 문구",
+    where: "관리자 로그인 잠금, 소개 스크롤 잠금",
     link: "../admin/hideonweb.html"
   },
   {
@@ -154,12 +144,12 @@ const TECHS = [
   {
     cat: "BOM",
     name: "alert · confirm",
-    where: "관리자 삭제·거절 확인, 방명록 빈 글",
+    where: "관리자 삭제·거절 확인, 방명록 도배 방지",
     link: "../admin/hideonweb.html"
   },
   {
     cat: "이벤트",
-    name: "Audio · play/pause · ontimeupdate · onended",
+    name: "Audio · play/pause · currentTime · ontimeupdate",
     where: "소개 좋아하는 것 음악 듣기",
     link: "../introduce/introduce.html#favorites"
   },
@@ -243,7 +233,7 @@ const TECHS = [
   }
 ];
 
-// 13-1 createElement(tr)/appendChild: 기술 현황표 그리기
+// 13-1 createElement·appendChild: 현황표 그리기
 function renderTechBoard() {
   const body = document.getElementById("techBody");
   for (const t of TECHS) {
@@ -266,11 +256,9 @@ function renderTechBoard() {
   }
 }
 
-// jQuery $(document).ready + $(선택자): jQuery 적용 부분
-// [jQuery] 분류 버튼으로 표 행 걸러 보기 (실습 11_30 의 .on() 방식)
+// jQuery ready·on·show·hide: 분류 버튼으로 표 걸러 보기
 $(document).ready(function () {
   renderTechBoard();
-  // [수업확장] jQuery $()·text(수업) + on/show/hide(자료 밖): 분류 필터
   const showCount = function () {
     $("#techCount").text($("#techBody tr:visible").length + "개 기술");
   };
@@ -287,40 +275,31 @@ $(document).ready(function () {
   showCount();
 });
 
-// Promise·fetch(수업 외): 파일 서버 상태 표시
-// 파일 서버 상태 + 멤버별 올린 파일 수 (fetch → /api/files)
+// Promise·fetch(수업 외): 멤버별 올린 파일 수
 function renderServerBox() {
-  const box = document.getElementById("serverInfo");
-  checkServer().then(function (on) {
-    if (!on) return; // 서버가 꺼져 있으면 아무것도 표시하지 않음
-    Promise.all(
-      ["1", "2", "3"].map(function (id) {
-        return listFiles(id).catch(function () {
-          return [];
-        });
-      })
-    ).then(function (lists) {
-      let text = "> 파일 서버 : ON  " + serverUrl() + "\n";
-      lists.forEach(function (files, i) {
-        const audio = files.filter(function (f) {
-          return f.kind === "audio";
-        }).length;
-        text +=
-          "> " +
-          data[String(i + 1)].name +
-          " : 사진 " +
-          (files.length - audio) +
-          " · 음악 " +
-          audio +
-          "\n";
-      });
-      box.textContent = text;
+  Promise.all(["1", "2", "3"].map(function (id) {
+    return listFiles(id);
+  })).then(function (lists) {
+    let text = "> 파일 서버 : ON  " + serverUrl() + "\n";
+    lists.forEach(function (files, i) {
+      const audio = files.filter(function (f) {
+        return f.kind === "audio";
+      }).length;
+      text +=
+        "> " +
+        data[String(i + 1)].name +
+        " : 사진 " +
+        (files.length - audio) +
+        " · 음악 " +
+        audio +
+        "\n";
     });
+    document.getElementById("serverInfo").textContent = text;
   });
 }
 
 renderServerBox();
 renderSysInfo();
-// 13-3 setInterval + 13-2 resize: 1초마다·창 크기 변경 시 갱신
+// 13-3 setInterval · 13-2 resize: 1초마다, 창 크기가 바뀔 때 갱신
 setInterval(renderSysInfo, 1000);
 window.addEventListener("resize", renderSysInfo);

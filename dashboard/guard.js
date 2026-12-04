@@ -1,21 +1,13 @@
-// sessionStorage(수업 외) 확인 + 13-1 createElement('script')
-// 대시보드 잠금: hideonweb 에서 마스터(0000)로 로그인한 탭에서만 열림
-// 확인되면 dashboard.js 를 불러오고, 아니면 안내만 보여 줌
-// (브라우저 안에서 하는 확인이라 발표용 잠금 수준이며, 보안 기능은 아님)
+// 대시보드 잠금: 마스터로 로그인한 탭에서만 열림 (발표용 잠금, 보안 기능 아님)
+// sessionStorage(수업 외) · 13-1 createElement
 (function () {
-  let ok = false;
-  try {
-    ok = sessionStorage.getItem("mtmMaster") === "1";
-  } catch (e) {
-    ok = false;
-  }
-  if (ok) {
+  if (sessionStorage.getItem("mtmMaster") === "1") {
     const s = document.createElement("script");
     s.src = "dashboard.js";
     document.body.appendChild(s);
     return;
   }
-  // 13-1 createElement/textContent/style: 권한 없음 안내
+  // 권한 없음 안내
   const box = document.querySelector(".container");
   box.innerHTML = "";
   const title = document.createElement("h1");
@@ -24,8 +16,7 @@
   const msg = document.createElement("p");
   msg.className = "pixel-box";
   msg.style.padding = "16px";
-  msg.textContent =
-    "🔒 마스터 관리자만 볼 수 있어요. ";
+  msg.textContent = "🔒 마스터 관리자만 볼 수 있어요.";
   const back = document.createElement("a");
   back.className = "pixel-btn";
   back.href = "../main/main.html?skip=1";

@@ -7,29 +7,6 @@ function serverUrl() {
   return location.origin;
 }
 
-// [수업외] fetch·Promise(수업 외): 서버 켜짐 확인
-// [fetch + Promise] 서버가 켜져 있는지 확인 (1.5초 안에 대답 없으면 꺼짐)
-// force=true 면 저장된 결과를 쓰지 않고 다시 물어봄 (관리자 업로드 직전)
-let serverCheck = null;
-function checkServer(force) {
-  if (serverCheck && !force) return serverCheck; // 보통은 한 번만 확인
-  const ctrl = new AbortController();
-  const timer = setTimeout(function () {
-    ctrl.abort();
-  }, 1500);
-  serverCheck = fetch(serverUrl() + "/api/health", { signal: ctrl.signal })
-    .then(function (res) {
-      return res.ok;
-    })
-    .catch(function () {
-      return false;
-    })
-    .finally(function () {
-      clearTimeout(timer);
-    });
-  return serverCheck;
-}
-
 // [수업외] fetch·FormData(수업 외): 파일 업로드·목록·삭제 요청
 // 서버 대답 처리: 실패면 서버가 보낸 안내 문구로 오류
 function readJSON(res) {
