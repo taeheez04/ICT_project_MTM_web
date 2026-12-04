@@ -137,7 +137,7 @@ function setupStepScroll() {
     { passive: false }
   );
 
-  // [수업적용] 13-2 keydown + e.key: 스페이스로 한 칸 아래로 (Shift+스페이스는 위로)
+  // 13-2 keydown + e.key: 스페이스로 아래로, Shift+스페이스는 위로
   window.addEventListener("keydown", function (e) {
     if (e.key !== " ") return;
     const isDown = !e.shiftKey;
@@ -155,8 +155,8 @@ let currentCat = "food";
 let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
 
-// [수업적용] 13-2 new Image(): 좋아하는 것 사진 미리 불러오기
-// [이벤트] new Image() 로 이미지 프리로딩
+// 13-2 new Image(): 좋아하는 것 사진 미리 불러오기
+// new Image() 로 이미지 프리로딩
 function preloadImages() {
   for (const cat in member.favorites) {
     member.favorites[cat].forEach(function (item) {
@@ -169,18 +169,18 @@ function preloadImages() {
   }
 }
 
-// [수업외] Audio API·localStorage(수업 외): 음악 재생기와 음량 저장
-// [AI] 음악 재생기: 카드마다 새로 만들지 않고 하나를 다시 씀
+// Audio API·localStorage(수업 외): 음악 재생기와 음량 저장
+// 음악 재생기: 카드마다 새로 만들지 않고 하나를 다시 씀
 const player = new Audio();
-player.preload = "none";
+player.preload = "metadata"; // 재생 전에도 길이를 알아야 원하는 부분을 고를 수 있음
 
-// [AI] 음량(0~1): 이 브라우저에 기억해 두고 다음에도 같은 크기로
+// 음량(0~1): 이 브라우저에 기억해 두고 다음에도 같은 크기로
 const VOLUME_KEY = "mtmVolume";
 const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
 player.volume = savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.7;
 
-// [수업확장] 13-2 oninput/onclick 등록 + Audio 음량 제어(수업 외)
-// [AI] 음량 조절: 슬라이더(oninput) + 스피커 버튼(음소거 켜고 끄기)
+// 13-2 oninput/onclick 등록 + Audio 음량 제어(수업 외)
+// 음량 조절: 슬라이더(oninput) + 스피커 버튼(음소거 켜고 끄기)
 function setupVolume() {
   const range = document.getElementById("volumeRange");
   const mute = document.getElementById("muteBtn");
@@ -209,33 +209,62 @@ function setupVolume() {
   show();
 }
 
-// [수업외] Audio play/pause·ontimeupdate(수업 외): 음악 진행 막대
-// [AI] 카드에 음악이 있으면 재생 버튼 + 진행 막대 + 음량 조절 붙이기
-// play()/pause(), ontimeupdate(진행), onended(끝)
+// 초 → "분:초" 글자 (길이를 아직 모르면 0:00)
+function timeText(sec) {
+  const s = Math.floor(sec || 0);
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+// [수업외] Audio play/pause·currentTime·ontimeupdate(수업 외): 음악 재생 조작
+// [AI] 카드에 음악이 있으면 처음부터·재생 버튼 + 구간 조절 막대 + 음량 조절 붙이기
+// play()/pause(), currentTime(위치 이동), ontimeupdate(진행), onended(끝)
 function setupFavAudio(src) {
   const box = document.createElement("div");
   box.className = "fav-audio";
   box.innerHTML =
+    '<button class="pixel-btn" type="button" id="restartBtn" aria-label="처음부터 재생">' +
+    "⏮</button>" +
     '<button class="pixel-btn" type="button" id="playBtn" aria-label="재생">' +
     "▶</button>" +
-    '<div class="bar"><i id="playFill"></i></div>' +
+    '<input type="range" id="seekRange" class="seek" min="0" max="100"' +
+    ' step="0.1" value="0" aria-label="재생 위치">' +
+    '<span class="time" id="playTime">0:00 / 0:00</span>' +
     '<button class="pixel-btn" type="button" id="muteBtn"></button>' +
     '<input type="range" id="volumeRange" class="volume" min="0" max="100"' +
     ' step="5" aria-label="음량">';
   document.getElementById("favCard").appendChild(box);
   const btn = document.getElementById("playBtn");
-  const fill = document.getElementById("playFill");
+  const seek = document.getElementById("seekRange");
+  const time = document.getElementById("playTime");
+  function showTime() {
+    time.textContent =
+      timeText(player.currentTime) + " / " + timeText(player.duration);
+  }
+  function play() {
+    player.play().catch(function () {
+      btn.textContent = "⚠ 재생 실패";
+    });
+  }
   player.src = src;
   setupVolume();
   btn.onclick = function () {
     if (player.paused) {
-      player.play().catch(function () {
-        btn.textContent = "⚠ 재생 실패";
-      });
+      play();
     } else {
       player.pause();
     }
   };
+  document.getElementById("restartBtn").onclick = function () {
+    player.currentTime = 0;
+    play();
+  };
+  // 막대를 끌거나 누르면 그 위치로 이동
+  seek.oninput = function () {
+    if (!player.duration) return;
+    player.currentTime = (this.value / 100) * player.duration;
+    showTime();
+  };
+  player.onloadedmetadata = showTime;
   player.onplay = function () {
     btn.textContent = "❚❚";
     btn.setAttribute("aria-label", "일시정지");
@@ -246,11 +275,12 @@ function setupFavAudio(src) {
   };
   player.ontimeupdate = function () {
     if (player.duration) {
-      fill.style.width = (player.currentTime / player.duration) * 100 + "%";
+      seek.value = (player.currentTime / player.duration) * 100;
     }
+    showTime();
   };
   player.onended = function () {
-    fill.style.width = "0%";
+    seek.value = 0;
   };
 }
 
