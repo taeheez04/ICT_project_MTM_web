@@ -55,12 +55,6 @@
 }
 
 /* ===== favorites ===== */
-.fav-tabs {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
 .carousel {
   display: flex;
   align-items: center;
@@ -90,6 +84,7 @@
 }
 .dots {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
   margin-top: 12px;

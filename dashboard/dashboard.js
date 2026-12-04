@@ -121,7 +121,7 @@ const TECHS = [
   {
     cat: "DOM",
     name: "this",
-    where: "소개 탭·플립 카드",
+    where: "소개 플립 카드",
     link: "../introduce/introduce.html#deep"
   },
   {
