@@ -52,9 +52,6 @@
 .card-wrap {
   display: flex;
   justify-content: center;
-  align-items: flex-end; /* 저장 버튼을 명함 아래 줄 맞춤으로 오른쪽에 둠 */
-  flex-wrap: wrap;
-  gap: 16px;
   margin: 20px 0;
 }
 .biz-card {
