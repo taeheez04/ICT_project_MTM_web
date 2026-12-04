@@ -180,7 +180,7 @@ function toHex(n) {
     .toString(16)
     .padStart(2, "0");
 }
-// [수업확장] 13-1 style.background + CSS 변수(수업 외): 대표 색 적용
+// 13-1 value + CSS 변수(수업 외): 대표 색 적용
 function applyColor(hex) {
   data[currentId].color = hex;
   document.documentElement.style.setProperty("--member", hex);
@@ -189,7 +189,6 @@ function applyColor(hex) {
   $("rgbR").value = parseInt(hex.substr(1, 2), 16);
   $("rgbG").value = parseInt(hex.substr(3, 2), 16);
   $("rgbB").value = parseInt(hex.substr(5, 2), 16);
-  $("colorSwatch").style.background = hex;
   renderAvatarPreview();
 }
 
@@ -228,7 +227,6 @@ function renderProfile() {
       document.documentElement.style.setProperty("--member", hex);
       $("colorPicker").value = hex;
       $("hexInput").value = hex;
-      $("colorSwatch").style.background = hex;
       renderAvatarPreview();
       markDirty();
     };
