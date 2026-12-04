@@ -15,7 +15,6 @@ let socket = null; // 실시간 알림용 연결
 const form = document.getElementById("talkForm");
 const nickInput = document.getElementById("nickname");
 const contentInput = document.getElementById("content");
-const nickWarn = document.getElementById("nickWarn");
 
 // 13-1 textContent: 관리자 인사말 표시 (비어 있으면 기본 문구)
 function renderGreeting() {
@@ -92,24 +91,10 @@ function renderComments() {
     });
 }
 
-// 13-2 onfocus + this: 닉네임 칸에 들어가면 경고를 지우고 안내 표시
-nickInput.onfocus = function () {
-  nickWarn.textContent = "";
-  this.placeholder = "닉네임 (12자까지, 필수)";
-};
-
 // 13-2 onkeyup + this.value: 입력할 때마다 글자 수 표시
 contentInput.onkeyup = function () {
   document.getElementById("charCount").textContent =
     this.value.length + " / " + this.maxLength;
-};
-
-// 13-2 onblur: 닉네임을 비우고 나가면 경고
-nickInput.onblur = function () {
-  nickWarn.textContent =
-    this.value.trim() === ""
-      ? "⚠ 닉네임을 입력해야 글을 남길 수 있어요."
-      : "";
 };
 
 // 13-2 onkeydown + e.key + preventDefault: Enter 로 등록, Shift+Enter 는 줄바꿈
@@ -141,14 +126,12 @@ form.onsubmit = function (e) {
   const nick = nickInput.value.trim();
   const content = contentInput.value;
 
+  // 1) 닉네임·내용이 비어 있으면 그 칸으로 이동하고 등록하지 않음
   if (nick === "") {
-    nickWarn.textContent = "⚠ 닉네임을 입력해야 글을 남길 수 있어요.";
     nickInput.focus(); // 포커스 강제 이동
     return;
   }
-  // 1) 빈 글 금지
   if (content.trim() === "") {
-    alert("내용을 입력해 주세요.");
     contentInput.focus();
     return;
   }
