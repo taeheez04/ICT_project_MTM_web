@@ -211,7 +211,7 @@ body:has(> #footer) > .container {
   font-size: 0.85rem;
   min-height: 1.2em;
 }
-/* 수락 대기 표시 (소통란·관리자) */
+/* 수락 대기 표시 (관리자) */
 .pending-badge {
   border: 2px solid var(--member);
   color: var(--member);

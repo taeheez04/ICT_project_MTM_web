@@ -12,14 +12,14 @@
 
   <div class="container">
     <section class="section">
-      <h2 class="section-title">TALK · 방명록 &amp; 질문</h2>
+      <h2 class="section-title">TALK · 질문</h2>
 
-      <!-- [AI] 페이지 주인의 인사 문구 (talk.js 에서 채움, 관리자에서 수정) -->
+      <!-- 페이지 주인의 인사 문구 (talk.js 에서 채움, 관리자에서 수정) -->
       <p class="pixel-box greeting" id="greeting"></p>
 
-      <!-- [AI] 글 수락 안내 (쇼핑몰 게시판처럼 주인이 수락해야 게시) -->
+      <!-- 글 승인 안내 -->
       <p class="muted review-note">
-        📝 남긴 글은 페이지 주인이 확인·수락한 뒤 모두에게 보여요.
+        📝 남긴 글은 관리자가 승인하면 보여요.
       </p>
 
       <form id="talkForm" class="pixel-box talk-form" novalidate>
@@ -27,18 +27,16 @@
           maxlength="12">
         <p class="warn" id="nickWarn"></p>
         <textarea id="content" rows="3" maxlength="200"
-          placeholder="응원이나 질문을 남겨 주세요
+          placeholder="응원이나 질문을 남겨 주세요 
 (Enter: 등록 / Shift+Enter: 줄바꿈)"></textarea>
         <div class="form-row">
           <span class="muted" id="cooldownText"></span>
-          <!-- [AI] 글자 수 표시 (onkeyup) -->
+          <!-- 글자 수 표시 -->
           <span class="muted" id="charCount">0 / 200</span>
           <button type="submit" class="pixel-btn">등록 ▶</button>
         </div>
       </form>
 
-      <!-- [AI] 답글 접기/펼치기 안내 -->
-      <p class="muted list-hint">답글이 달린 글을 누르면 답글을 접거나 펼칠 수 있어요</p>
       <p class="ok-msg" id="postMsg" aria-live="polite"></p>
       <ul class="comment-list" id="commentList"></ul>
     </section>

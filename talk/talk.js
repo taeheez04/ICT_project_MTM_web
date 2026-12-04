@@ -3,34 +3,24 @@ const page = initPage("talk");
 const data = page.data;
 const member = page.member;
 
-// [수업적용] 기본문법 배열: 도배 방지 쿨타임 초, 금칙어 목록
+// 기본문법 배열: 도배 방지 쿨타임 초, 금칙어 목록
 const COOLDOWN_SEC = 10;
 const badWords = ["바보", "멍청이", "욕설"]; // 금칙어 예시
-// [수업외] localStorage(수업 외): 마지막 작성 시각 기억
-// [AI] 마지막 작성 시각을 localStorage 에도 보관 → 새로고침해도 쿨타임 유지
+// localStorage(수업 외): 마지막 작성 시각 기억
+// 마지막 작성 시각을 localStorage 에도 보관 → 새로고침해도 쿨타임 유지
 const LAST_POST_KEY = "mtmLastPost";
 let lastPostTime = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
 let cooldownTimer = null;
-
-// [수업외] localStorage + try/catch(수업 외): 내가 쓴 글 목록 복원
-// [AI] 내가 쓴 글 id 목록 → 수락 전이라도 '내 글'은 대기 중으로 보여 줌
-const MY_POSTS_KEY = "mtmMyPosts";
-let myPosts = [];
-try {
-  myPosts = JSON.parse(localStorage.getItem(MY_POSTS_KEY)) || [];
-} catch (e) {
-  myPosts = [];
-}
 let socket = null; // 실시간 알림용 연결
 
-// [수업적용] 13-1 getElementById: 입력 요소 찾아두기
+// 13-1 getElementById: 입력 요소 찾아두기
 const form = document.getElementById("talkForm");
 const nickInput = document.getElementById("nickname");
 const contentInput = document.getElementById("content");
 const nickWarn = document.getElementById("nickWarn");
 
-// [수업적용] 13-1 textContent: 관리자 인사말 표시
-// [AI] 인사 문구: 주인이 적어 둔 것, 비어 있으면 기본 문구 (textContent 로 안전하게)
+// 13-1 textContent: 관리자 인사말 표시
+// 인사 문구: 주인이 적어 둔 것, 비어 있으면 기본 문구 (textContent 로 안전하게)
 function renderGreeting() {
   const custom = (member.greeting || "").trim();
   document.getElementById("greeting").textContent =
@@ -41,7 +31,7 @@ function renderGreeting() {
 }
 renderGreeting();
 
-// [수업적용] 기본문법 문자열 split/join/repeat: 금칙어를 ***로 바꿈
+// 기본문법 문자열 split/join/repeat: 금칙어를 ***로 바꿈
 // 금칙어 필터: 포함되면 *** 로 치환
 function filterBadWords(text) {
   let result = text;
@@ -51,14 +41,14 @@ function filterBadWords(text) {
   return result;
 }
 
-// [수업적용] 13-1 createElement/appendChild/innerHTML: 방명록 목록 그리기
+// 13-1 createElement/appendChild/innerHTML: 방명록 목록 그리기
 // [DOM] createElement / appendChild 로 방명록 렌더링
 function renderComments() {
   const list = document.getElementById("commentList");
   list.innerHTML = "";
-  // [AI] 수락된 글 + (수락 전인) 내가 쓴 글만 보여 줌 (배열 filter)
+  // 관리자가 승인한 글만 보여 줌 (배열 filter)
   const shown = member.guestbook.filter(function (c) {
-    return c.status !== "pending" || myPosts.includes(c.id);
+    return c.status !== "pending";
   });
   if (!shown.length) {
     list.innerHTML = '<li class="muted">아직 게시된 글이 없어요.</li>';
@@ -68,8 +58,7 @@ function renderComments() {
     .reverse()
     .forEach(function (c) {
       const li = document.createElement("li");
-      const pending = c.status === "pending";
-      li.className = "pixel-box comment" + (pending ? " pending" : "");
+      li.className = "pixel-box comment";
 
       const head = document.createElement("div");
       head.className = "comment-head";
@@ -80,14 +69,6 @@ function renderComments() {
         '<span class="time">' +
         escapeHTML(c.createdAt) +
         "</span>";
-
-      // [AI] 수락 전 내 글: '수락 대기' 표시
-      if (pending) {
-        const badge = document.createElement("span");
-        badge.className = "pending-badge";
-        badge.textContent = "수락 대기 · 나만 보여요";
-        head.appendChild(badge);
-      }
 
       const body = document.createElement("p");
       body.className = "comment-body" + (c.isHidden ? " hidden-msg" : "");
@@ -204,7 +185,7 @@ form.onsubmit = function (e) {
     content: filterBadWords(content.trim()),
     createdAt: nowString(),
     isHidden: false,
-    status: "pending", // [AI] 주인이 수락하기 전까지 대기
+    status: "pending", // 관리자가 승인하기 전까지는 안 보임
     replies: []
   };
   member.guestbook.push(post);
@@ -213,8 +194,6 @@ form.onsubmit = function (e) {
     member.guestbook.pop();
     return;
   }
-  myPosts.push(post.id);
-  localStorage.setItem(MY_POSTS_KEY, JSON.stringify(myPosts));
   // 서버(공유) 저장 후 주인 관리자 화면에 실시간 알림 (socket.emit)
   pushRemote(data)
     .then(function () {
@@ -224,7 +203,7 @@ form.onsubmit = function (e) {
       console.warn("[MTM] 서버 저장 실패:", err.message);
     });
   document.getElementById("postMsg").textContent =
-    "✅ 접수됐어요! 페이지 주인이 수락하면 모두에게 보여요.";
+    "✅ 접수됐어요! 관리자가 승인하면 보여요.";
   lastPostTime = Date.now();
   localStorage.setItem(LAST_POST_KEY, String(lastPostTime)); // [AI]
   startCooldown();

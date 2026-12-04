@@ -70,7 +70,7 @@
   color: var(--member);
 }
 
-/* [AI] 글 수락 안내, 대기 표시, 답글 접기 */
+/* 글 승인 안내, 답글 접기 */
 .greeting {
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -85,14 +85,6 @@
   margin-top: 12px;
   color: var(--member);
   font-size: 0.85rem;
-}
-.comment.pending {
-  border-style: dashed;
-  opacity: 0.75;
-}
-.list-hint {
-  margin-top: 20px;
-  font-size: 0.8rem;
 }
 .comment {
   cursor: pointer;
