@@ -21,7 +21,7 @@ try {
 } catch (e) {
   myPosts = [];
 }
-let socket = null; // 파일 서버가 켜져 있을 때만 연결 (실시간 알림)
+let socket = null; // 실시간 알림용 연결
 
 // [수업적용] 13-1 getElementById: 입력 요소 찾아두기
 const form = document.getElementById("talkForm");
@@ -242,7 +242,6 @@ if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
 //   서버 emit("guestbook:refresh") → 여기 on → 서버에서 다시 받아 그림
 connectSocket("talk-" + member.id).then(function (s) {
   socket = s;
-  if (!s) return; // 서버가 꺼져 있으면 예전처럼 새로고침으로 확인
   s.on("guestbook:refresh", function () {
     syncMember(member.id)
       .then(function (fresh) {

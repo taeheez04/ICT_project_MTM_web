@@ -343,16 +343,7 @@ $(document).ready(function () {
 function renderServerBox() {
   const box = document.getElementById("serverInfo");
   checkServer().then(function (on) {
-    if (!on) {
-      box.textContent =
-        (onServerPage()
-          ? "> 파일 서버 : OFF (프로젝트 폴더에서 npm start)\n"
-          : "> 파일 서버 : 확인 안 함 (파일로 열림)\n") +
-        "> 주소      : " +
-        serverUrl() +
-        "/dashboard/dashboard.html";
-      return;
-    }
+    if (!on) return; // 서버가 꺼져 있으면 아무것도 표시하지 않음
     Promise.all(
       ["1", "2", "3"].map(function (id) {
         return listFiles(id).catch(function () {

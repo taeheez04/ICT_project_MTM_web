@@ -40,17 +40,6 @@ const upload = multer({
 // ---------- 미들웨어 ----------
 app.use(morgan("dev")); // 요청마다 "GET /api/files 200 3ms" 같은 로그
 
-// [수업확장] 10장 app.use 미들웨어 틀 + CORS 헤더 설정(수업 외)
-// CORS: 웹을 파일(file://)로 열었을 때도 이 서버에 요청할 수 있게 허용
-// (REST 는 아래 미들웨어, 실시간 알림은 위 socket.io 의 cors 옵션이 맡음)
-app.use(function (req, res, next) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  if (req.method === "OPTIONS") return res.status(204).end();
-  next();
-});
-
 // [수업적용] 10장 body-parser: JSON·폼 본문을 request.body 로
 // body-parser: JSON 본문(사진을 글자로 바꾼 것)과 폼 본문 해석
 // 사진 10MB 를 base64 로 바꾸면 약 1.4배가 되므로 여유 있게 15mb

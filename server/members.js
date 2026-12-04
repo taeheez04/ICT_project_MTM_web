@@ -7,9 +7,15 @@ const vm = require("vm");
 
 function loadMembers(root) {
   const file = path.join(root, "common", "data.js");
-  // data.js 는 브라우저용이라 window 가 필요 → 빈 객체를 넣어 줌
-  // (location 이 없으니 서버 저장 동기화는 꺼진 상태로 실행됨)
-  const ctx = { window: {} };
+  // data.js 는 브라우저용이라 window·location·fetch 가 필요 → 흉내 낸 값을 넣어 줌
+  // (fetch 는 아무 일도 하지 않으므로, data.js 맨 아래의 서버 동기화는 여기서 끝나지 않음)
+  const ctx = {
+    window: {},
+    location: { origin: "", protocol: "http:", port: "" },
+    fetch: function () {
+      return new Promise(function () {});
+    }
+  };
   try {
     vm.runInNewContext(
       fs.readFileSync(file, "utf8") + "\nthis.__m = initialMembersData; this.__master = MASTER_PASSWORD;",

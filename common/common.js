@@ -153,9 +153,8 @@ function safeImageSrc(src) {
 }
 
 // [AI] 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
-// 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (다른 컴퓨터에서 열어도
-// 그 컴퓨터가 접속한 서버 주소가 붙도록). 예전에 저장된
-// "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
+// 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (웹은 서버 주소로 열리므로 경로 그대로 쓰면 됨).
+// 예전에 저장된 "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
 function serverFileSrc(src) {
   if (typeof src !== "string") return "";
   const old = /^https?:\/\/(localhost|127\.0\.0\.1):5000(\/uploads\/.+)$/.exec(
@@ -165,11 +164,7 @@ function serverFileSrc(src) {
   if (!/^\/uploads\/[\w\-./]+$/.test(path) || path.indexOf("..") !== -1) {
     return "";
   }
-  // 서버로 연 화면(http://IP:5000/...)이면 경로 그대로 = 같은 서버
-  const onServer =
-    /^https?:$/.test(location.protocol) && location.port === "5000";
-  const base = typeof MTM_SERVER === "string" ? MTM_SERVER : "";
-  return onServer ? path : base.replace(/\/+$/, "") + path;
+  return path;
 }
 
 // [AI] 음악 주소: 서버 파일, http(s) 또는 폴더 안 경로(.mp3 등)만 허용

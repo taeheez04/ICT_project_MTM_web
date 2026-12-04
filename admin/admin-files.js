@@ -1,50 +1,19 @@
 // ===== [AI] 관리자: 파일 서버 + 새 글 실시간 알림 =====
 // - 사진·음악 업로드는 페이지 주인 계정과 마스터(0000)
 // - 서버가 켜져 있으면 server/uploads 에 저장하고 데이터에는 주소만 저장
-// - 서버가 닫혀 있으면 모든 '사진·자료 올리기' 버튼을 503 표시로 막음
 // - socket.io: 새 글 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
 let adminSocket = null;
 let joinedRoom = "";
 let adminConnecting = false; // 연결 중에 또 만들지 않게
-let serverOn = null; // null: 확인 중, true: 켜짐, false: 닫힘
 let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
-// 서버가 응답하지 않을 때 보여 줄 표시
-// 404 는 "서버는 켜져 있는데 주소가 없음"이라, 서버가 아예 닫힌 경우를 구분하려고
-// 503 을 붙여 보여 줌 (서버가 대답하지 않을 때 화면에만 쓰는 안내 문구이고, 실제 HTTP 응답이 아님)
-const CLOSED_TEXT = "⚠ 서버 닫힘 (503)";
-const CLOSED_HELP =
-  "파일 서버가 닫혀 있어요 (503). 프로젝트 폴더에서 npm start 후 " +
-  "http://localhost:5000 으로 다시 여세요.";
-
-// [수업적용] 13-1 disabled/textContent: 서버 상태에 따라 버튼 막기
-// 업로드 버튼 1개의 상태: 서버 닫힘이면 누를 수 없게
+// [수업적용] 13-1 disabled/textContent: 업로드 버튼 글자를 원래 이름으로 되돌림
 function applyUploadState(btn) {
-  const label = btn.dataset.label;
-  if (serverOn !== true) {
-    btn.disabled = true;
-    btn.textContent = serverOn === null ? "서버 확인 중…" : CLOSED_TEXT;
-    btn.title = serverOn === null ? "" : CLOSED_HELP;
-  } else {
-    btn.disabled = false;
-    btn.textContent = label;
-    btn.title = "";
-  }
-}
-function refreshUploadButtons() {
-  document.querySelectorAll(".upload-btn").forEach(applyUploadState);
-}
-
-// [수업외] Promise·fetch(수업 외): 서버 켜짐 확인 후 버튼 갱신
-// 서버 상태를 다시 확인하고 버튼들에 반영 → Promise<boolean>
-function updateServerState() {
-  return checkServer(true).then(function (on) {
-    serverOn = on;
-    refreshUploadButtons();
-    return on;
-  });
+  btn.disabled = false;
+  btn.textContent = btn.dataset.label;
+  btn.title = "";
 }
 
 // [수업적용] 13-1 createElement(input file) + 13-2 onclick: 올리기 버튼
@@ -88,36 +57,23 @@ function uploadBtn(label, accept, edit, onDone) {
 }
 
 // [수업외] Promise·FileReader·fetch(수업 외): 편집 후 업로드
-// 업로드 공통 → Promise<{ url, kind }>  (서버가 닫혀 있으면 올리지 않음)
+// 업로드 공통 → Promise<{ url, kind }>
 // 사진: 편집 창에서 자르기·크기 조절 → JSON(body-parser) 으로 전송
 // 음악: 그대로 폼(multer) 으로 전송
 function adminUpload(file, edit) {
-  return updateServerState().then(function (on) {
-    if (!on) throw new Error(CLOSED_HELP);
-    let job;
-    if (/^image\//.test(file.type)) {
-      job = editImage(file, edit).then(function (dataUrl) {
-        return uploadDataUrl(currentId, ownerPassword, dataUrl);
-      });
-    } else if (/^audio\//.test(file.type)) {
-      job = uploadForm(currentId, ownerPassword, file);
-    } else {
-      throw new Error("사진이나 음악 파일만 올릴 수 있어요.");
-    }
-    return job
-      .then(function (f) {
-        renderFiles();
-        return f;
-      })
-      .catch(function (err) {
-        // 올리는 도중 서버가 꺼진 경우(fetch 자체 실패)
-        if (err instanceof TypeError) {
-          serverOn = false;
-          refreshUploadButtons();
-          throw new Error(CLOSED_HELP);
-        }
-        throw err;
-      });
+  let job;
+  if (/^image\//.test(file.type)) {
+    job = editImage(file, edit).then(function (dataUrl) {
+      return uploadDataUrl(currentId, ownerPassword, dataUrl);
+    });
+  } else if (/^audio\//.test(file.type)) {
+    job = uploadForm(currentId, ownerPassword, file);
+  } else {
+    return Promise.reject(new Error("사진이나 음악 파일만 올릴 수 있어요."));
+  }
+  return job.then(function (f) {
+    renderFiles();
+    return f;
   });
 }
 
@@ -175,27 +131,17 @@ function renderFiles() {
   const note = $("fileNote");
   const ul = $("fileList");
   ul.innerHTML = "";
-  updateServerState().then(function (on) {
-    if (!on) {
-      note.textContent = onServerPage()
-        ? CLOSED_HELP
-        : "⚠ 파일 올리기는 서버를 켜고 " +
-          MTM_SERVER +
-          "/admin/hideonweb.html 로 열어야 할 수 있어요. (503)";
-      return;
-    }
-    note.textContent = "";
-    const member = currentId;
-    listFiles(member)
-      .then(function (files) {
-        if (member !== currentId) return; // 그사이 멤버를 바꿨으면 버림
-        shownFiles = { member: member, files: files };
-        drawFiles();
-      })
-      .catch(function (err) {
-        note.textContent = "목록을 받지 못했어요: " + err.message;
-      });
-  });
+  note.textContent = "";
+  const member = currentId;
+  listFiles(member)
+    .then(function (files) {
+      if (member !== currentId) return; // 그사이 멤버를 바꿨으면 버림
+      shownFiles = { member: member, files: files };
+      drawFiles();
+    })
+    .catch(function (err) {
+      note.textContent = "목록을 받지 못했어요: " + err.message;
+    });
 }
 
 // 목록의 묶음 (위에서부터 이 순서). sub 는 좋아하는 것 안의 작은 소제목
@@ -369,10 +315,6 @@ function joinAdminRoom() {
   adminConnecting = true;
   connectSocket(room).then(function (s) {
     adminConnecting = false;
-    if (!s) {
-      joinedRoom = ""; // 실패하면 다음에 다시 시도
-      return;
-    }
     adminSocket = s;
     if (joinedRoom !== room) s.emit("join", { room: joinedRoom });
     // 서버 emit("guestbook:pending") → 여기 on: 새 글 도착 표시

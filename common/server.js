@@ -1,20 +1,10 @@
 // ===== [AI] 파일 서버 연결 (사진·음악 업로드, 목록, 삭제, 실시간 알림) =====
 // 글자 데이터는 data.js 가 읽고 써서 서버 JSON 에 저장, 파일은 server 폴더의 Express 서버
-// 서버가 꺼져 있어도 웹은 그대로 동작하고, 파일 기능만 꺼진다.
+// 웹은 서버 주소(http://localhost:5000)로만 열며, 서버가 꺼져 있으면 연결되지 않는다.
 
-// [수업적용] 13-3 location.origin: 서버 주소 결정
-// 웹을 서버 주소로 열었으면 그 주소, 파일(file://)로 열었으면 config 의 주소
+// [수업적용] 13-3 location.origin: 서버 주소 = 지금 열고 있는 주소 (웹은 서버 주소로만 연다)
 function serverUrl() {
-  if (onServerPage()) return location.origin;
-  return typeof MTM_SERVER === "string" ? MTM_SERVER.replace(/\/+$/, "") : "";
-}
-
-// [수업확장] 13-3 location.port + 정규식(수업 외): 서버로 열었는지 판단
-// [BOM] location: 지금 페이지를 파일 서버(localhost:5000)로 열었는지
-// 파일(file://)로 열었을 때는 서버를 찾지 않음 → 서버가 꺼져 있어도
-// F12 콘솔에 연결 실패 오류가 생기지 않게 하기 위함
-function onServerPage() {
-  return /^https?:$/.test(location.protocol) && location.port === "5000";
+  return location.origin;
 }
 
 // [수업외] fetch·Promise(수업 외): 서버 켜짐 확인
@@ -22,7 +12,6 @@ function onServerPage() {
 // force=true 면 저장된 결과를 쓰지 않고 다시 물어봄 (관리자 업로드 직전)
 let serverCheck = null;
 function checkServer(force) {
-  if (!onServerPage()) return Promise.resolve(false);
   if (serverCheck && !force) return serverCheck; // 보통은 한 번만 확인
   const ctrl = new AbortController();
   const timer = setTimeout(function () {
@@ -93,25 +82,22 @@ function deleteFile(member, name) {
 }
 
 // [수업확장] 13-1 createElement('script') + 13-2 onload + socket.io 연결
-// [DOM] socket.io 클라이언트를 서버에서 받아 붙이기 → Promise<socket|null>
+// [DOM] socket.io 클라이언트를 서버에서 받아 붙이기 → Promise<socket>
 // <script> 를 동적으로 만들고 onload / onerror 로 성공 여부 판단
 function connectSocket(room) {
-  return checkServer().then(function (on) {
-    if (!on) return null;
-    return new Promise(function (resolve) {
-      function start() {
-        const socket = io(serverUrl());
-        socket.emit("join", { room: room }); // 방 입장
-        resolve(socket);
-      }
-      if (window.io) return start();
-      const s = document.createElement("script");
-      s.src = serverUrl() + "/socket.io/socket.io.js";
-      s.onload = start;
-      s.onerror = function () {
-        resolve(null);
-      };
-      document.head.appendChild(s);
-    });
+  return new Promise(function (resolve, reject) {
+    function start() {
+      const socket = io(serverUrl());
+      socket.emit("join", { room: room }); // 방 입장
+      resolve(socket);
+    }
+    if (window.io) return start();
+    const s = document.createElement("script");
+    s.src = serverUrl() + "/socket.io/socket.io.js";
+    s.onload = start;
+    s.onerror = function () {
+      reject(new Error("실시간 연결을 할 수 없어요."));
+    };
+    document.head.appendChild(s);
   });
 }

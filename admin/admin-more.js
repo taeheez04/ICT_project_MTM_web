@@ -151,7 +151,6 @@ function rememberPosts() {
 // [수업외] fetch·Promise(수업 외): 서버의 새 글만 합치기
 // → Promise<합친 새 글 수>
 function mergeNewPosts() {
-  if (!REMOTE_ON) return Promise.resolve(0);
   return Promise.resolve(window.mtmSyncReady)
     .then(function () {
       return fetch(REMOTE_BASE, { cache: "no-store" });
@@ -184,11 +183,6 @@ function mergeNewPosts() {
         $("liveBanner").classList.add("hidden");
       }
       return count;
-    })
-    .catch(function (err) {
-      // 서버를 읽지 못하면 평소처럼 저장 (서버 저장 실패는 저장 쪽에서 안내)
-      console.warn("[MTM] 새 글 확인 실패:", err.message);
-      return 0;
     });
 }
 

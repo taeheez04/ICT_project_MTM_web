@@ -166,14 +166,9 @@ const MASTER_PASSWORD = "0000";
 const STORAGE_KEY = "mtmData";
 
 // ===== 저장소: localStorage(캐시) + MTM 서버(server/data/mtmData.json) =====
-// [AI] 웹을 서버 주소(http://localhost:5000)로 열면 서버에 저장·공유하고,
-// 파일(file://)로 열면 이 브라우저에만 저장한다.
-// server/members.js 가 이 파일을 vm 으로 읽을 때는 location 이 없어 꺼짐
-const REMOTE_ON =
-  typeof location !== "undefined" &&
-  /^https?:$/.test(location.protocol) &&
-  location.port === "5000"; // MTM 서버 주소일 때만 (common/server.js 와 같은 기준)
-const REMOTE_BASE = REMOTE_ON ? location.origin + "/api/data" : "";
+// 웹은 서버 주소(http://localhost:5000)로만 연다. 서버가 꺼져 있으면 연결되지 않는다.
+// localStorage 는 화면을 빨리 그리기 위한 캐시로만 쓴다.
+const REMOTE_BASE = location.origin + "/api/data";
 let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
 let syncDone = false; // 첫 동기화가 끝났는지
 let seeding = false; // 서버가 비어 있어 처음 채우는 중
@@ -282,7 +277,7 @@ function saveLocal(data) {
 }
 
 // [수업외] fetch·Promise(수업 외): 서버와 데이터 동기화
-// 브라우저 + 서버 저장. 반환: Promise (로컬 모드면 즉시 완료)
+// 브라우저 캐시 + 서버 저장. 반환: Promise
 function saveData(data) {
   // [AI] 로컬 저장부터 실패하면 서버로 보내지 않음
   if (!saveLocal(data)) {
@@ -294,7 +289,6 @@ function saveData(data) {
 // 변경된 멤버만 서버에 PUT ([AI] saveData 에서 분리: 소통란처럼
 // 로컬 저장 성공 여부를 먼저 확인해야 하는 곳에서 따로 호출)
 function pushRemote(data) {
-  if (!REMOTE_ON) return Promise.resolve({ remote: false });
   // [AI] 첫 동기화가 끝나기 전에 저장하면 오래된 브라우저 내용이 서버를 덮을 수
   // 있으므로, 동기화가 끝난 뒤에 보냄 (서버를 처음 채우는 중은 예외)
   if (!syncDone && !seeding && window.mtmSyncReady) {
@@ -317,9 +311,7 @@ function pushRemote(data) {
       })
     );
   }
-  return Promise.all(jobs).then(function () {
-    return { remote: true };
-  });
+  return Promise.all(jobs);
 }
 
 // [수업적용] 기본문법 JSON.parse/stringify: 기본값 복사
@@ -333,7 +325,6 @@ window.mtmCanReload = function () {
   return true;
 };
 function syncRemote() {
-  if (!REMOTE_ON) return Promise.resolve(false);
   return fetch(REMOTE_BASE, { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -362,14 +353,9 @@ function syncRemote() {
       }
       return changed;
     })
-    .catch(function (err) {
+    .finally(function () {
       seeding = false;
-      console.warn("[MTM] 서버 동기화 실패:", err);
-      return false;
-    })
-    .then(function (changed) {
       syncDone = true;
-      return changed;
     });
 }
 window.mtmSyncReady = syncRemote();
@@ -377,7 +363,6 @@ window.mtmSyncReady = syncRemote();
 // [AI] 멤버 1명만 서버에서 다시 받아 오기 (새로고침 없이 화면 갱신용)
 // 소통란이 실시간 알림(socket.io)을 받았을 때 사용 → Promise<member>
 function syncMember(id) {
-  if (!REMOTE_ON) return Promise.resolve(loadData()[id]);
   return fetch(REMOTE_BASE + "/" + id, { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);

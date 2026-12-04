@@ -25,7 +25,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 | admin | 숨은 수정 페이지 (hideonweb.html, admin.*, admin-more.js, admin-files.js, image-editor.js, datepicker.js) — 서브 페이지 하단 "▲ MTM" 더블클릭 |
 | dashboard | 발표용 통계 + 시스템 정보 + 강의 기술 현황판 (dashboard.*, guard.js) |
 | common/assets | 공통 이미지 등 자료 |
-| common | 공통 파일(common.css, common.js, data.js, config.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 피그마용 시안(figma-sheet.html), 이 README |
+| common | 공통 파일(common.css, common.js, data.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 피그마용 시안(figma-sheet.html), 이 README |
 | server | 파일 서버: 사진·음악 업로드 + 방명록 실시간 알림 (Express, socket.io) — `server/README.md` |
 
 관리자 임시 비밀번호: 멤버1 1111 / 멤버2 2222 / 멤버3 3333 / 마스터 0000
@@ -36,7 +36,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 ## 저장 방식 (DB 없음)
 
 `npm start` 후 **http://localhost:5000** 으로 열면, 저장한 내용이 서버(`server/data/mtmData.json`)에
-쌓여 접속한 모든 사람에게 같은 내용이 보입니다. 웹 파일을 직접 열면(file://) 그 브라우저에만 저장됩니다.
+쌓여 접속한 모든 사람에게 같은 내용이 보입니다. 웹은 서버 주소(http://localhost:5000)로만 열어야 하며, 서버가 꺼져 있으면 연결되지 않습니다.
 
 ## 외부 자료 출처 (과제 안내 6. 유의사항)
 | 자료 | 출처 | 라이선스 | 쓰인 곳 |

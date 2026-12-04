@@ -96,9 +96,6 @@ select {
   font-size: 0.85rem;
   color: var(--muted);
 }
-.mode-note.local {
-  color: var(--accent);
-}
 .small {
   font-size: 0.8rem;
 }

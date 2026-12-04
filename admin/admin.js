@@ -69,10 +69,7 @@ $("loginForm").onsubmit = function (e) {
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");
   panelOpen = true;
-  $("modeNote").textContent = REMOTE_ON
-    ? "저장하면 모든 방문자에게 반영돼요."
-    : "서버 주소(http://localhost:5000)로 열지 않아 이 브라우저에만 저장돼요. (npm start 후 접속)";
-  $("modeNote").classList.toggle("local", !REMOTE_ON);
+  $("modeNote").textContent = "저장하면 모든 방문자에게 반영돼요.";
   // [AI] 마스터(0000)만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
   // (sessionStorage: 이 탭을 닫으면 사라짐, 비밀번호는 저장하지 않음)
   $("dashLink").classList.toggle("hidden", !isMaster);
@@ -719,14 +716,12 @@ $("saveBtn").addEventListener("click", function () {
       added = count;
       return saveData(data);
     })
-    .then(function (r) {
+    .then(function () {
       dirty = false;
       btn.classList.remove("dirty");
       notifyGuestbook(); // [AI] 소통란 화면들에 실시간 반영 (admin-files.js)
       setStatus(
-        (r.remote
-          ? "저장했어요. 모든 방문자에게 반영돼요."
-          : "이 브라우저에 저장했어요.") +
+        "저장했어요. 모든 방문자에게 반영돼요." +
           (added ? " 새 글 " + added + "건이 수락 대기에 있어요." : ""),
         "ok"
       );

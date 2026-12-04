@@ -1,28 +1,24 @@
-// ===== 소개 페이지: 타임라인 / Favorites / Personal 특징 =====
+// ===== 소개 페이지 =====
 const page = initPage("introduce");
 const member = page.member;
 
-// [수업확장] 13-1 DOM appendChild + <template>복제(수업 외): 타임라인 칸 생성
+// 13-1 DOM appendChild + <template>복제(수업 외): 타임라인 칸 생성
 // ---------- 1. 스토리 타임라인 ----------
 function renderTimeline() {
   const ol = document.getElementById("timeline");
-  // [AI] HTML 의 <template> 을 복사(cloneNode)해서 한 칸씩 채움
+  // HTML 의 <template> 을 복사(cloneNode)해서 한 칸씩 채움
   const tpl = document.getElementById("tlTemplate");
   member.story.forEach(function (s) {
     const li = tpl.content.firstElementChild.cloneNode(true);
     li.querySelector(".stage").textContent = s.stage + " · " + s.year;
     li.querySelector(".tl-title").textContent = s.title;
     li.querySelector(".tl-desc").textContent = s.desc;
-    // [AI] 사진란: 사진이 없으면 지워서 빈칸이 생기지 않게
+    // 사진란: 사진이 없으면 지워서 빈칸이 생기지 않게
     const img = li.querySelector(".tl-photo");
     const src = imageSrc(s.img);
     if (src) {
       img.src = src;
       img.alt = s.stage + " 사진";
-      // 서버가 꺼져 사진을 못 받으면 그때도 지움 → 글만 보임
-      img.onerror = function () {
-        img.remove();
-      };
     } else {
       img.remove();
     }
@@ -219,7 +215,7 @@ function setupVolume() {
 
 // [수업외] Audio play/pause·ontimeupdate(수업 외): 음악 진행 막대
 // [AI] 카드에 음악이 있으면 재생 버튼 + 진행 막대 + 음량 조절 붙이기
-// play()/pause(), ontimeupdate(진행), onended(끝), onerror(서버 꺼짐)
+// play()/pause(), ontimeupdate(진행), onended(끝)
 function setupFavAudio(src) {
   const box = document.createElement("div");
   box.className = "fav-audio";
@@ -260,17 +256,12 @@ function setupFavAudio(src) {
   player.onended = function () {
     fill.style.width = "0%";
   };
-  player.onerror = function () {
-    btn.textContent = "⚠ 음악을 불러올 수 없어요";
-    btn.disabled = true;
-  };
 }
 
 // [수업적용] 13-1 innerHTML/createElement + 13-2 click: 좋아하는 것 카드
 function renderFav() {
   // [AI] 다른 카드로 넘어가면 듣던 음악은 멈춤
   player.pause();
-  player.onerror = null;
   const list = member.favorites[currentCat];
   const item = list[currentIdx];
   // 관리자에서 항목을 모두 지운 경우 안내 문구
@@ -336,8 +327,8 @@ function setupFavorites() {
   });
 }
 
-// [수업적용] 13-2 img.onload/onerror: 사진 다 받은 뒤에만 표시
-// [AI] [이벤트] img.onload / onerror: 이미지가 다 받아진 뒤에만 표시
+// [수업적용] 13-2 img.onload: 사진 다 받은 뒤에만 표시
+// [AI] 이미지가 다 받아진 뒤에만 표시
 // (경로가 틀리면 아이콘을 그대로 두어 깨진 그림이 보이지 않음)
 function loadFavImage(src) {
   const img = new Image();
