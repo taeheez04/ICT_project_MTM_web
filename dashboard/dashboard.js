@@ -162,7 +162,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "FileReader · FormData · JSON.stringify",
-    where: "사진은 JSON(base64), 음악은 폼으로 업로드",
+    where: "프로필 사진은 JSON(base64), 스토리 사진·음악은 폼으로 업로드",
     link: "../admin/hideonweb.html"
   },
   {
@@ -210,7 +210,7 @@ const TECHS = [
   {
     cat: "서버",
     name: "multer (수업 외)",
-    where: "음악 파일 폼 업로드",
+    where: "스토리 사진·음악 폼 업로드",
     link: "#serverBox"
   },
   {

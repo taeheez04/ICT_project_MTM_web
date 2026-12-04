@@ -19,7 +19,7 @@ function applyUploadState(btn) {
 // 13-1 createElement(input file) + 13-2 onclick: 올리기 버튼
 // 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
 // accept: "image/*" 또는 "image/*,audio/*"
-// edit : 사진 편집 창 설정 { title, ratios, size } (image-editor.js)
+// edit : 사진 편집 창 설정 { title, size }, null 이면 원본 그대로 올림
 // onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
 function uploadBtn(label, accept, edit, onDone) {
   const wrap = document.createElement("span");
@@ -56,36 +56,28 @@ function uploadBtn(label, accept, edit, onDone) {
   return wrap;
 }
 
-// [수업외] Promise·FileReader·fetch(수업 외): 편집 후 업로드
-// 업로드 공통 → Promise<{ url, kind }>
-// 사진: 편집 창에서 자르기·크기 조절 → JSON(body-parser) 으로 전송
-// 음악: 그대로 폼(multer) 으로 전송
+// Promise·FileReader·fetch(수업 외): 업로드 공통 → Promise<{ url, kind }>
+// 편집 설정이 있는 사진: 편집 창에서 자른 뒤 JSON(body-parser) 으로 전송
+// 스토리 사진·음악: 원본 그대로 폼(multer) 으로 전송
 function adminUpload(file, edit) {
-  let job;
-  if (/^image\//.test(file.type)) {
-    job = editImage(file, edit).then(function (dataUrl) {
-      return uploadDataUrl(currentId, ownerPassword, dataUrl);
-    });
-  } else if (/^audio\//.test(file.type)) {
-    job = uploadForm(currentId, ownerPassword, file);
-  } else {
+  if (!/^(image|audio)\//.test(file.type)) {
     return Promise.reject(new Error("사진이나 음악 파일만 올릴 수 있어요."));
   }
+  const job =
+    edit && /^image\//.test(file.type)
+      ? editImage(file, edit).then(function (dataUrl) {
+          return uploadDataUrl(currentId, ownerPassword, dataUrl);
+        })
+      : uploadForm(currentId, ownerPassword, file);
   return job.then(function (f) {
     renderFiles();
     return f;
   });
 }
 
-// 사진 편집 창 설정: 쓰이는 곳마다 비율·크기를 다르게
-const EDIT_AVATAR = { title: "프로필 사진 편집", ratios: [1], size: 480 };
-const EDIT_STORY = {
-  title: "스토리 사진 편집",
-  ratios: [16 / 9, 4 / 3, 1, "orig"],
-  size: 1280
-};
-// 좋아하는 것 카드의 그림 칸이 정사각형이라 1:1
-const EDIT_FAV = { title: "좋아하는 것 사진 편집", ratios: [1], size: 800 };
+// 사진 편집 창 설정 (둘 다 정사각형, 크기만 다름)
+const EDIT_AVATAR = { title: "프로필 사진 편집", size: 480 };
+const EDIT_FAV = { title: "좋아하는 것 사진 편집", size: 800 };
 
 // 기본문법 객체·배열: 파일이 쓰이는 곳 찾기
 // 이 주소를 지금 쓰고 있는 곳 (삭제할 때 같이 비우기 위해)

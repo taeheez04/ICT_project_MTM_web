@@ -306,7 +306,7 @@ function renderStory() {
       act.appendChild(th);
     }
     act.appendChild(
-      uploadBtn("사진 올리기", "image/*", EDIT_STORY, function (up) {
+      uploadBtn("사진 올리기", "image/*", null, function (up) {
         if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         s.img = up.url;
         markDirty();

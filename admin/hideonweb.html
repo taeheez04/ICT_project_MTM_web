@@ -24,7 +24,7 @@
       <div class="admin-top">
         <h1 class="section-title">ADMIN · <span id="adminName"></span></h1>
         <select id="memberSelect" class="hidden"></select>
-        <!-- 대시보드는 마스터(0000)만: 상단 오른쪽 빈 자리 -->
+        <!-- 대시보드는 마스터만: 상단 오른쪽 빈 자리 -->
         <a
           class="pixel-btn dash-link hidden"
           id="dashLink"
@@ -293,34 +293,16 @@
       </div>
     </div>
 
-    <!-- 사진 편집 창: 올리기 전에 자르기·확대·회전 -->
+    <!-- 사진 편집 창: 프로필·좋아하는 것 사진 자르기 -->
     <div class="modal-back hidden" id="imgEditor">
       <div class="pixel-box editor-box">
         <h2 class="editor-title" id="edTitle">사진 편집</h2>
-        <div class="ed-ratios" id="edRatios"></div>
         <canvas
           id="edCanvas"
           class="ed-canvas"
           width="320"
           height="320"
         ></canvas>
-        <p class="muted small">
-          사진을 끌어서 위치를, 휠·슬라이더로 크기를 맞추세요.
-        </p>
-        <div class="row ed-row">
-          <label class="ed-zoom"
-            >확대
-            <input
-              type="range"
-              id="edZoom"
-              min="1"
-              max="4"
-              step="0.05"
-              value="1"
-            />
-          </label>
-          <button class="pixel-btn" id="edRotate" type="button">↻ 회전</button>
-        </div>
         <div class="row ed-row">
           <span class="muted small" id="edInfo"></span>
         </div>

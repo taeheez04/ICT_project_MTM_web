@@ -503,21 +503,9 @@ textarea:focus-visible {
 .ed-canvas.dragging {
   cursor: grabbing;
 }
-.ed-ratios {
-  display: flex;
-  gap: 6px;
-}
-.ed-ratios .active {
-  background: var(--member);
-  color: #000;
-}
 .ed-row {
   width: 100%;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-}
-.ed-zoom input {
-  vertical-align: middle;
-  accent-color: var(--member);
 }
