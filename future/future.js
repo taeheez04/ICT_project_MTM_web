@@ -94,8 +94,12 @@ function renderCard() {
   const card = member.futureVision.businessCard;
   document.getElementById("bizName").textContent = member.name;
   document.getElementById("bizJob").textContent = card.job;
-  document.getElementById("bizLocation").textContent = "📍 " + card.location;
-  document.getElementById("bizRoutine").textContent = "⏰ " + card.routine;
+  document.getElementById("bizAffiliation").textContent = card.affiliation
+    ? "🏢 " + card.affiliation
+    : "";
+  document.getElementById("bizPhone").textContent = card.phone
+    ? "☎ " + card.phone
+    : "";
 }
 
 // [수업적용] 13-1 getElementById + textContent: 편지 내용 채우기
@@ -107,7 +111,7 @@ function renderLetter() {
 
 // ---------- 3. 명함 저장하기 ----------
 // [AI] 명함을 <canvas> 에 그려서 PNG 파일로 내 컴퓨터에 저장
-// (화면의 명함과 같은 모양: 이름·직업·위치·하루 일과)
+// (화면의 명함과 같은 모양: 이름·직무·소속·전화번호)
 
 // [수업외] Canvas measureText(수업 외): 명함 글자 줄바꿈 계산
 // 글자를 칸 너비에 맞춰 줄 나누기 (한글은 글자 단위로 끊음)
@@ -138,9 +142,11 @@ function drawCardCanvas() {
   const rows = [
     { text: member.name, font: "bold 21px " + FONT, color: "#000", lh: 34 },
     { text: c.job, font: "16px " + FONT, color: "#000", lh: 26 },
-    { text: "📍 " + c.location, font: "14px " + FONT, color: "#555", lh: 24 },
-    { text: "⏰ " + c.routine, font: "14px " + FONT, color: "#555", lh: 24 }
-  ];
+    { text: c.affiliation ? "🏢 " + c.affiliation : "", font: "14px " + FONT, color: "#555", lh: 24 },
+    { text: c.phone ? "☎ " + c.phone : "", font: "14px " + FONT, color: "#555", lh: 24 }
+  ].filter(function (r) {
+    return r.text !== "";
+  });
 
   // 1단계: 줄 나누기로 필요한 높이 계산
   const measure = document.createElement("canvas").getContext("2d");

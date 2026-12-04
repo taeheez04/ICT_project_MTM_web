@@ -63,9 +63,9 @@ function renderInfo() {
 
 // ---------- 3. 10년 후 명함 · 편지 ----------
 const CARD_FIELDS = [
-  ["job", "10년 후 직업"],
-  ["location", "사는 곳"],
-  ["routine", "하루 일과"]
+  ["job", "직무"],
+  ["affiliation", "소속"],
+  ["phone", "전화번호"]
 ];
 
 // [수업적용] 13-1 createElement/innerHTML: 명함·편지 입력칸
