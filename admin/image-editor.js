@@ -11,7 +11,7 @@ function baseScale(e) {
   return EDIT_W / Math.min(e.src.width, e.src.height);
 }
 
-// 기본문법 Math.min/max: 빈 곳이 보이지 않게 위치 제한
+// 사진이 틀 밖으로 나가 빈 곳이 보이지 않게 위치 제한
 function clampOffset(e) {
   const scale = baseScale(e);
   e.x = Math.min(0, Math.max(EDIT_W - e.src.width * scale, e.x));
@@ -141,9 +141,9 @@ function editImage(file, opts) {
   document.getElementById("edCancel").onclick = function () {
     closeEditor(null);
   };
-  // 13-2 click + e.target: 바깥 클릭하면 취소
+  // 13-2 click + e.target: 바깥 어두운 곳을 클릭하면 취소
   document.getElementById("imgEditor").addEventListener("click", function (ev) {
-    if (ev.target === this) closeEditor(null); // 바깥 어두운 곳 클릭 = 취소
+    if (ev.target === this) closeEditor(null);
   });
 
   // 적용: 보이는 틀대로 잘라 JPEG 로

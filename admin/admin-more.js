@@ -62,7 +62,7 @@ function renderInfo() {
 function renderLetterEdit() {
   const fv = data[currentId].futureVision;
 
-  // 편지는 따로 떨어진 칸에 (미래 페이지와 같은 구성)
+  // 편지는 한 칸으로 따로 그림
   const letter = document.createElement("div");
   letter.className = "edit-item";
   letter.appendChild(areaInput(fv, "letterToSelf", "미래의 나에게 편지", "wide"));
@@ -222,7 +222,7 @@ $("importFile").onchange = function () {
 let resetFail = 0;
 
 function openResetModal() {
-  // 버튼을 숨겨도 개발자 도구로 누를 수 있으니 한 번 더 확인
+  // 버튼이 숨겨져 있어도 함수는 불릴 수 있으니 여기서 한 번 더 확인
   if (!isMaster) return alert("초기화는 마스터 계정에서만 할 수 있어요.");
   $("resetStep1").classList.remove("hidden");
   $("resetStep2").classList.add("hidden");
