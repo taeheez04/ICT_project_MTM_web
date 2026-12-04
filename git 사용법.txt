@@ -42,3 +42,8 @@ git checkout main
 git pull                     # 합쳐진 main 받아오기
 git branch -d feature/login              # 로컬 브랜치 삭제 (병합된 것만 지워짐 → 안전장치)
 git push origin --delete feature/login   # GitHub에 브랜치 삭제
+
+# 6) 친구가 올린 브랜치 가져오기
+git fetch origin > 새 branch를 내 컴퓨터로 가져옴
+git branch -r > branch 목록을 보여줌
+git switch 옮겨갈branch이름 > branch 이동
