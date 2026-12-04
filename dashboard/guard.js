@@ -20,13 +20,12 @@
   box.innerHTML = "";
   const title = document.createElement("h1");
   title.className = "section-title";
-  title.textContent = "▲ MTM SYSTEM DASHBOARD";
+  title.textContent = "MTM SYSTEM DASHBOARD";
   const msg = document.createElement("p");
   msg.className = "pixel-box";
   msg.style.padding = "16px";
   msg.textContent =
-    "🔒 마스터(0000) 관리자만 볼 수 있어요. " +
-    "hideonweb 에서 0000 으로 로그인한 뒤 오른쪽 위 버튼으로 들어오세요.";
+    "🔒 마스터 관리자만 볼 수 있어요. ";
   const back = document.createElement("a");
   back.className = "pixel-btn";
   back.href = "../main/main.html?skip=1";
