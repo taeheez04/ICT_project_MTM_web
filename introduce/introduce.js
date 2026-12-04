@@ -263,8 +263,6 @@ function setupFavAudio(src) {
   player.onerror = function () {
     btn.textContent = "⚠ 음악을 불러올 수 없어요";
     btn.disabled = true;
-    document.getElementById("favMsg").textContent =
-      "음악은 파일 서버가 켜져 있어야 들을 수 있어요.";
   };
 }
 
@@ -350,25 +348,7 @@ function loadFavImage(src) {
     box.innerHTML = "";
     box.appendChild(img);
   };
-  img.onerror = function () {
-    document.getElementById("favMsg").textContent =
-      "이미지를 불러오지 못했어요: " + src;
-  };
   img.src = src;
-}
-
-// [수업적용] 13-2 oncontextmenu + return false: 사진 우클릭 저장 막기
-// [AI] [이벤트] oncontextmenu + return false: 좋아하는 것 사진 우클릭 저장 방지
-function blockRightClick() {
-  document.getElementById("favCard").oncontextmenu = function () {
-    const msg = document.getElementById("favMsg");
-    msg.textContent = "🚫 사진 우클릭(저장)은 막혀 있어요";
-    // [BOM] setTimeout 으로 2초 뒤 안내 문구 지우기
-    setTimeout(function () {
-      msg.textContent = "";
-    }, 2000);
-    return false;
-  };
 }
 
 // [수업확장] 13-2 click + 13-3 scrollTo, 위치 계산은 수업 외 API
@@ -424,7 +404,6 @@ setupFavorites();
 renderFav();
 renderDeep();
 setupSubNav(); // [AI]
-blockRightClick(); // [AI]
 setupStepScroll(); // [AI]
 // [수업적용] 13-2 addEventListener('scroll'): 스크롤마다 타임라인 갱신
 window.addEventListener("scroll", updateTimeline);

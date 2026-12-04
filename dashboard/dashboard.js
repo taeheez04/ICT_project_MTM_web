@@ -167,12 +167,6 @@ const TECHS = [
     link: "../introduce/introduce.html#favorites"
   },
   {
-    cat: "이벤트",
-    name: "oncontextmenu",
-    where: "좋아하는 것 카드 우클릭 방지",
-    link: "../introduce/introduce.html#favorites"
-  },
-  {
     cat: "BOM",
     name: "setInterval · clearInterval",
     where: "로딩 게이지, 쿨타임, 이 대시보드",

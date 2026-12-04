@@ -1,4 +1,4 @@
-/* ===== 타임라인 ===== */
+/* ===== story ===== */
 .timeline {
   list-style: none;
   border-left: 4px dashed var(--muted);
@@ -40,7 +40,8 @@
 }
 .tl-node.active .detail {
   display: block;
-  animation: tl-pop 0.5s steps(6); /* [AI] 칸이 열릴 때 눈에 띄는 등장 효과 */
+  animation: tl-pop 0.5s steps(6); 
+  /* story: entry animation when a node opens */
 }
 @keyframes tl-pop {
   from {
@@ -53,7 +54,7 @@
   }
 }
 
-/* ===== Favorites ===== */
+/* ===== favorites ===== */
 .fav-tabs {
   display: flex;
   gap: 8px;
@@ -104,7 +105,7 @@
   background: var(--member);
 }
 
-/* ===== Personal 특징 플립 카드 ===== */
+/* ===== personal ===== */
 .deep-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -145,7 +146,7 @@
   background: var(--panel-2);
 }
 
-/* [AI] 소개 하위 메뉴 (스크롤해도 GNB 아래에 붙어 있게) */
+/* story: sub-nav (stays under the GNB while scrolling) */
 .sub-nav {
   position: sticky;
   top: 0; /* 실제 값은 introduce.js 에서 GNB 높이로 설정 */
@@ -157,15 +158,7 @@
   background: var(--bg);
 }
 
-/* [AI] 우클릭 안내 문구 */
-.fav-msg {
-  text-align: center;
-  min-height: 1.4em;
-  margin-top: 8px;
-  font-size: 0.85rem;
-}
-
-/* [AI] 좋아하는 것: 음악 재생 */
+/* favorites: music player */
 .fav-audio {
   display: flex;
   gap: 10px;
@@ -189,8 +182,8 @@
   cursor: pointer;
 }
 
-/* [AI] 스토리 사진란: 사진 → 글 순서 (사진이 없으면 요소 자체가 없음)
-   관리자 편집 창에서 고른 비율(16:9, 4:3, 1:1, 원본) 그대로 보이게 */
+/* [AI] story: photo slot, photo above text (element is removed when there is no photo)
+   shows the ratio picked in the admin editor (16:9, 4:3, 1:1, original) as-is */
 .tl-photo {
   display: block;
   max-width: 100%;
