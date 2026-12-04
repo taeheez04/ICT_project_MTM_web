@@ -1,56 +1,5 @@
-// ===== 발표용 대시보드: 통계 + BOM(navigator/screen) =====
+// ===== 발표용 대시보드 =====
 const data = loadData();
-
-// 13-1 innerHTML: 멤버별 달성률·방명록 통계 표시
-function renderStats() {
-  let bars = "",
-    stats = "";
-  for (const id of ["1", "2", "3"]) {
-    const m = data[id];
-    const done = m.goals.filter(function (g) {
-      return g.checked;
-    }).length;
-    const pct = m.goals.length ? Math.round((done / m.goals.length) * 100) : 0;
-    bars +=
-      '<div class="bar-row"><p>' +
-      escapeHTML(m.name) +
-      " · " +
-      pct +
-      "%</p>" +
-      '<div class="exp-bar"><div class="exp-fill" style="width:' +
-      pct +
-      "%;background:" +
-      m.color +
-      '"></div></div></div>';
-
-    // 수락된 글만 통계에 넣고, 대기 중은 따로 셈
-    const approved = m.guestbook.filter(function (c) {
-      return c.status !== "pending";
-    });
-    const waiting = m.guestbook.length - approved.length;
-    const total = approved.length;
-    const hidden = approved.filter(function (c) {
-      return c.isHidden;
-    }).length;
-    const replied = approved.filter(function (c) {
-      return c.replies.length > 0;
-    }).length;
-    stats +=
-      "<p>" +
-      escapeHTML(m.name) +
-      ": 방명록 " +
-      total +
-      "개 · 답글률 " +
-      (total ? Math.round((replied / total) * 100) : 0) +
-      "% · 숨김 " +
-      hidden +
-      "개 · 수락 대기 " +
-      waiting +
-      "개</p>";
-  }
-  document.getElementById("expBars").innerHTML = bars;
-  document.getElementById("talkStats").innerHTML = stats;
-}
 
 // 13-3 BOM navigator/screen/location/history: 브라우저 정보
 // [BOM] navigator / screen 정보 실시간 출력
@@ -338,7 +287,7 @@ $(document).ready(function () {
   showCount();
 });
 
-// [수업외] Promise·fetch(수업 외): 파일 서버 상태 표시
+// Promise·fetch(수업 외): 파일 서버 상태 표시
 // 파일 서버 상태 + 멤버별 올린 파일 수 (fetch → /api/files)
 function renderServerBox() {
   const box = document.getElementById("serverInfo");
@@ -370,7 +319,6 @@ function renderServerBox() {
   });
 }
 
-renderStats();
 renderServerBox();
 renderSysInfo();
 // 13-3 setInterval + 13-2 resize: 1초마다·창 크기 변경 시 갱신
