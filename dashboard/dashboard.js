@@ -3,38 +3,18 @@ const data = loadData();
 
 // 13-3 BOM navigator·screen·location·history: 브라우저 정보 출력
 function renderSysInfo() {
-  document.getElementById("sysInfo").textContent =
-    "> userAgent : " +
-    navigator.userAgent +
-    "\n" +
-    "> language  : " +
-    navigator.language +
-    "\n" +
-    "> online    : " +
-    (navigator.onLine ? "ONLINE" : "OFFLINE") +
-    "\n" +
-    "> screen    : " +
-    screen.width +
-    " x " +
-    screen.height +
-    "\n" +
-    "> colorDepth: " +
-    screen.colorDepth +
-    "bit\n" +
-    "> window    : " +
-    window.innerWidth +
-    " x " +
-    window.innerHeight +
-    "\n" +
-    "> location  : " +
-    decodeURI(location.pathname).split("/").slice(-2).join("/") +
-    location.search +
-    "\n" +
-    "> history   : " +
-    history.length +
-    " pages\n" +
-    "> time      : " +
-    new Date().toLocaleTimeString();
+  const page = decodeURI(location.pathname).split("/").slice(-2).join("/");
+  document.getElementById("sysInfo").textContent = [
+    "> userAgent : " + navigator.userAgent,
+    "> language  : " + navigator.language,
+    "> online    : " + (navigator.onLine ? "ONLINE" : "OFFLINE"),
+    "> screen    : " + screen.width + " x " + screen.height,
+    "> colorDepth: " + screen.colorDepth + "bit",
+    "> window    : " + window.innerWidth + " x " + window.innerHeight,
+    "> location  : " + page + location.search,
+    "> history   : " + history.length + " pages",
+    "> time      : " + new Date().toLocaleTimeString()
+  ].join("\n");
 }
 
 // 기본문법 배열·객체: 기술 현황표 데이터
@@ -168,7 +148,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "socket.io 클라이언트 emit · on",
-    where: "새 글 알림, 수락 즉시 소통란 갱신",
+    where: "새 글 알림, 저장하면 소통란 갱신",
     link: "../talk/talk.html"
   },
   {
@@ -179,8 +159,8 @@ const TECHS = [
   },
   {
     cat: "서버",
-    name: "app.get / post / delete (REST)",
-    where: "/api/files 목록·업로드·삭제",
+    name: "app.get / post / put / delete (REST)",
+    where: "/api/files 목록·업로드·삭제, /api/data 저장·방명록 추가",
     link: "#serverBox"
   },
   {
@@ -197,7 +177,7 @@ const TECHS = [
   },
   {
     cat: "서버",
-    name: "body-parser (json · urlencoded)",
+    name: "body-parser (json)",
     where: "사진 업로드(JSON) 해석",
     link: "#serverBox"
   },
@@ -227,7 +207,7 @@ const TECHS = [
   },
   {
     cat: "jQuery",
-    name: "$(document).ready · .on() · .show/.hide",
+    name: "$(document).ready · .on() · .toggle()",
     where: "이 현황판 분류 필터",
     link: "#"
   }
@@ -256,7 +236,7 @@ function renderTechBoard() {
   }
 }
 
-// jQuery ready·on·show·hide: 분류 버튼으로 표 걸러 보기
+// jQuery ready·on·toggle: 분류 버튼으로 표 걸러 보기
 $(document).ready(function () {
   renderTechBoard();
   const showCount = function () {
@@ -267,8 +247,7 @@ $(document).ready(function () {
     $("#techFilter button").removeClass("active");
     $(this).addClass("active");
     $("#techBody tr").each(function () {
-      if (cat === "all" || $(this).data("cat") === cat) $(this).show();
-      else $(this).hide();
+      $(this).toggle(cat === "all" || $(this).data("cat") === cat);
     });
     showCount();
   });

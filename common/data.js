@@ -1,5 +1,5 @@
 // ===== 팀원 3명 초기 데이터 + LocalStorage 유틸 =====
-// 내용은 모두 임시(placeholder)입니다. 각자 실제 내용으로 바꿔주세요.
+// 기본값입니다. 관리자 페이지에서 저장하면 서버 내용이 대신 쓰입니다.
 
 // 기본문법 함수·객체·배열: 멤버 1명 기본 데이터
 function makeMember(id, name, intro, color) {
@@ -114,7 +114,7 @@ function makeMember(id, name, intro, color) {
       }
     ],
     futureVision: {
-      letterToSelf: "10년 전 나에게 보내는 편지 내용..."
+      letterToSelf: "미래의 나에게 보내는 편지 내용..."
     },
     guestbook: [
       {
@@ -161,15 +161,14 @@ const MASTER_PASSWORD = "0000";
 const STORAGE_KEY = "mtmData";
 
 // ===== 저장소: localStorage(캐시) + MTM 서버(server/data/mtmData.json) =====
-// 웹은 서버 주소(http://localhost:5000)로만 연다. 서버가 꺼져 있으면 연결되지 않는다.
+// 웹은 서버 주소로만 연다.
 // localStorage 는 화면을 빨리 그리기 위한 캐시로만 쓴다.
 const REMOTE_BASE = location.origin + "/api/data";
 let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
 let syncDone = false; // 첫 동기화가 끝났는지
 let seeding = false; // 서버가 비어 있어 처음 채우는 중
 
-// 기본문법 재귀·JSON.stringify: 내용 비교용 문자열
-// 키 순서와 상관없이 같은 내용이면 같은 문자열
+// 재귀·JSON.stringify: 키 순서와 상관없이 비교할 수 있는 문자열
 function stableStringify(v) {
   if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
   if (v && typeof v === "object") {
@@ -187,7 +186,6 @@ function stableStringify(v) {
   return JSON.stringify(v);
 }
 
-// 기본문법 Object.assign·filter: 빠진 항목 기본값 채우기
 // 저장된 값에 빠진 항목이 있어도 기본 구조를 복원 (기본값은 위 makeMember)
 function normalizeMember(m, id) {
   const base = initialMembersData[id];
@@ -209,19 +207,6 @@ function normalizeMember(m, id) {
         ? []
         : base.favorites[c];
   });
-  // 저장된 항목에 사진·음원이 비어 있으면 같은 제목의 기본 자료로 채움
-  // (관리자가 '자료 빼기'로 일부러 뺀 항목은 noDefault 표시로 제외)
-  ["food", "music", "hobby"].forEach(function (c) {
-    out.favorites[c].forEach(function (f) {
-      if (f.noDefault) return;
-      const d = base.favorites[c].find(function (b) {
-        return b.title === f.title;
-      });
-      if (!d) return;
-      if (!f.img && d.img) f.img = d.img;
-      if (!f.audio && d.audio) f.audio = d.audio;
-    });
-  });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];
     // 글 수락: "pending"(대기)만 따로 표시, 예전 글은 수락된 것으로
@@ -229,9 +214,6 @@ function normalizeMember(m, id) {
   });
   // 색은 #rrggbb 만 (화면의 style 에 그대로 들어감)
   if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = base.color;
-  // 사진이 비어 있어도 관리자가 일부러 지운 게 아니면(avatarRemoved) 기본 사진 사용
-  out.avatarRemoved = !!m.avatarRemoved;
-  out.avatar = m.avatar || (m.avatarRemoved ? "" : base.avatar || "");
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
   // 미래 편지: 예전 명함(businessCard) 안에 저장된 편지도 그대로 읽음
   const fv = m.futureVision || {};
@@ -254,7 +236,7 @@ function normalizeAll(d) {
   return out;
 }
 
-// [수업외] localStorage(수업 외): 브라우저에 데이터 저장/읽기
+// localStorage: 브라우저에서 데이터 읽기
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) return normalizeAll(JSON.parse(saved));
@@ -282,8 +264,7 @@ function saveLocal(data) {
   }
 }
 
-// [수업외] fetch·Promise(수업 외): 서버와 데이터 동기화
-// 브라우저 캐시 + 서버 저장. 반환: Promise
+// 브라우저 캐시 + 서버 저장 → Promise
 function saveData(data) {
   // 로컬 저장부터 실패하면 서버로 보내지 않음
   if (!saveLocal(data)) {
@@ -320,7 +301,6 @@ function pushRemote(data) {
   return Promise.all(jobs);
 }
 
-// 기본문법 JSON.parse/stringify: 기본값 복사
 // 초기값으로 되돌린 데이터를 반환(저장은 saveData 로 따로)
 function resetData() {
   return JSON.parse(JSON.stringify(initialMembersData));

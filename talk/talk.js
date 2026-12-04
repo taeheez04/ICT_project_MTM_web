@@ -1,6 +1,5 @@
 // ===== 소통란: 방명록 + 방어 기능 =====
 const page = initPage("talk");
-const data = page.data;
 const member = page.member;
 
 // 도배 방지 쿨타임(초)
@@ -9,7 +8,6 @@ const COOLDOWN_SEC = 10;
 const LAST_POST_KEY = "mtmLastPost";
 let lastPostTime = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
 let cooldownTimer = null;
-let socket = null; // 실시간 알림용 연결
 
 // 13-1 getElementById: 입력 요소 찾아두기
 const form = document.getElementById("talkForm");
@@ -99,6 +97,7 @@ contentInput.onkeyup = function () {
 
 // 13-2 onkeydown + e.key + preventDefault: Enter 로 등록, Shift+Enter 는 줄바꿈
 contentInput.onkeydown = function (e) {
+  if (e.isComposing) return; // 한글 조합 중 Enter 는 무시
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();
     form.requestSubmit();
@@ -120,18 +119,18 @@ function startCooldown() {
   }, 200);
 }
 
-// 13-2 onsubmit + preventDefault: 기본 전송을 막고 검사 후 socket.emit (저장은 수업 외)
+// 13-2 onsubmit + preventDefault: 기본 전송을 막고 검사 후 서버로 보냄
 form.onsubmit = function (e) {
   e.preventDefault();
   const nick = nickInput.value.trim();
-  const content = contentInput.value;
+  const content = contentInput.value.trim();
 
   // 1) 닉네임·내용이 비어 있으면 그 칸으로 이동하고 등록하지 않음
   if (nick === "") {
-    nickInput.focus(); // 포커스 강제 이동
+    nickInput.focus();
     return;
   }
-  if (content.trim() === "") {
+  if (content === "") {
     contentInput.focus();
     return;
   }
@@ -140,37 +139,26 @@ form.onsubmit = function (e) {
     alert("도배 방지: 잠시 후 다시 작성해 주세요.");
     return;
   }
-  const post = {
-    id: "c" + Date.now(),
-    nickname: nick,
-    content: content.trim(),
-    createdAt: nowString(),
-    isHidden: false,
-    status: "pending", // 관리자가 승인하기 전까지는 안 보임
-    replies: []
-  };
-  member.guestbook.push(post);
-  // 저장 실패 시 방금 넣은 글을 빼고, 입력한 내용은 지우지 않음
-  if (!saveLocal(data)) {
-    member.guestbook.pop();
-    return;
-  }
-  // 서버(공유) 저장 후 주인 관리자 화면에 실시간 알림 (socket.emit)
-  pushRemote(data)
+  lastPostTime = Date.now(); // 보내는 중 두 번 등록 방지
+  const msg = document.getElementById("postMsg");
+  // fetch(수업 외): 글 하나만 서버에 추가 (승인 전까지는 안 보임)
+  fetch(REMOTE_BASE + "/" + member.id + "/guestbook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nickname: nick, content: content, createdAt: nowString() })
+  })
+    .then(readJSON)
     .then(function () {
-      if (socket) socket.emit("guestbook:new", { member: member.id });
+      msg.textContent = "✅ 접수됐어요! 관리자가 승인하면 보여요.";
+      localStorage.setItem(LAST_POST_KEY, String(lastPostTime));
+      startCooldown();
+      contentInput.value = "";
+      contentInput.onkeyup(); // 글자 수 0 으로 갱신
     })
-    .catch(function (err) {
-      console.warn("[MTM] 서버 저장 실패:", err.message);
+    .catch(function () {
+      lastPostTime = 0;
+      msg.textContent = "⚠️ 등록하지 못했어요. 잠시 후 다시 시도해 주세요.";
     });
-  document.getElementById("postMsg").textContent =
-    "✅ 접수됐어요! 관리자가 승인하면 보여요.";
-  lastPostTime = Date.now();
-  localStorage.setItem(LAST_POST_KEY, String(lastPostTime));
-  startCooldown();
-  contentInput.value = "";
-  contentInput.onkeyup(); // 글자 수 0 으로 갱신
-  renderComments();
 };
 
 renderComments();
@@ -180,7 +168,6 @@ if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
 // socket.io on 수신(수업) + Promise(수업 외): 수락·숨김·삭제 저장 시 새로고침 없이 갱신
 // 서버 emit("guestbook:refresh") → 여기 on → 서버에서 다시 받아 그림
 connectSocket("talk-" + member.id).then(function (s) {
-  socket = s;
   s.on("guestbook:refresh", function () {
     syncMember(member.id)
       .then(function (fresh) {
