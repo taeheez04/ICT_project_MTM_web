@@ -1,6 +1,7 @@
 // ===== 팀원 3명 초기 데이터 + LocalStorage 유틸 =====
 // 내용은 모두 임시(placeholder)입니다. 각자 실제 내용으로 바꿔주세요.
 
+// [수업적용] 기본문법 함수·객체·배열: 멤버 1명 기본 데이터
 function makeMember(id, name, intro, color) {
   return {
     id: id,
@@ -139,6 +140,7 @@ function makeMember(id, name, intro, color) {
   };
 }
 
+// [수업적용] 기본문법 객체 리터럴: 멤버 3명 기본값
 const initialMembersData = {
   1: makeMember(
     1,
@@ -176,6 +178,7 @@ let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
 let syncDone = false; // 첫 동기화가 끝났는지
 let seeding = false; // 서버가 비어 있어 처음 채우는 중
 
+// [수업적용] 기본문법 재귀·JSON.stringify: 내용 비교용 문자열
 // 키 순서와 상관없이 같은 내용이면 같은 문자열
 function stableStringify(v) {
   if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
@@ -194,6 +197,7 @@ function stableStringify(v) {
   return JSON.stringify(v);
 }
 
+// [수업적용] 기본문법 Object.assign·filter: 빠진 항목 기본값 채우기
 // 저장된 값에 빠진 항목이 있어도 기본 구조를 복원 (기본값은 위 makeMember)
 function normalizeMember(m, id) {
   const base = initialMembersData[id];
@@ -249,6 +253,7 @@ function normalizeAll(d) {
   return out;
 }
 
+// [수업외] localStorage(수업 외): 브라우저에 데이터 저장/읽기
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) return normalizeAll(JSON.parse(saved));
@@ -276,6 +281,7 @@ function saveLocal(data) {
   }
 }
 
+// [수업외] fetch·Promise(수업 외): 서버와 데이터 동기화
 // 브라우저 + 서버 저장. 반환: Promise (로컬 모드면 즉시 완료)
 function saveData(data) {
   // [AI] 로컬 저장부터 실패하면 서버로 보내지 않음
@@ -316,6 +322,7 @@ function pushRemote(data) {
   });
 }
 
+// [수업적용] 기본문법 JSON.parse/stringify: 기본값 복사
 // 초기값으로 되돌린 데이터를 반환(저장은 saveData 로 따로)
 function resetData() {
   return JSON.parse(JSON.stringify(initialMembersData));

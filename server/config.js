@@ -1,3 +1,4 @@
+// [수업적용] 기본문법 객체 + module.exports: 서버 설정 모음
 // [AI] 파일 서버 설정 (숫자·경로를 한곳에 모아 두어 바꾸기 쉽게)
 const path = require("path");
 

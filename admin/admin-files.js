@@ -19,6 +19,7 @@ const CLOSED_HELP =
   "파일 서버가 닫혀 있어요 (503). 프로젝트 폴더에서 npm start 후 " +
   "http://localhost:5000 으로 다시 여세요.";
 
+// [수업적용] 13-1 disabled/textContent: 서버 상태에 따라 버튼 막기
 // 업로드 버튼 1개의 상태: 서버 닫힘이면 누를 수 없게
 function applyUploadState(btn) {
   const label = btn.dataset.label;
@@ -36,6 +37,7 @@ function refreshUploadButtons() {
   document.querySelectorAll(".upload-btn").forEach(applyUploadState);
 }
 
+// [수업외] Promise·fetch(수업 외): 서버 켜짐 확인 후 버튼 갱신
 // 서버 상태를 다시 확인하고 버튼들에 반영 → Promise<boolean>
 function updateServerState() {
   return checkServer(true).then(function (on) {
@@ -45,6 +47,7 @@ function updateServerState() {
   });
 }
 
+// [수업적용] 13-1 createElement(input file) + 13-2 onclick: 올리기 버튼
 // [AI] 자료 올리기 버튼 만들기 (숨긴 file 입력 + 버튼)
 // accept: "image/*" 또는 "image/*,audio/*"
 // edit : 사진 편집 창 설정 { title, ratios, size } (image-editor.js)
@@ -62,6 +65,7 @@ function uploadBtn(label, accept, edit, onDone) {
   btn.onclick = function () {
     file.click();
   };
+  // [수업외] Promise(수업 외): 고른 파일 업로드 처리
   file.onchange = function () {
     const fl = this.files[0];
     this.value = "";
@@ -83,6 +87,7 @@ function uploadBtn(label, accept, edit, onDone) {
   return wrap;
 }
 
+// [수업외] Promise·FileReader·fetch(수업 외): 편집 후 업로드
 // 업로드 공통 → Promise<{ url, kind }>  (서버가 닫혀 있으면 올리지 않음)
 // 사진: 편집 창에서 자르기·크기 조절 → JSON(body-parser) 으로 전송
 // 음악: 그대로 폼(multer) 으로 전송
@@ -126,6 +131,7 @@ const EDIT_STORY = {
 // 좋아하는 것 카드의 그림 칸이 정사각형이라 1:1
 const EDIT_FAV = { title: "좋아하는 것 사진 편집", ratios: [1], size: 800 };
 
+// [수업적용] 기본문법 객체·배열: 파일이 쓰이는 곳 찾기
 // 이 주소를 지금 쓰고 있는 곳 (삭제할 때 같이 비우기 위해)
 // 예전 방식 전체 주소(http://localhost:5000/uploads/..)도 같은 파일로 봄
 function sameFile(a, b) {
@@ -155,12 +161,14 @@ function usagesOf(url) {
   return out;
 }
 
+// [수업적용] 기본문법 조건·산술: 바이트를 KB/MB 로
 function sizeText(bytes) {
   return bytes > 1024 * 1024
     ? (bytes / 1024 / 1024).toFixed(1) + "MB"
     : Math.ceil(bytes / 1024) + "KB";
 }
 
+// [수업외] Promise·fetch(수업 외): 서버 파일 목록 받기
 // [GET] 서버 파일 목록 그리기 (등록은 각 항목 안의 올리기 버튼에서)
 function renderFiles() {
   joinAdminRoom();
@@ -204,6 +212,7 @@ const G_FOOD = 2;
 const G_MUSIC = 3;
 const G_UNUSED = 5;
 
+// [수업적용] 기본문법 배열 map/sort: 파일 목록 정렬
 // 정렬: 묶음별(프로필 → 스토리 → 음식 → 음악 → 취미 → 안 쓰는 파일),
 // 묶음 안에서는 사진 먼저 그다음 음원, 각각 소개 페이지의 위 → 아래 순서.
 // 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음에 모음
@@ -236,6 +245,7 @@ function sortFiles(files) {
     });
 }
 
+// [수업적용] 13-1 createElement/appendChild: 소제목·목록 그리기
 // 목록에 소제목 한 줄 넣기
 function addGroupTitle(ul, text, cls) {
   const li = document.createElement("li");
@@ -268,6 +278,7 @@ function drawFiles() {
   });
 }
 
+// [수업적용] 13-1 createElement(img)/textContent: 파일 한 줄 만들기
 // 파일 1줄: 미리보기 + 정보 + 쓰는 곳 + 삭제
 function fileItem(f) {
   const li = document.createElement("li");
@@ -303,6 +314,7 @@ function fileItem(f) {
       : "");
   li.appendChild(info);
 
+  // [수업적용] 13-2 onclick + confirm: 삭제 확인
   // [DELETE] 요청에 따라 비밀번호 검사(인증) 없이 삭제. 버튼은 관리자 화면에만
   // 있지만 서버가 주인인지 확인하지는 않음
   li.appendChild(
@@ -311,6 +323,7 @@ function fileItem(f) {
         ? "쓰고 있는 파일이에요. 삭제하면 그 자리에서도 빠져요. 삭제할까요?"
         : "이 파일을 서버에서 삭제할까요?";
       if (!confirm(msg)) return;
+      // [수업확장] Promise(수업 외) 후 13-1 removeChild/parentElement
       deleteFile(currentId, f.name)
         .then(function () {
           // [DOM] removeChild + parentElement: 지운 파일 줄만 바로 빼기
@@ -340,6 +353,7 @@ function fileItem(f) {
   return li;
 }
 
+// [수업확장] socket.io emit/on(수업) + Promise·classList(수업 외)
 // ---------- socket.io ----------
 // 관리자 화면이 보고 있는 멤버의 방에 들어가기 (마스터가 멤버를 바꾸면 다시)
 function joinAdminRoom() {
@@ -374,6 +388,7 @@ function joinAdminRoom() {
   });
 }
 
+// [수업외] onclick 외 fetch·Promise(수업 외): 방명록 새로 받기
 // "불러오기": 서버에서 방명록만 새로 받아 작업본에 넣기
 $("liveLoad").addEventListener("click", function () {
   if (dirty && !confirm("저장하지 않은 방명록 변경은 사라져요. 불러올까요?")) {
@@ -390,6 +405,7 @@ $("liveLoad").addEventListener("click", function () {
     });
 });
 
+// [수업적용] socket.io자료 emit: 저장 후 소통란에 새로고침 알림
 // 저장이 끝나면 소통란 화면들에 "다시 불러와" 알림 (admin.js 에서 호출)
 // (마스터는 여러 멤버를 한 번에 저장할 수 있어 3명 모두에게 알림)
 function notifyGuestbook() {

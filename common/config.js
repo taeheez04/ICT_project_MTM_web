@@ -1,3 +1,4 @@
+// [수업적용] 기본문법 상수: 파일 서버 주소
 // ===== 서버 설정 =====
 // [AI] 글자 데이터는 서버(server/data/mtmData.json)에 저장합니다.
 // 웹은 서버 주소로 열어 주세요:  npm start  →  http://localhost:5000

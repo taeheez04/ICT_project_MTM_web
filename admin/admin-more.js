@@ -8,6 +8,7 @@
 // admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
 // admin.js 와 같은 방식: 고치면 작업본만 바뀌고 "저장"을 눌러야 반영된다.
 
+// [수업적용] 13-3 BOM setTimeout: 3회 실패 시 30초 잠금
 // ---------- 1. 로그인 잠금 ----------
 // [BOM] setTimeout: 30초 뒤 다시 입력 가능
 function lockLogin() {
@@ -35,6 +36,7 @@ const INFO_FIELDS = [
   [["contact", "instagram"], "Instagram 주소 (https://...)"]
 ];
 
+// [수업적용] 기본문법 배열 reduce: 경로로 중첩 객체 찾기
 // 경로 배열로 중첩된 객체 찾기: ["contact", "phone"] → m.contact
 function parentOf(obj, path) {
   return path.slice(0, -1).reduce(function (o, k) {
@@ -42,6 +44,7 @@ function parentOf(obj, path) {
   }, obj);
 }
 
+// [수업적용] 13-1 createElement/appendChild: 기본 정보 입력칸
 function renderInfo() {
   const m = data[currentId];
   const box = $("infoEdit");
@@ -65,6 +68,7 @@ const CARD_FIELDS = [
   ["routine", "하루 일과"]
 ];
 
+// [수업적용] 13-1 createElement/innerHTML: 명함·편지 입력칸
 function renderVision() {
   const fv = data[currentId].futureVision;
   const box = $("visionEdit");
@@ -88,6 +92,7 @@ function renderVision() {
   $("letterEdit").appendChild(letter);
 }
 
+// [수업적용] 13-1 createElement + 13-2 onclick: 답글 목록과 삭제
 // ---------- 4. 방명록 답글 개별 삭제 ----------
 // admin.js 의 renderComments 에서 글마다 호출
 function replyList(c) {
@@ -109,6 +114,7 @@ function replyList(c) {
   return box;
 }
 
+// [수업확장] 기본문법 조건문 + 정규식(수업 외): 이메일·링크 검사
 // ---------- 5. 저장 전 입력 검사 (admin.js 저장 버튼에서 호출) ----------
 // 문제가 있으면 안내 문구, 없으면 빈 문자열
 function validateMore(m) {
@@ -128,6 +134,7 @@ function validateMore(m) {
   return "";
 }
 
+// [수업외] Set 자료구조(수업 외): 이미 본 글 기억
 // ---------- 방명록: 저장할 때 새 글 지키기 ----------
 // 저장은 멤버 데이터를 통째로 덮어쓰므로, 관리자 화면을 연 뒤 방문자가 쓴 글은
 // 서버에서 받아 작업본에 합친 다음 저장한다.
@@ -141,6 +148,7 @@ function rememberPosts() {
   });
 }
 
+// [수업외] fetch·Promise(수업 외): 서버의 새 글만 합치기
 // → Promise<합친 새 글 수>
 function mergeNewPosts() {
   if (!REMOTE_ON) return Promise.resolve(0);
@@ -188,6 +196,7 @@ function mergeNewPosts() {
 // 방명록·비밀번호·id 는 빼고 '내가 쓴 내용'만 파일로 만든다.
 const SKIP_KEYS = ["id", "password", "guestbook"];
 
+// [수업외] Blob 다운로드(수업 외): 내 내용 백업 파일 저장
 $("exportBtn").addEventListener("click", function () {
   const out = {};
   const m = data[currentId];
@@ -202,6 +211,7 @@ $("exportBtn").addEventListener("click", function () {
   URL.revokeObjectURL(a.href);
 });
 
+// [수업적용] 기본문법 재귀·for...in: 가져온 값 정리
 // 가져온 값 안의 모든 문자열 정리 (재귀). 업로드 사진은 그대로
 function cleanDeep(v) {
   if (typeof v === "string") return safeImageSrc(v) ? v : sanitize(v);
@@ -214,6 +224,7 @@ function cleanDeep(v) {
   return v;
 }
 
+// [수업외] FileReader(수업 외): 백업 파일 읽어오기
 $("importFile").onchange = function () {
   const file = this.files[0];
   this.value = ""; // 같은 파일을 다시 골라도 동작하도록
@@ -247,6 +258,7 @@ $("importFile").onchange = function () {
 // prompt 는 비밀번호가 화면에 그대로 보이고, 경고 문구를 꾸밀 수 없음
 let resetFail = 0;
 
+// [수업확장] 13-1 value/textContent + classList(수업 외): 초기화 창
 function openResetModal() {
   // 버튼을 숨겨도 개발자 도구로 누를 수 있으니 한 번 더 확인
   if (!isMaster) return alert("초기화는 마스터 계정에서만 할 수 있어요.");
@@ -268,6 +280,7 @@ function isLoginPassword(pw) {
   return isMaster && pw === MASTER_PASSWORD;
 }
 
+// [수업적용] 13-2 onclick 프로퍼티: 취소 버튼 연결
 $("resetCancel1").onclick = closeResetModal;
 $("resetCancel2").onclick = closeResetModal;
 $("resetNext").onclick = function () {
@@ -276,6 +289,7 @@ $("resetNext").onclick = function () {
   $("resetPw").focus();
 };
 
+// [수업적용] 13-2 onsubmit + preventDefault: 초기화 비밀번호 확인
 // [이벤트] onsubmit + preventDefault: Enter 로도 실행
 $("resetStep2").onsubmit = function (e) {
   e.preventDefault();
@@ -299,16 +313,19 @@ $("resetStep2").onsubmit = function (e) {
   setStatus("초기값으로 되돌렸어요. 저장을 눌러야 반영돼요.", "err");
 };
 
+// [수업적용] 13-2 keydown + e.key: Esc 로 창 닫기
 // Esc 키 또는 바깥 어두운 영역 클릭 → 취소
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && !$("resetModal").classList.contains("hidden")) {
     closeResetModal();
   }
 });
+// [수업적용] 13-2 click + e.target: 바깥 클릭하면 취소
 $("resetModal").addEventListener("click", function (e) {
   if (e.target === this) closeResetModal(); // 안쪽 상자 클릭은 무시
 });
 
+// [수업확장] 함수 호출 + classList.toggle(수업 외): 초기화 버튼 표시
 // ---------- admin.js 의 renderAll 에서 호출 ----------
 function renderMore() {
   renderInfo();

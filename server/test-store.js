@@ -1,3 +1,4 @@
+// [수업외] Node fs·os(수업 외): 저장소 자동 시험 코드
 // [AI] file-store · members · data-store 시험 (npm 설치 없이 실행: node test-store.js)
 const fs = require("fs");
 const os = require("os");

@@ -1,3 +1,4 @@
+// [수업외] Node fs·vm(수업 외): data.js 에서 비밀번호 읽기
 // [AI] 멤버 비밀번호·이름: 웹의 common/data.js 를 그대로 읽어서 사용
 // (비밀번호를 두 군데에 따로 적지 않기 위해 vm 으로 data.js 실행)
 const fs = require("fs");
@@ -25,6 +26,7 @@ function createMembers(root) {
   const loaded = loadMembers(root);
   const members = loaded.members;
   return {
+    // [수업적용] 기본문법 객체·조건식: 멤버/마스터 비밀번호 확인
     // 페이지 주인 확인: 멤버 비밀번호 또는 마스터 비밀번호(0000, 모든 권한)
     checkOwner: function (id, password) {
       const m = members[id];

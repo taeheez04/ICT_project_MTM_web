@@ -14,6 +14,7 @@ window.mtmCanReload = function () {
   return !panelOpen;
 };
 
+// [수업적용] 13-1 getElementById 를 짧게 줄인 $ 함수
 const $ = function (id) {
   return document.getElementById(id);
 };
@@ -21,6 +22,7 @@ const $ = function (id) {
 $("loginTarget").textContent =
   "대상: " + data[currentId].name + " (멤버 또는 마스터 비밀번호)";
 
+// [수업외] 정규식 replace(수업 외): 입력값의 위험한 문자 제거
 // 입력값 Sanitize: < > ' " ; -- 등 위험 문자 제거 (입력 중에는 공백을 자르지 않음)
 function cleanLive(str) {
   return String(str)
@@ -33,17 +35,20 @@ function sanitize(str) {
   return cleanLive(str).trim();
 }
 
+// [수업확장] 13-1 getElementById + classList(수업 외): 저장 안 됨 표시
 function markDirty() {
   dirty = true;
   $("saveBtn").classList.add("dirty");
   setStatus("저장하지 않은 변경사항이 있어요.", "");
 }
+// [수업적용] 13-1 textContent/className: 상태 문구와 색 바꾸기
 function setStatus(text, kind) {
   const el = $("saveStatus");
   el.textContent = text;
   el.className = "save-status" + (kind ? " " + kind : "");
 }
 
+// [수업적용] 13-2 onsubmit + preventDefault: 관리자 비밀번호 확인
 // [이벤트] onsubmit: 비밀번호 확인
 $("loginForm").onsubmit = function (e) {
   e.preventDefault();
@@ -79,6 +84,7 @@ $("loginForm").onsubmit = function (e) {
   renderAll();
 };
 
+// [수업적용] 13-1 createElement(option) + 13-2 select onchange: 멤버 선택
 // 마스터 로그인 시 멤버 전환 가능
 function setupMemberSelect() {
   if (!isMaster) return;
@@ -97,6 +103,7 @@ function setupMemberSelect() {
   };
 }
 
+// [수업적용] 13-1 createElement/setAttribute + 13-2 oninput: 입력칸 만들기
 // ---------- 공통 입력 헬퍼 ----------
 function textInput(obj, key, placeholder, cls) {
   const el = document.createElement("input");
@@ -113,6 +120,7 @@ function textInput(obj, key, placeholder, cls) {
   };
   return el;
 }
+// [수업적용] 13-1 createElement(textarea) + 13-2 oninput: 여러 줄 입력칸
 function areaInput(obj, key, placeholder, cls) {
   const el = document.createElement("textarea");
   el.value = obj[key] || "";
@@ -125,6 +133,7 @@ function areaInput(obj, key, placeholder, cls) {
   };
   return el;
 }
+// [수업적용] 13-1 createElement + 13-2 onclick: 버튼 만드는 함수
 function smallBtn(label, cls, onclick) {
   const b = document.createElement("button");
   b.type = "button";
@@ -134,6 +143,7 @@ function smallBtn(label, cls, onclick) {
   return b;
 }
 
+// [수업확장] 화면 전체 다시 그리기 + CSS 변수 setProperty(수업 외)
 function renderAll() {
   const m = data[currentId];
   document.documentElement.style.setProperty("--member", m.color);
@@ -150,6 +160,7 @@ function renderAll() {
   renderFiles(); // [AI] 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
+// [수업적용] 13-1 innerHTML/createElement(img): 프로필 사진 미리보기
 // ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------
 function renderAvatarPreview() {
   const m = data[currentId];
@@ -166,11 +177,13 @@ function renderAvatarPreview() {
   }
 }
 
+// [수업적용] 기본문법 Math·toString(16): 숫자를 16진수 색으로
 function toHex(n) {
   return Math.max(0, Math.min(255, n | 0))
     .toString(16)
     .padStart(2, "0");
 }
+// [수업확장] 13-1 style.background + CSS 변수(수업 외): 대표 색 적용
 function applyColor(hex) {
   data[currentId].color = hex;
   document.documentElement.style.setProperty("--member", hex);
@@ -201,10 +214,12 @@ function renderProfile() {
   };
 
   applyColor(m.color);
+  // [수업적용] 13-2 oninput + this.value: 색 선택창 값 반영
   $("colorPicker").oninput = function () {
     applyColor(this.value);
     markDirty();
   };
+  // [수업확장] 13-2 oninput + forEach, CSS 변수(수업 외): RGB 입력
   ["rgbR", "rgbG", "rgbB"].forEach(function (id) {
     $(id).oninput = function () {
       const hex =
@@ -221,6 +236,7 @@ function renderProfile() {
       markDirty();
     };
   });
+  // [수업확장] 13-2 oninput + 정규식 검사(수업 외): HEX 색 입력
   $("hexInput").oninput = function () {
     let v = this.value.trim();
     if (v[0] !== "#") v = "#" + v;
@@ -231,6 +247,7 @@ function renderProfile() {
   };
 
   renderAvatarPreview();
+  // [수업외] onclick 외 Promise·업로드(수업 외): 프로필 사진 올리기
   $("avatarPick").onclick = function () {
     $("avatarFile").click();
   };
@@ -253,6 +270,7 @@ function renderProfile() {
         if (!err.cancel) $("avatarMsg").textContent = err.message; // [AI]
       });
   };
+  // [수업적용] 13-2 onclick + textContent: 프로필 사진 기본으로 되돌리기
   $("avatarClear").onclick = function () {
     data[currentId].avatar = "";
     data[currentId].avatarRemoved = true; // [AI] 기본 사진으로 되돌아가지 않게 표시
@@ -263,6 +281,7 @@ function renderProfile() {
   };
 }
 
+// [수업적용] 13-1 createElement/appendChild + 13-2 onclick: 스토리 목록
 // ---------- Introduce: 스토리 ----------
 function renderStory() {
   const box = $("storyEdit");
@@ -334,6 +353,7 @@ function renderStory() {
     box.appendChild(item);
   });
   drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
+  // [수업적용] 13-2 onclick + 배열 push: 스토리 단계 추가
   $("storyAdd").onclick = function () {
     list.push({
       stage: "새 단계",
@@ -347,6 +367,7 @@ function renderStory() {
   };
 }
 
+// [수업확장] 배열 순서 바꾸기 + scrollIntoView(수업 외): 단계 이동
 // [AI] 스토리 i번째 칸을 dir(-1: 위, 1: 아래) 방향의 칸과 자리 바꿈
 // 소개 타임라인은 배열 순서대로 그리므로 저장하면 순서가 그대로 반영됨
 function moveStory(i, dir) {
@@ -366,6 +387,7 @@ function moveStory(i, dir) {
 
 // ---------- Introduce: 좋아하는 것 ----------
 const FAV_LABEL = { food: "🍔 음식", music: "🎵 음악", hobby: "🎮 취미" };
+// [수업적용] 13-1 createElement/innerHTML: 좋아하는 것 입력 그룹
 function renderFavorites() {
   const box = $("favEdit");
   box.innerHTML = "";
@@ -392,6 +414,7 @@ function renderFavorites() {
         th.alt = "";
         act.appendChild(th);
       }
+      // [수업외] audio 요소(수업 외): 음악 미리듣기
       // [AI] 음악 미리듣기 (HTML5 audio)
       const aSrc = audioSrc(f.audio);
       if (aSrc) {
@@ -445,6 +468,7 @@ function renderFavorites() {
   drawFiles(); // [AI] 파일 목록도 같은 순서로 (admin-files.js)
 }
 
+// [수업적용] 13-1 createElement + 13-2 onclick: 특징 카드 목록
 // ---------- Introduce: Personal 특징 카드 ----------
 function renderDeep() {
   const box = $("deepEdit");
@@ -473,6 +497,7 @@ function renderDeep() {
     item.appendChild(act);
     box.appendChild(item);
   });
+  // [수업적용] 13-2 onclick + 배열 push: 특징 카드 추가
   // [AI] 카드 추가: 새 카드를 맨 뒤에 넣고 다시 그림 (저장해야 소개 페이지에 반영)
   $("deepAdd").onclick = function () {
     list.push({
@@ -486,6 +511,7 @@ function renderDeep() {
   };
 }
 
+// [수업적용] 13-1 createElement(select·checkbox) + 13-2 onchange: 목표
 // ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
 function renderGoals() {
   const ul = $("goalAdminList");
@@ -546,6 +572,7 @@ function renderGoals() {
   );
 }
 
+// [수업적용] 13-2 addEventListener('click') + 배열 push: 목표 추가
 $("goalAdd").addEventListener("click", function () {
   const text = sanitize($("goalText").value);
   if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력해 주세요.");
@@ -561,6 +588,7 @@ $("goalAdd").addEventListener("click", function () {
   renderGoals();
 });
 
+// [수업적용] 13-1 innerHTML/textContent + 배열 filter: 방명록 관리
 // ---------- 방명록: 답글 / 삭제 ----------
 function renderComments() {
   const ul = $("commentAdminList");
@@ -602,6 +630,7 @@ function renderComments() {
       ")</small></span>";
     li.appendChild(replyList(c)); // [AI] 답글 개별 삭제 (admin-more.js)
 
+    // [수업적용] 13-2 onclick + confirm + filter: 글 수락·거절
     // [AI] 쇼핑몰 후기 게시판처럼: 수락하면 게시, 거절하면 삭제
     if (c.status === "pending") {
       li.appendChild(
@@ -625,6 +654,7 @@ function renderComments() {
       return; // 수락 전 글에는 답글·숨기기 버튼을 두지 않음
     }
 
+    // [수업적용] 13-2 onclick + 배열 push/filter: 답글·숨기기·삭제
     const replyInput = document.createElement("input");
     replyInput.placeholder = "답글";
     li.appendChild(replyInput);
@@ -663,6 +693,7 @@ function renderComments() {
   });
 }
 
+// [수업적용] 13-2 addEventListener('click'): 저장 전 입력 검사
 // ---------- 저장 / 초기화 ----------
 $("saveBtn").addEventListener("click", function () {
   // 마스터는 여러 멤버를 고칠 수 있으니 3명 모두 검사
@@ -678,6 +709,7 @@ $("saveBtn").addEventListener("click", function () {
       return;
     }
   }
+  // [수업외] Promise·fetch(수업 외): 새 글 합친 뒤 서버에 저장
   const btn = this;
   btn.disabled = true;
   setStatus("저장 중…", "");
@@ -711,11 +743,13 @@ $("saveBtn").addEventListener("click", function () {
     });
 });
 
+// [수업적용] 13-2 addEventListener('click'): 초기화 창 열기
 // [AI] confirm 한 번 대신: 위험 경고 → 재확인 → 비밀번호 (admin-more.js)
 $("resetBtn").addEventListener("click", function () {
   openResetModal();
 });
 
+// [수업적용] 13-2 window beforeunload + preventDefault: 떠나기 전 경고
 // 저장하지 않고 나갈 때 경고
 window.addEventListener("beforeunload", function (e) {
   if (dirty) {

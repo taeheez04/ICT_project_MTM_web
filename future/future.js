@@ -2,6 +2,7 @@
 const page = initPage("future");
 const member = page.member;
 
+// [수업적용] jQuery자료 new Date(): 목표일까지 D-day 계산
 // ---------- 1. 목표 체크리스트 ----------
 // Date 객체로 D-Day 계산
 function calcDday(dateStr) {
@@ -14,6 +15,7 @@ function calcDday(dateStr) {
   return "D+" + Math.abs(diff);
 }
 
+// [수업적용] 13-1 getElementsByTagName + 13-2 checkbox.checked: EXP 게이지
 function updateExp() {
   // [DOM] getElementsByTagName
   const boxes = document.getElementsByTagName("input");
@@ -29,6 +31,7 @@ function updateExp() {
   document.getElementById("expFill").style.width = percent + "%";
 }
 
+// [수업적용] 13-1 createElement/innerHTML/appendChild: 목표 목록 그리기
 function renderGoals() {
   const ul = document.getElementById("goalList");
   ul.innerHTML = "";
@@ -61,6 +64,7 @@ function renderGoals() {
   updateExp();
 }
 
+// [수업적용] 13-2 라디오 onchange + getElementsByName: 기간 필터 연결
 // [AI] [이벤트] 라디오 버튼 onchange + checked: 선택한 기간만 보여주기
 // (목록에서 지우지 않고 숨기기만 해서 EXP 는 전체 기준으로 유지)
 function setupTermFilter() {
@@ -70,6 +74,7 @@ function setupTermFilter() {
   }
 }
 
+// [수업적용] 13-2 라디오 checked + 13-1 style.display: 기간 밖 목표 숨김
 function applyTermFilter() {
   let selected = "전체";
   const radios = document.getElementsByName("term");
@@ -83,6 +88,7 @@ function applyTermFilter() {
   }
 }
 
+// [수업적용] 13-1 getElementById + textContent: 명함 정보 채우기
 // ---------- 2. 10년 후 명함 ----------
 // [AI] 명함은 2036년 한 장
 function renderCard() {
@@ -93,6 +99,7 @@ function renderCard() {
   document.getElementById("bizRoutine").textContent = "⏰ " + card.routine;
 }
 
+// [수업적용] 13-1 getElementById + textContent: 편지 내용 채우기
 // [AI] 편지는 명함 그리기와 따로 처리 (명함이 바뀌어도 편지는 영향 없음)
 function renderLetter() {
   const text = member.futureVision.businessCard.letterToSelf;
@@ -103,6 +110,7 @@ function renderLetter() {
 // [AI] 명함을 <canvas> 에 그려서 PNG 파일로 내 컴퓨터에 저장
 // (화면의 명함과 같은 모양: 연도·이름·직업·위치·하루 일과)
 
+// [수업외] Canvas measureText(수업 외): 명함 글자 줄바꿈 계산
 // 글자를 칸 너비에 맞춰 줄 나누기 (한글은 글자 단위로 끊음)
 function wrapText(ctx, text, maxW) {
   const lines = [];
@@ -119,6 +127,7 @@ function wrapText(ctx, text, maxW) {
   return lines;
 }
 
+// [수업외] Canvas 2D API(수업 외): 명함을 그림으로 그리기
 // 명함 그림을 만들어 canvas 로 돌려줌
 function drawCardCanvas() {
   const c = member.futureVision.businessCard;
@@ -174,6 +183,7 @@ function drawCardCanvas() {
   return canvas;
 }
 
+// [수업확장] 13-2 click 등록 + Promise·Blob 다운로드(수업 외): 명함 저장
 // [BOM] [이벤트] click → 폰트가 준비된 뒤 그려서 파일로 내려받기
 document.getElementById("saveBtn").addEventListener("click", function () {
   const msg = document.getElementById("saveMsg");

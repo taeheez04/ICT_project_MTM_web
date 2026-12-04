@@ -1,3 +1,4 @@
+// [수업확장] sessionStorage(수업 외) 확인 + 13-1 createElement('script')
 // [AI] 대시보드 잠금: hideonweb 에서 마스터(0000)로 로그인한 탭에서만 열림
 // 확인되면 dashboard.js 를 불러오고, 아니면 안내만 보여 줌
 // (브라우저 안에서 하는 확인이라 발표용 잠금 수준이며, 보안 기능은 아님)
@@ -14,6 +15,7 @@
     document.body.appendChild(s);
     return;
   }
+  // [수업적용] 13-1 createElement/textContent/style: 권한 없음 안내
   const box = document.querySelector(".container");
   box.innerHTML = "";
   const title = document.createElement("h1");

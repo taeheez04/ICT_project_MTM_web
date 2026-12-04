@@ -1,3 +1,4 @@
+// [수업외] Node fs·crypto(수업 외): 사진·음악 파일 저장/삭제
 // [AI] 업로드 파일 저장소: uploads/<멤버번호>/<파일이름>
 // 파일 정보(목록)는 따로 DB 없이 폴더를 읽어서 만든다.
 const fs = require("fs");
@@ -51,6 +52,7 @@ function createFileStore(config) {
       });
   }
 
+  // [수업적용] 10장 배열 find(): 이름으로 파일 찾기
   // 파일 1개 찾기 (배열 find, 없으면 undefined)
   function find(member, name) {
     return list(member).find(function (f) {

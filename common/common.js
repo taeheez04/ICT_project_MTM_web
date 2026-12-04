@@ -1,5 +1,6 @@
 // ===== 공통: URL 파라미터, 헤더/푸터, 네비게이션 =====
 
+// [수업확장] 13-3 location.search + URLSearchParams(수업 외): ?id= 읽기
 // [BOM] location.search 로 ?id= 파싱
 function getMemberId() {
   const params = new URLSearchParams(window.location.search);
@@ -7,6 +8,7 @@ function getMemberId() {
   return ["1", "2", "3"].includes(id) ? id : "1";
 }
 
+// [수업외] 정규식 replace(수업 외): 특수문자 치환으로 XSS 방지
 // XSS 방지용 이스케이프
 function escapeHTML(str) {
   return String(str)
@@ -17,6 +19,7 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
+// [수업적용] jQuery자료 new Date(): 작성 시각 문자열 만들기
 // 지금 시각 "YYYY-MM-DD HH:MM" (방명록 글·답글 작성 시각)
 function nowString() {
   const d = new Date();
@@ -36,6 +39,7 @@ function nowString() {
   );
 }
 
+// [수업적용] 13-1 innerHTML + 13-2 click + 13-3 location.href: 상단 메뉴
 // 상단 GNB 렌더링 (current: 현재 메뉴 이름)
 function renderHeader(member, current) {
   const id = member.id;
@@ -71,6 +75,7 @@ function renderHeader(member, current) {
   });
 }
 
+// [수업적용] 13-2 click/dblclick + 13-3 window.open: 하단 영역
 // 하단 푸터 렌더링
 function renderFooter(member) {
   const c = member.contact;
@@ -109,6 +114,7 @@ function renderFooter(member) {
     });
 }
 
+// [수업적용] 13-1 createElement + 13-2 scroll + 13-3 scrollTo: TOP 버튼
 // [BOM] scrollTo() 맨 위로 버튼
 function setupTopButton() {
   const btn = document.createElement("button");
@@ -123,6 +129,7 @@ function setupTopButton() {
   });
 }
 
+// [수업확장] 13-1·13-2 초기화 + CSS 변수·localStorage(수업 외)
 // 서브 페이지 공통 초기화
 function initPage(current) {
   const data = loadData();
@@ -136,6 +143,7 @@ function initPage(current) {
   return { data: data, member: member };
 }
 
+// [수업외] 정규식(수업 외): 허용된 사진·음악 주소인지 검사
 // data:image 중 jpeg·png·webp·gif 형식(base64)만 이미지로 인정
 function safeImageSrc(src) {
   return typeof src === "string" &&

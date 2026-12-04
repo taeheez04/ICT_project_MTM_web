@@ -3,13 +3,16 @@ const page = initPage("talk");
 const data = page.data;
 const member = page.member;
 
+// [수업적용] 기본문법 배열: 도배 방지 쿨타임 초, 금칙어 목록
 const COOLDOWN_SEC = 10;
 const badWords = ["바보", "멍청이", "욕설"]; // 금칙어 예시
+// [수업외] localStorage(수업 외): 마지막 작성 시각 기억
 // [AI] 마지막 작성 시각을 localStorage 에도 보관 → 새로고침해도 쿨타임 유지
 const LAST_POST_KEY = "mtmLastPost";
 let lastPostTime = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
 let cooldownTimer = null;
 
+// [수업외] localStorage + try/catch(수업 외): 내가 쓴 글 목록 복원
 // [AI] 내가 쓴 글 id 목록 → 수락 전이라도 '내 글'은 대기 중으로 보여 줌
 const MY_POSTS_KEY = "mtmMyPosts";
 let myPosts = [];
@@ -20,11 +23,13 @@ try {
 }
 let socket = null; // 파일 서버가 켜져 있을 때만 연결 (실시간 알림)
 
+// [수업적용] 13-1 getElementById: 입력 요소 찾아두기
 const form = document.getElementById("talkForm");
 const nickInput = document.getElementById("nickname");
 const contentInput = document.getElementById("content");
 const nickWarn = document.getElementById("nickWarn");
 
+// [수업적용] 13-1 textContent: 관리자 인사말 표시
 // [AI] 인사 문구: 주인이 적어 둔 것, 비어 있으면 기본 문구 (textContent 로 안전하게)
 function renderGreeting() {
   const custom = (member.greeting || "").trim();
@@ -36,6 +41,7 @@ function renderGreeting() {
 }
 renderGreeting();
 
+// [수업적용] 기본문법 문자열 split/join/repeat: 금칙어를 ***로 바꿈
 // 금칙어 필터: 포함되면 *** 로 치환
 function filterBadWords(text) {
   let result = text;
@@ -45,6 +51,7 @@ function filterBadWords(text) {
   return result;
 }
 
+// [수업적용] 13-1 createElement/appendChild/innerHTML: 방명록 목록 그리기
 // [DOM] createElement / appendChild 로 방명록 렌더링
 function renderComments() {
   const list = document.getElementById("commentList");
@@ -109,6 +116,7 @@ function renderComments() {
         });
         li.appendChild(ul);
 
+        // [수업확장] 13-2 click 등록 + classList.toggle(수업 외): 답글 접기·펼치기
         // [AI] [이벤트] 글(li) 클릭 시 답글 접기/펼치기
         li.addEventListener("click", function () {
           ul.classList.toggle("closed");
@@ -118,18 +126,21 @@ function renderComments() {
     });
 }
 
+// [수업적용] 13-2 onfocus + this: 닉네임 칸 선택 시 안내 지움
 // [AI] [이벤트] onfocus: 닉네임 칸에 들어가면 안내 (onblur 와 짝)
 nickInput.onfocus = function () {
   nickWarn.textContent = "";
   this.placeholder = "닉네임 (12자까지, 필수)";
 };
 
+// [수업적용] 13-2 onkeyup + this.value: 입력할 때마다 글자 수 표시
 // [AI] [이벤트] onkeyup: 입력할 때마다 글자 수 표시
 contentInput.onkeyup = function () {
   document.getElementById("charCount").textContent =
     this.value.length + " / " + this.maxLength;
 };
 
+// [수업적용] 13-2 onblur: 닉네임을 비우고 나가면 경고
 // [이벤트] onblur: 닉네임 미입력 경고
 nickInput.onblur = function () {
   nickWarn.textContent =
@@ -138,6 +149,7 @@ nickInput.onblur = function () {
       : "";
 };
 
+// [수업적용] 13-2 onkeydown + e.key + preventDefault: Enter로 등록
 // [이벤트] onkeydown: Enter 로 등록, Shift+Enter 는 줄바꿈
 contentInput.onkeydown = function (e) {
   if (e.key === "Enter" && !e.shiftKey) {
@@ -146,6 +158,7 @@ contentInput.onkeydown = function (e) {
   }
 };
 
+// [수업적용] 13-3 BOM setInterval/clearInterval: 남은 쿨타임 표시
 // [BOM] setInterval 로 쿨타임 남은 시간 표시
 function startCooldown() {
   clearInterval(cooldownTimer);
@@ -161,6 +174,7 @@ function startCooldown() {
   }, 200);
 }
 
+// [수업확장] 13-2 onsubmit + preventDefault + socket.emit, 저장은 수업 외
 // [이벤트] onsubmit + preventDefault: 폼 기본 전송 막고 검사
 form.onsubmit = function (e) {
   e.preventDefault();
@@ -223,6 +237,7 @@ renderComments();
 // [AI] 새로고침 직후에도 남은 쿨타임이 있으면 이어서 표시
 if (Date.now() - lastPostTime < COOLDOWN_SEC * 1000) startCooldown();
 
+// [수업확장] socket.io on 수신(수업) + Promise(수업 외): 새 글 알림 반영
 // [AI] socket.io: 주인이 수락·숨김·삭제를 저장하면 새로고침 없이 목록 갱신
 //   서버 emit("guestbook:refresh") → 여기 on → 서버에서 다시 받아 그림
 connectSocket("talk-" + member.id).then(function (s) {
