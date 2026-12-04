@@ -83,7 +83,7 @@ function renderComments() {
         });
         li.appendChild(ul);
 
-        // [수업확장] 13-2 click 등록 + classList.toggle(수업 외): 글 클릭 시 답글 접기·펼치기
+        // 13-2 click 등록 + classList.toggle(수업 외): 글 클릭 시 답글 접기·펼치기
         li.addEventListener("click", function () {
           ul.classList.toggle("closed");
         });
