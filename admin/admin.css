@@ -32,7 +32,7 @@ select {
   text-decoration: none;
   font-size: 0.85rem;
 }
-/* 간격: 페이지 묶음 사이는 크게(112px), 묶음 안 칸 사이는 작게(56px) */
+
 .admin-page {
   margin-top: 112px;
 }
@@ -58,7 +58,7 @@ select {
 }
 .admin-sec h3 {
   color: var(--member);
-  font-size: 1.4rem; /* 칸 제목 > 음식·음악·취미(1.2) > 버튼(1) */
+  font-size: 1.4rem;
   margin-bottom: 10px;
 }
 .row {
