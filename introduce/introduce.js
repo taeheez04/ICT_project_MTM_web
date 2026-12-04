@@ -151,26 +151,22 @@ function setupStepScroll() {
 }
 
 // ===== Favorites 페이지 (탭 + 캐러셀) =====
+let currentCat = "food";
 let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
-// 음식·음악·취미 항목을 한 줄로 이어 붙인 목록 (< > 버튼과 점으로 차례대로 넘겨 봄)
-const favList = [];
-for (const cat in icons) {
-  member.favorites[cat].forEach(function (item) {
-    favList.push({ cat: cat, item: item });
-  });
-}
 
 // 13-2 new Image(): 좋아하는 것 사진 미리 불러오기
 // new Image() 로 이미지 프리로딩
 function preloadImages() {
-  favList.forEach(function (fav) {
-    const src = imageSrc(fav.item.img); // 안전한 주소만
-    if (src) {
-      const img = new Image();
-      img.src = src;
-    }
-  });
+  for (const cat in member.favorites) {
+    member.favorites[cat].forEach(function (item) {
+      const src = imageSrc(item.img); // 안전한 주소만
+      if (src) {
+        const img = new Image();
+        img.src = src;
+      }
+    });
+  }
 }
 
 // Audio API·localStorage(수업 외): 음악 재생기와 음량 저장
@@ -279,19 +275,19 @@ function setupFavAudio(src) {
 function renderFav() {
   // 다른 카드로 넘어가면 듣던 음악은 멈춤
   player.pause();
-  const fav = favList[currentIdx];
+  const list = member.favorites[currentCat];
+  const item = list[currentIdx];
   // 관리자에서 항목을 모두 지운 경우 안내 문구
-  if (!fav) {
+  if (!item) {
     document.getElementById("favCard").innerHTML =
       '<p class="muted">아직 등록된 항목이 없어요.</p>';
     document.getElementById("dots").innerHTML = "";
     return;
   }
-  const item = fav.item;
   // 이미지가 있어도 먼저 아이콘을 보여주고, 로딩이 끝나면 교체
   document.getElementById("favCard").innerHTML =
     '<div class="fav-img" id="favImg">' +
-    icons[fav.cat] +
+    icons[currentCat] +
     "</div>" +
     "<h3>" +
     escapeHTML(item.title) +
@@ -307,7 +303,7 @@ function renderFav() {
   // 인디케이터 점 (갯수 표시 점)
   const dots = document.getElementById("dots");
   dots.innerHTML = "";
-  favList.forEach(function (_, i) {
+  list.forEach(function (_, i) {
     const dot = document.createElement("span");
     dot.className = "dot" + (i === currentIdx ? " active" : "");
     dot.addEventListener("click", function () {
@@ -318,16 +314,26 @@ function renderFav() {
   });
 }
 
-// 13-2 addEventListener: < > 버튼으로 이전·다음 항목 보기
+// 13-2 addEventListener + this: 탭 클릭으로 카테고리 전환
 function setupFavorites() {
+  const tabs = document.getElementsByClassName("fav-tab");
+  for (const tab of tabs) {
+    tab.addEventListener("click", function () {
+      for (const t of tabs) t.classList.remove("active");
+      this.classList.add("active"); // [DOM] this 로 클릭한 탭 활성화
+      currentCat = this.dataset.cat;
+      currentIdx = 0;
+      renderFav();
+    });
+  }
   document.getElementById("prevBtn").addEventListener("click", function () {
-    const len = favList.length;
+    const len = member.favorites[currentCat].length;
     if (!len) return;
     currentIdx = (currentIdx - 1 + len) % len;
     renderFav();
   });
   document.getElementById("nextBtn").addEventListener("click", function () {
-    const len = favList.length;
+    const len = member.favorites[currentCat].length;
     if (!len) return;
     currentIdx = (currentIdx + 1) % len;
     renderFav();
