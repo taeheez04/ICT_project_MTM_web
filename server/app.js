@@ -1,6 +1,5 @@
 // MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
 // 글자 데이터는 server/data/content.json 에, 파일은 uploads 폴더에 저장
-//
 
 const express = require("express");
 const http = require("http");
@@ -63,10 +62,13 @@ app.get("/api/data/:id", function (req, res) {
   res.json(dataStore.member(req.params.id));
 });
 
+// "data:종류;base64,내용"
+const DATA_URL = /^data:([\w/+.-]+);base64,(.+)$/s;
+
 // 값 안의 "data:image/…;base64,…" 를 uploads 파일로 저장하고 "/uploads/N/이름" 으로 바꿈
 function externalize(value, member) {
   if (typeof value === "string") {
-    const m = /^data:([\w/+.-]+);base64,(.+)$/s.exec(value);
+    const m = DATA_URL.exec(value);
     if (!m) return value;
     const r = store.save(member, m[1], Buffer.from(m[2], "base64"));
     return r.file ? r.file.url : value;
@@ -155,7 +157,7 @@ function saveFile(res, member, password, mime, buffer) {
 //   { member, password, data: "data:image/jpeg;base64,..." }
 app.post("/api/files", function (req, res) {
   const b = req.body || {};
-  const match = /^data:([\w/+.-]+);base64,(.+)$/.exec(String(b.data || ""));
+  const match = DATA_URL.exec(String(b.data || ""));
   if (!match) return res.status(400).json({ error: "파일 내용이 없어요." });
   saveFile(
     res,
@@ -193,12 +195,7 @@ function masterOnly(req, res) {
 // [GET] 백업 zip: data/content.json(경로만) + uploads/…
 app.get("/api/backup", function (req, res) {
   if (!masterOnly(req, res)) return;
-  const name = "mtm-all-" + new Date().toISOString().slice(0, 10) + ".zip";
-  res.set({
-    "Content-Type": "application/zip",
-    "Content-Disposition": 'attachment; filename="' + name + '"'
-  });
-  res.send(backup.build());
+  res.type("zip").send(backup.build());
 });
 
 // [POST] 복구: 본문이 백업 zip. content.json 과 uploads 파일이 모두 있어야 함

@@ -160,9 +160,7 @@ const initialMembersData = {
 const MASTER_PASSWORD = "0000";
 const STORAGE_KEY = "mtmData";
 
-// ===== 저장소: localStorage(캐시) + MTM 서버(server/data/content.json) =====
-// 웹은 서버 주소로만 연다.
-// localStorage 는 화면을 빨리 그리기 위한 캐시로만 쓴다.
+// ===== 저장소: 서버(server/data/content.json) + localStorage(화면을 빨리 그리는 캐시) =====
 const REMOTE_BASE = location.origin + "/api/data";
 let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
 let syncDone = false; // 첫 동기화가 끝났는지
@@ -215,18 +213,7 @@ function normalizeMember(m, id) {
   // 색은 #rrggbb 만 (화면의 style 에 그대로 들어감)
   if (!/^#[0-9a-f]{6}$/i.test(out.color)) out.color = base.color;
   out.password = base.password; // 비밀번호는 서버에 저장하지 않고 항상 코드의 값을 사용
-  // 미래 편지: 예전 명함(businessCard) 안에 저장된 편지도 그대로 읽음
-  const fv = m.futureVision || {};
-  const oldCard = fv.businessCard || {};
-  const text = function (v, d) {
-    return typeof v === "string" ? v : d;
-  };
-  out.futureVision = {
-    letterToSelf: text(
-      fv.letterToSelf,
-      text(oldCard.letterToSelf, base.futureVision.letterToSelf)
-    )
-  };
+  out.futureVision = Object.assign({}, base.futureVision, m.futureVision);
   return out;
 }
 function normalizeAll(d) {
@@ -240,26 +227,18 @@ function normalizeAll(d) {
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) return normalizeAll(JSON.parse(saved));
-  const fresh = JSON.parse(JSON.stringify(initialMembersData));
+  const fresh = resetData();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
   return fresh;
 }
 
-// 서버로 보낼 때 비밀번호는 제외
-function withoutSecrets(member) {
-  const copy = Object.assign({}, member);
-  delete copy.password;
-  return copy;
-}
-
-// 브라우저 저장. 저장 공간(약 5MB)이 가득 차면 setItem 이 오류를
-// 던지므로 잡아서 안내하고 성공 여부(true/false)를 돌려줌
+// 브라우저 저장. 저장 공간이 가득 차면 안내하고 false
 function saveLocal(data) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     return true;
   } catch (e) {
-    alert("저장 공간이 부족해 저장하지 못했어요. (관리자에서 사진 정리)");
+    alert("저장 공간이 부족해 저장하지 못했어요.");
     return false;
   }
 }
@@ -273,8 +252,15 @@ function saveData(data) {
   return pushRemote(data);
 }
 
-// 변경된 멤버만 서버에 PUT (saveData 에서 분리: 소통란처럼
-// 로컬 저장 성공 여부를 먼저 확인해야 하는 곳에서 따로 호출)
+// 서버 대답 처리: 실패면 서버가 보낸 안내 문구로 오류
+function readJSON(res) {
+  return res.json().then(function (body) {
+    if (!res.ok) throw new Error(body.error || "HTTP " + res.status);
+    return body;
+  });
+}
+
+// 변경된 멤버만 서버에 PUT
 function pushRemote(data) {
   // 첫 동기화가 끝나기 전에 저장하면 오래된 브라우저 내용이 서버를 덮을 수
   // 있으므로, 동기화가 끝난 뒤에 보냄 (서버를 처음 채우는 중은 예외)
@@ -291,11 +277,12 @@ function pushRemote(data) {
       fetch(REMOTE_BASE + "/" + id, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(withoutSecrets(data[id]))
-      }).then(function (res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        syncedSnapshot[id] = snap;
+        body: JSON.stringify(data[id])
       })
+        .then(readJSON)
+        .then(function () {
+          syncedSnapshot[id] = snap;
+        })
     );
   }
   return Promise.all(jobs);
@@ -312,18 +299,12 @@ window.mtmCanReload = function () {
 };
 function syncRemote() {
   return fetch(REMOTE_BASE, { cache: "no-store" })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
+    .then(readJSON)
     .then(function (remote) {
       if (!remote) {
         // 서버가 비어 있으면 현재 내용으로 채움
         seeding = true;
-        return saveData(loadData()).then(function () {
-          seeding = false;
-          return false;
-        });
+        return saveData(loadData());
       }
       const merged = normalizeAll(remote);
       for (const id of ["1", "2", "3"])
@@ -337,7 +318,6 @@ function syncRemote() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         if (window.mtmCanReload()) window.location.reload();
       }
-      return changed;
     })
     .finally(function () {
       seeding = false;
@@ -350,10 +330,7 @@ window.mtmSyncReady = syncRemote();
 // 소통란이 실시간 알림(socket.io)을 받았을 때 사용 → Promise<member>
 function syncMember(id) {
   return fetch(REMOTE_BASE + "/" + id, { cache: "no-store" })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
+    .then(readJSON)
     .then(function (remote) {
       const all = loadData();
       if (remote) {

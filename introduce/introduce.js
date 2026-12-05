@@ -315,17 +315,19 @@ function setupFavorites() {
     });
   }
   document.getElementById("prevBtn").addEventListener("click", function () {
-    const len = member.favorites[currentCat].length;
-    if (!len) return;
-    currentIdx = (currentIdx - 1 + len) % len;
-    renderFav();
+    moveFav(-1);
   });
   document.getElementById("nextBtn").addEventListener("click", function () {
-    const len = member.favorites[currentCat].length;
-    if (!len) return;
-    currentIdx = (currentIdx + 1) % len;
-    renderFav();
+    moveFav(1);
   });
+}
+
+// 앞(-1)·뒤(1) 카드로 (끝에서는 반대쪽 끝으로)
+function moveFav(dir) {
+  const len = member.favorites[currentCat].length;
+  if (!len) return;
+  currentIdx = (currentIdx + dir + len) % len;
+  renderFav();
 }
 
 // 13-2 img.onload: 사진 다 받은 뒤에만 표시

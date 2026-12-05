@@ -1,12 +1,5 @@
-// ===== 관리자 확장 =====
-// admin.js 와 나눠 둔 관리자 추가 기능
-// - 로그인 3회 실패 잠금
-// - 기본 정보(이름·연락처) 수정
-// - 미래 편지 수정
-// - 방명록 답글 개별 삭제
-// - 전체 초기화 실수 방지(마스터 전용, 경고 → 비밀번호), 백업 내보내기·가져오기
-// admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
-// admin.js 와 같은 방식: 고치면 작업본만 바뀌고 "저장"을 눌러야 반영된다.
+// ===== 관리자 확장: 로그인 잠금, 기본 정보·미래 편지, 답글 삭제, 백업, 전체 초기화 =====
+// admin.js 다음에 불러오며, 고친 내용은 admin.js 처럼 "저장"을 눌러야 반영된다.
 
 // 13-3 BOM setTimeout: 3회 실패 시 30초 잠금
 // ---------- 1. 로그인 잠금 ----------
@@ -75,16 +68,11 @@ function renderLetterEdit() {
 function replyList(c) {
   const box = document.createElement("div");
   box.className = "reply-admin";
-  c.replies.forEach(function (r, i) {
+  c.replies.forEach(function (r) {
     const row = document.createElement("div");
     row.textContent = "↳ " + r.author + ": " + r.content + " ";
     row.appendChild(
-      smallBtn("답글 삭제", "danger", function () {
-        if (!confirm("이 답글을 삭제할까요?")) return;
-        c.replies.splice(i, 1);
-        markDirty();
-        renderComments();
-      })
+      removeBtn(c.replies, r, renderComments, "이 답글을 삭제할까요?", "답글 삭제")
     );
     box.appendChild(row);
   });
@@ -129,10 +117,7 @@ function mergeNewPosts() {
     .then(function () {
       return fetch(REMOTE_BASE, { cache: "no-store" });
     })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
+    .then(readJSON)
     .then(function (remote) {
       let count = 0;
       ["1", "2", "3"].forEach(function (id) {
@@ -149,7 +134,7 @@ function mergeNewPosts() {
             return !have.has(c.id) && !seenPosts.has(id + ":" + c.id);
           }
         );
-        data[id].guestbook = data[id].guestbook.concat(fresh);
+        data[id].guestbook.push(...fresh); // 배열은 그대로 (화면의 삭제 버튼이 들고 있음)
         count += fresh.length;
       });
       if (count) {
@@ -161,8 +146,7 @@ function mergeNewPosts() {
 }
 
 // ---------- 6. 백업 내보내기 / 가져오기 ----------
-// 마스터(0000) 전용. 서버가 zip 1개로 묶어 줌: data/content.json(글자, 사진·음악은 경로만) + uploads/(파일)
-// 3명 전체(방명록 포함, 비밀번호 제외). 가져오기: JSON 과 uploads 가 둘 다 있어야 복구.
+// 마스터(0000) 전용: 3명 전체를 zip 1개로 (비밀번호 제외). 가져오기는 저장할 때 반영.
 
 function backupMsg(text) {
   $("srvBackupMsg").textContent = text;
@@ -171,27 +155,18 @@ function backupMsg(text) {
 // fetch + Blob 다운로드(수업 외): 서버가 만든 백업 zip 저장
 function downloadBackup() {
   backupMsg("백업 만드는 중…");
+  const name = "mtm-all-" + nowString().slice(0, 10) + ".zip";
   fetch("/api/backup", { headers: { "x-password": ownerPassword } })
     .then(function (res) {
-      if (!res.ok) {
-        return res.json().then(function (b) {
-          throw new Error(b.error || "HTTP " + res.status);
-        });
-      }
-      const name = /filename="([^"]+)"/.exec(
-        res.headers.get("Content-Disposition") || ""
-      );
-      return res.blob().then(function (blob) {
-        return { blob: blob, name: name ? name[1] : "mtm-backup.zip" };
-      });
+      return res.ok ? res.blob() : readJSON(res); // 실패면 readJSON 이 오류를 냄
     })
-    .then(function (r) {
+    .then(function (blob) {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(r.blob);
-      a.download = r.name;
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
       a.click();
       URL.revokeObjectURL(a.href);
-      backupMsg("내려받았어요: " + r.name + " (data/content.json + uploads/)");
+      backupMsg("내려받았어요: " + name + " (data/content.json + uploads/)");
     })
     .catch(function (e) {
       backupMsg("백업 실패: " + e.message + " (서버가 켜져 있어야 해요)");
@@ -219,12 +194,7 @@ function applyRestore() {
     headers: { "x-password": ownerPassword, "Content-Type": "application/zip" },
     body: file
   })
-    .then(function (res) {
-      return res.json().then(function (b) {
-        if (!res.ok) throw new Error(b.error || "HTTP " + res.status);
-        return b;
-      });
-    })
+    .then(readJSON)
     .then(function (b) {
       backupMsg("가져왔어요 (파일 " + b.files + "개). 화면을 새로고침해요.");
       setTimeout(function () {
@@ -287,11 +257,6 @@ function closeResetModal() {
   $("resetPw").value = "";
 }
 
-// 전체 초기화는 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
-function isLoginPassword(pw) {
-  return isMaster && pw === MASTER_PASSWORD;
-}
-
 // 13-2 onclick 프로퍼티: 취소 버튼 연결
 $("resetCancel1").onclick = closeResetModal;
 $("resetCancel2").onclick = closeResetModal;
@@ -304,7 +269,8 @@ $("resetNext").onclick = function () {
 // 13-2 onsubmit + preventDefault: 초기화 비밀번호 확인
 $("resetStep2").onsubmit = function (e) {
   e.preventDefault();
-  if (!isLoginPassword($("resetPw").value)) {
+  // 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
+  if (!isMaster || $("resetPw").value !== MASTER_PASSWORD) {
     resetFail++;
     $("resetPw").value = "";
     if (resetFail >= 3) {

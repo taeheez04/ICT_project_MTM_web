@@ -116,48 +116,17 @@ function initPage(current) {
   return { data: data, member: member };
 }
 
-// data:image 중 jpeg·png·webp·gif 형식(base64)만 이미지로 인정
-function safeImageSrc(src) {
-  return typeof src === "string" &&
-    /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(src)
-    ? src
-    : "";
-}
-
-// 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
-// 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장.
-// 예전에 저장된 "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
-function serverFileSrc(src) {
+// 화면에 쓸 파일 주소 고르기: http(s), 또는 ext 확장자의 서버(/uploads/..)·폴더 경로
+// (".." 는 맨 앞의 "../" 만 허용). javascript: 같은 위험한 주소는 빈 값으로
+function mediaSrc(src, ext) {
   if (typeof src !== "string") return "";
-  const old = /^https?:\/\/(localhost|127\.0\.0\.1):5000(\/uploads\/.+)$/.exec(
-    src
-  );
-  const path = old ? old[2] : src;
-  if (!/^\/uploads\/[\w\-./]+$/.test(path) || path.indexOf("..") !== -1) {
-    return "";
-  }
-  return path;
-}
-
-// 음악 주소: 서버 파일, http(s) 또는 폴더 안 경로(.mp3 등)만 허용
-function audioSrc(src) {
-  if (typeof src !== "string") return "";
-  const up = serverFileSrc(src);
-  if (up) return up;
   if (/^https?:\/\//.test(src)) return src;
-  if (/^(\.\.?\/)*[\w\-./]+\.(mp3|m4a|wav|ogg)$/i.test(src)) return src;
-  return "";
+  const path = /^(\.\.\/)*(?!.*\.\.)[\w\-./]+$/;
+  return path.test(src) && ext.test(src) ? src : "";
 }
-
-// 화면에 쓸 이미지 주소 고르기
-// - 업로드한 사진(data:image), http(s) 주소, 폴더 안 상대 경로(../폴더/a.jpg)
-//   만 허용하고 javascript: 같은 위험한 주소는 빈 값으로
 function imageSrc(src) {
-  if (safeImageSrc(src)) return src;
-  if (typeof src !== "string") return "";
-  const up = serverFileSrc(src);
-  if (up) return up; // 파일 서버
-  if (/^https?:\/\//.test(src)) return src;
-  if (/^(\.\.?\/)*[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(src)) return src;
-  return "";
+  return mediaSrc(src, /\.(png|jpe?g|gif|webp|svg)$/i);
+}
+function audioSrc(src) {
+  return mediaSrc(src, /\.(mp3|m4a|wav|ogg)$/i);
 }

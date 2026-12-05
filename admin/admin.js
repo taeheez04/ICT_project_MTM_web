@@ -123,6 +123,30 @@ function smallBtn(label, cls, onclick) {
   return b;
 }
 
+// 13-1 createElement: 미리보기 (사진은 작은 그림, 음악은 재생 막대)
+function previewEl(kind, src) {
+  const el = document.createElement(kind === "audio" ? "audio" : "img");
+  if (kind === "audio") {
+    el.controls = true;
+    el.preload = "none";
+    el.className = "mini-audio";
+  } else {
+    el.className = "thumb";
+    el.alt = "";
+  }
+  el.src = src;
+  return el;
+}
+// 13-2 onclick + splice: 목록에서 하나를 지우고 다시 그리는 버튼 (ask: 확인 문구)
+function removeBtn(list, item, redraw, ask, label) {
+  return smallBtn(label || "삭제", "danger", function () {
+    if (ask && !confirm(ask)) return;
+    list.splice(list.indexOf(item), 1);
+    markDirty();
+    redraw();
+  });
+}
+
 // 화면 전체 다시 그리기
 function renderAll() {
   const m = data[currentId];
@@ -162,15 +186,15 @@ function toHex(n) {
     .toString(16)
     .padStart(2, "0");
 }
-// 13-1 value + CSS 변수(수업 외): 대표 색 적용
-function applyColor(hex) {
+// 13-1 value + CSS 변수(수업 외): 대표 색 적용 (typing: 입력 중인 RGB 칸은 덮어쓰지 않음)
+function applyColor(hex, typing) {
   data[currentId].color = hex;
   document.documentElement.style.setProperty("--member", hex);
   $("colorPicker").value = hex;
   $("hexInput").value = hex;
-  $("rgbR").value = parseInt(hex.substr(1, 2), 16);
-  $("rgbG").value = parseInt(hex.substr(3, 2), 16);
-  $("rgbB").value = parseInt(hex.substr(5, 2), 16);
+  ["rgbR", "rgbG", "rgbB"].forEach(function (id, i) {
+    if ($(id) !== typing) $(id).value = parseInt(hex.substr(1 + i * 2, 2), 16);
+  });
   renderAvatarPreview();
 }
 
@@ -200,16 +224,15 @@ function renderProfile() {
   // 13-2 oninput + forEach: RGB 입력
   ["rgbR", "rgbG", "rgbB"].forEach(function (id) {
     $(id).oninput = function () {
+      // 범위를 벗어났을 때만 칸의 값을 바로잡음
+      if (this.value > 255) this.value = 255;
+      if (this.value < 0) this.value = 0;
       const hex =
         "#" +
         toHex($("rgbR").value) +
         toHex($("rgbG").value) +
         toHex($("rgbB").value);
-      data[currentId].color = hex;
-      document.documentElement.style.setProperty("--member", hex);
-      $("colorPicker").value = hex;
-      $("hexInput").value = hex;
-      renderAvatarPreview();
+      applyColor(hex, this);
       markDirty();
     };
   });
@@ -223,29 +246,19 @@ function renderProfile() {
     }
   };
 
-  renderAvatarPreview();
-  // 13-2 onclick: 프로필 사진 올리기
-  $("avatarPick").onclick = function () {
-    $("avatarFile").click();
-  };
-  $("avatarFile").onchange = function () {
-    const file = this.files[0];
-    this.value = "";
-    if (!file) return;
-    // 주인 계정이면 파일 서버에 올리고 주소만 저장 (admin-files.js)
-    adminUpload(file, EDIT_AVATAR) // 편집 창(1:1)에서 자른 뒤 업로드
-      .then(function (f) {
-        if (f.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
-        data[currentId].avatar = f.url;
-        renderAvatarPreview();
-        drawFiles();
-        $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
-        markDirty();
-      })
-      .catch(function (err) {
-        if (!err.cancel) $("avatarMsg").textContent = err.message;
-      });
-  };
+  // 13-1 appendChild: 프로필 사진 올리기 버튼 (편집 창(1:1)에서 자른 뒤 업로드)
+  const slot = $("avatarSlot");
+  slot.innerHTML = "";
+  slot.appendChild(
+    uploadBtn("사진 올리기", "image/*", EDIT_AVATAR, function (up) {
+      if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
+      data[currentId].avatar = up.url;
+      renderAvatarPreview();
+      drawFiles();
+      $("avatarMsg").textContent = "사진을 바꿨어요. 저장을 눌러 반영하세요.";
+      markDirty();
+    })
+  );
   // 13-2 onclick + textContent: 프로필 사진 빼기
   $("avatarClear").onclick = function () {
     data[currentId].avatar = "";
@@ -276,13 +289,7 @@ function renderStory() {
     act.className = "item-actions";
     // 스토리 사진 (각 단계마다): 미리보기 + 올리기 + 빼기
     const src = imageSrc(s.img);
-    if (src) {
-      const th = document.createElement("img");
-      th.className = "thumb";
-      th.src = src;
-      th.alt = "";
-      act.appendChild(th);
-    }
+    if (src) act.appendChild(previewEl("image", src));
     act.appendChild(
       uploadBtn("사진 올리기", "image/*", null, function (up) {
         if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
@@ -299,8 +306,7 @@ function renderStory() {
           renderStory();
         })
       );
-    // 순서 바꾸기: 첫 칸의 ▲, 마지막 칸의 ▼ 는 누를 수 없음
-    // ▲ ▼ 삭제는 한 묶음으로 줄의 오른쪽 끝에 붙임
+    // ▲ ▼ 삭제 묶음 (줄의 오른쪽 끝). 끝 칸의 ▲·▼ 는 비활성
     const end = document.createElement("div");
     end.className = "item-end";
     [
@@ -316,13 +322,7 @@ function renderStory() {
       b.title = move[2];
       end.appendChild(b);
     });
-    end.appendChild(
-      smallBtn("삭제", "danger", function () {
-        list.splice(i, 1);
-        markDirty();
-        renderStory();
-      })
-    );
+    end.appendChild(removeBtn(list, s, renderStory));
     act.appendChild(end);
     item.appendChild(act);
     box.appendChild(item);
@@ -371,7 +371,7 @@ function renderFavorites() {
     group.innerHTML = "<h4>" + FAV_LABEL[cat] + "</h4>";
     const list = document.createElement("div");
     list.className = "edit-list";
-    favs[cat].forEach(function (f, i) {
+    favs[cat].forEach(function (f) {
       const item = document.createElement("div");
       item.className = "edit-item";
       item.appendChild(textInput(f, "title", "제목"));
@@ -380,23 +380,9 @@ function renderFavorites() {
       const act = document.createElement("div");
       act.className = "item-actions";
       const src = imageSrc(f.img); // 폴더 경로 사진도 미리보기
-      if (src) {
-        const th = document.createElement("img");
-        th.className = "thumb";
-        th.src = src;
-        th.alt = "";
-        act.appendChild(th);
-      }
-      // 음악 미리듣기
-      const aSrc = audioSrc(f.audio);
-      if (aSrc) {
-        const au = document.createElement("audio");
-        au.controls = true;
-        au.preload = "none";
-        au.className = "mini-audio";
-        au.src = aSrc;
-        act.appendChild(au);
-      }
+      if (src) act.appendChild(previewEl("image", src));
+      const aSrc = audioSrc(f.audio); // 음악 미리듣기
+      if (aSrc) act.appendChild(previewEl("audio", aSrc));
       // 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
         uploadBtn("자료 올리기", "image/*,audio/*", EDIT_FAV, function (up) {
@@ -415,13 +401,7 @@ function renderFavorites() {
             renderFavorites();
           })
         );
-      act.appendChild(
-        smallBtn("삭제", "danger", function () {
-          favs[cat].splice(i, 1);
-          markDirty();
-          renderFavorites();
-        })
-      );
+      act.appendChild(removeBtn(favs[cat], f, renderFavorites));
       item.appendChild(act);
       list.appendChild(item);
     });
@@ -447,7 +427,7 @@ function renderDeep() {
   if (!list.length) {
     box.innerHTML = '<p class="muted small">카드가 없어요. 아래에서 추가하세요.</p>';
   }
-  list.forEach(function (d, i) {
+  list.forEach(function (d) {
     const item = document.createElement("div");
     item.className = "edit-item";
     item.appendChild(textInput(d, "frontTitle", "앞면 제목"));
@@ -457,13 +437,7 @@ function renderDeep() {
     // 카드 삭제 (스토리·좋아하는 것과 같은 방식)
     const act = document.createElement("div");
     act.className = "row";
-    act.appendChild(
-      smallBtn("삭제", "danger", function () {
-        list.splice(i, 1);
-        markDirty();
-        renderDeep();
-      })
-    );
+    act.appendChild(removeBtn(list, d, renderDeep));
     item.appendChild(act);
     box.appendChild(item);
   });
@@ -519,15 +493,7 @@ function renderGoals() {
         markDirty();
       })
     );
-    li.appendChild(
-      smallBtn("삭제", "danger", function () {
-        m.goals = m.goals.filter(function (x) {
-          return x.id !== g.id;
-        });
-        markDirty();
-        renderGoals();
-      })
-    );
+    li.appendChild(removeBtn(m.goals, g, renderGoals));
     ul.appendChild(li);
   });
 
@@ -563,10 +529,6 @@ function renderComments() {
   ul.innerHTML = "";
   const m = data[currentId];
   rememberPosts(); // 화면에서 본 글 (admin-more.js)
-  if (!m.guestbook.length) {
-    ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
-    return;
-  }
   // 수락 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
   const waiting = m.guestbook.filter(function (c) {
     return c.status === "pending";
@@ -574,6 +536,10 @@ function renderComments() {
   $("pendingCount").textContent = waiting.length
     ? "· 대기 " + waiting.length + "건"
     : "";
+  if (!m.guestbook.length) {
+    ul.innerHTML = '<li><span class="muted">아직 방명록이 없어요.</span></li>';
+    return;
+  }
   const ordered = waiting.concat(
     m.guestbook.filter(function (c) {
       return c.status !== "pending";
@@ -598,7 +564,7 @@ function renderComments() {
       ")</small></span>";
     li.appendChild(replyList(c)); // 답글 개별 삭제 (admin-more.js)
 
-    // 13-2 onclick + confirm + filter: 글 수락·거절
+    // 13-2 onclick + confirm: 글 수락·거절
     if (c.status === "pending") {
       li.appendChild(
         smallBtn("수락", "", function () {
@@ -607,21 +573,13 @@ function renderComments() {
           renderComments();
         })
       );
-      li.appendChild(
-        smallBtn("거절", "danger", function () {
-          if (!confirm("이 글을 거절할까요? (저장하면 삭제돼요)")) return;
-          m.guestbook = m.guestbook.filter(function (x) {
-            return x.id !== c.id;
-          });
-          markDirty();
-          renderComments();
-        })
-      );
+      const ask = "이 글을 거절할까요? (저장하면 삭제돼요)";
+      li.appendChild(removeBtn(m.guestbook, c, renderComments, ask, "거절"));
       ul.appendChild(li);
       return; // 수락 전 글에는 답글·숨기기 버튼을 두지 않음
     }
 
-    // 13-2 onclick + 배열 push/filter: 답글·숨기기·삭제
+    // 13-2 onclick + 배열 push: 답글·숨기기·삭제
     const replyInput = document.createElement("input");
     replyInput.placeholder = "답글";
     li.appendChild(replyInput);
@@ -646,16 +604,8 @@ function renderComments() {
         renderComments();
       })
     );
-    li.appendChild(
-      smallBtn("삭제", "danger", function () {
-        if (!confirm("이 글을 삭제할까요? (저장하면 영구 삭제)")) return;
-        m.guestbook = m.guestbook.filter(function (x) {
-          return x.id !== c.id;
-        });
-        markDirty();
-        renderComments();
-      })
-    );
+    const ask = "이 글을 삭제할까요? (저장하면 영구 삭제)";
+    li.appendChild(removeBtn(m.guestbook, c, renderComments, ask));
     ul.appendChild(li);
   });
 }

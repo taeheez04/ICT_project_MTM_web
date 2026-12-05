@@ -6,11 +6,10 @@ const vm = require("vm");
 
 function loadMembers(root) {
   const file = path.join(root, "common", "data.js");
-  // data.js 는 브라우저용이라 window·location·fetch 가 필요 → 흉내 낸 값을 넣어 줌
-  // (fetch 는 아무 일도 하지 않으므로, data.js 맨 아래의 서버 동기화는 여기서 끝나지 않음)
+  // 브라우저용 data.js 라서 window·location·fetch 를 흉내 냄 (끝나지 않는 fetch → 동기화 안 함)
   const ctx = {
     window: {},
-    location: { origin: "", protocol: "http:", port: "" },
+    location: { origin: "" },
     fetch: function () {
       return new Promise(function () {});
     }

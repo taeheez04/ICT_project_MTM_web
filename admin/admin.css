@@ -93,6 +93,12 @@ select {
 .danger {
   border-color: var(--danger);
 }
+/* 비밀번호 경고 문구 */
+.warn {
+  color: var(--danger);
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
 
 /* ----- 수정 화면 ----- */
 .mode-note {
@@ -449,9 +455,13 @@ textarea:focus-visible {
   border-left: 4px solid var(--member);
   padding-left: 8px;
 }
-/* .admin-list li span 의 flex: 1 이 적용되지 않게 (글자 크기만큼만) */
+/* 수락 대기 표시. flex: .admin-list li span 의 flex: 1 대신 글자 크기만큼만 */
 .admin-list li .pending-badge {
   flex: 0 0 auto;
+  border: 2px solid var(--member);
+  color: var(--member);
+  padding: 0 6px;
+  font-size: 0.75rem;
 }
 #pendingCount {
   color: var(--member);
