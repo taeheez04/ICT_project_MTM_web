@@ -200,11 +200,10 @@
         <section class="pixel-box admin-sec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
-            내 설정을 zip 1개로 내려받아요. 글자는
+            글자는
             <code>data/content.json</code>, 사진·음악은
-            <code>uploads/</code> 폴더에 담기고 JSON 에는 파일 경로만 들어
-            있어요. 방명록·비밀번호는 빼요. 본인 비밀번호로 들어오면 내 내용만, 마스터로 들어오면 전체 3명(방명록 포함)을 다뤄요. 가져올 때는 JSON 과 uploads 파일이
-            둘 다 들어 있는 zip 이어야 복구돼요.
+            <code>uploads/</code> 폴더에 담겨요. JSON 에는 파일 경로만 들어
+            있어요. 방명록·비밀번호는 빼요.
           </p>
           <div class="row" id="backupMemberRow">
             <button class="pixel-btn" id="exportBtn" type="button">
@@ -212,16 +211,24 @@
             </button>
             <label class="small"
               >가져오기 (.zip)
-              <input type="file" id="importFile" accept=".zip,application/zip" />
+              <input
+                type="file"
+                id="importFile"
+                accept=".zip,application/zip"
+              />
             </label>
           </div>
           <div class="row hidden" id="backupAllRow">
             <button class="pixel-btn" id="exportAllBtn" type="button">
-              전체 3명 내보내기 (.zip, 방명록 포함)
+              전체 3명 내보내기 (.zip)
             </button>
             <label class="small"
               >전체 3명 가져오기 (.zip)
-              <input type="file" id="importAllFile" accept=".zip,application/zip" />
+              <input
+                type="file"
+                id="importAllFile"
+                accept=".zip,application/zip"
+              />
             </label>
           </div>
           <p class="muted small" id="srvBackupMsg" role="status"></p>
@@ -258,7 +265,7 @@
             <li>소통란 방명록과 답글 전체</li>
           </ul>
           <p class="muted small">
-            서버에 올린 사진·음악 파일은 지워지지 않고 '내 파일'에 남아요.
+            저장하면 서버에 올린 사진·음악 파일도 모두 삭제돼요.
           </p>
           <p class="muted">먼저 "내보내기"로 백업해 두는 걸 권해요.</p>
           <div class="row">

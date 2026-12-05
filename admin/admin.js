@@ -684,6 +684,8 @@ $("saveBtn").addEventListener("click", function () {
       added = count;
       return saveData(data);
     })
+    .then(wipeResetFiles) // 전체 초기화였다면 서버 파일도 삭제 (admin-more.js)
+    .then(applyRestore) // 골라 둔 백업이 있으면 복구 후 새로고침
     .then(function () {
       dirty = false;
       btn.classList.remove("dirty");

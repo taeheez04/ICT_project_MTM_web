@@ -200,15 +200,27 @@ function downloadBackup(member) {
     });
 }
 
-// zip 을 서버로 보내 복구: content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
-function restoreBackup(file, member) {
+let pendingRestore = null; // 골라 둔 백업 { file, member }, 저장할 때 적용
+
+function chooseBackup(file, member) {
   if (!file) return;
   const msg = member
-    ? "현재 멤버의 내용과 사진·음악이 이 백업으로 바뀝니다. (방명록은 유지) 계속할까요?"
-    : "3명 전체의 내용과 사진·음악이 이 백업으로 바뀝니다. 계속할까요?";
+    ? "저장하면 현재 멤버의 내용과 사진·음악이 이 백업으로 바뀝니다. (방명록은 유지) 계속할까요?"
+    : "저장하면 3명 전체의 내용과 사진·음악이 이 백업으로 바뀝니다. 계속할까요?";
   if (!confirm(msg)) return;
+  pendingRestore = { file: file, member: member };
+  markDirty();
+  backupMsg("골라 둔 백업: " + file.name + " (저장을 눌러야 반영돼요)");
+}
+
+// 저장할 때 zip 을 서버로 보내 복구: content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
+function applyRestore() {
+  if (!pendingRestore) return;
+  const file = pendingRestore.file;
+  const member = pendingRestore.member;
+  pendingRestore = null;
   backupMsg("가져오는 중…");
-  fetch("/api/restore" + (member ? "?member=" + member : ""), {
+  return fetch("/api/restore" + (member ? "?member=" + member : ""), {
     method: "POST",
     headers: { "x-password": ownerPassword, "Content-Type": "application/zip" },
     body: file
@@ -227,6 +239,7 @@ function restoreBackup(file, member) {
     })
     .catch(function (e) {
       backupMsg("가져오기 실패: " + e.message);
+      throw e;
     });
 }
 
@@ -239,16 +252,40 @@ $("exportAllBtn").addEventListener("click", function () {
 $("importFile").onchange = function () {
   const f = this.files[0];
   this.value = ""; // 같은 파일을 다시 골라도 동작하도록
-  restoreBackup(f, currentId);
+  chooseBackup(f, currentId);
 };
 $("importAllFile").onchange = function () {
   const f = this.files[0];
   this.value = "";
-  restoreBackup(f, "");
+  chooseBackup(f, "");
 };
 
 // ---------- 7. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
 let resetFail = 0;
+let wipeFiles = false; // 초기화한 뒤 아직 저장 전
+
+// 초기화를 저장한 다음: 새 내용이 쓰지 않는 서버 사진·음악을 모두 삭제
+function wipeResetFiles() {
+  if (!wipeFiles) return;
+  const used = JSON.stringify(data);
+  return Promise.all(
+    ["1", "2", "3"].map(function (id) {
+      return listFiles(id).then(function (files) {
+        return Promise.all(
+          files
+            .filter(function (f) {
+              return !used.includes(f.name);
+            })
+            .map(function (f) {
+              return deleteFile(id, f.name);
+            })
+        );
+      });
+    })
+  ).then(function () {
+    wipeFiles = false;
+  });
+}
 
 function openResetModal() {
   // 버튼이 숨겨져 있어도 함수는 불릴 수 있으니 여기서 한 번 더 확인
@@ -297,6 +334,8 @@ $("resetStep2").onsubmit = function (e) {
   resetFail = 0;
   rememberPosts(); // 지금 있는 글은 초기화 대상
   data = resetData();
+  wipeFiles = true;
+  pendingRestore = null; // 초기화하면 골라 둔 백업은 취소
   closeResetModal();
   markDirty();
   renderAll();
