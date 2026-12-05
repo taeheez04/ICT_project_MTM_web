@@ -31,9 +31,6 @@
   text-decoration: line-through;
   color: var(--muted);
 }
-.goal-list .dday {
-  color: var(--accent);
-}
 
 /* 기간 필터 라디오 */
 .term-filter {

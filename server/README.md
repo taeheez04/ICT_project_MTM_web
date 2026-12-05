@@ -96,5 +96,4 @@ npm start        # → http://localhost:5000
   발표 PC 안에서만 쓰는 전제입니다. 실제 서비스라면 삭제에도 인증이 필요합니다.
 - 글자 저장(PUT)도 비밀번호 없이 보낼 수 있습니다. 발표 PC 안에서 쓰는 전제입니다.
 - `data/content.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
-- `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 제출 zip 에 사진을 넣으려면
-  `common/assets/` 폴더에 파일을 넣고 경로로 적는 방법도 있습니다.
+- `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 다른 컴퓨터로 옮길 때는 마스터의 "전체 내보내기 (.zip)" 를 씁니다.

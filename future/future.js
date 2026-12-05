@@ -2,17 +2,6 @@
 const member = initPage("future").member;
 
 // ---------- 1. 목표 리스트 ----------
-// jQuery자료 new Date(): 목표일까지 D-day 계산
-function calcDday(dateStr) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const target = new Date(dateStr + "T00:00:00");
-  const diff = Math.round((target - today) / (1000 * 60 * 60 * 24));
-  if (diff > 0) return "D-" + diff;
-  if (diff === 0) return "D-DAY";
-  return "D+" + Math.abs(diff);
-}
-
 // 13-1 textContent + style.width: 달성한 목표 비율로 EXP 게이지 채우기
 function updateExp() {
   const total = member.goals.length;
@@ -37,9 +26,6 @@ function renderGoals() {
       "]</span>" +
       '<span class="goal-text">' +
       escapeHTML(g.text) +
-      "</span>" +
-      '<span class="dday">' +
-      calcDday(g.targetDate) +
       "</span>";
     ul.appendChild(li);
   });

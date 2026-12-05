@@ -69,12 +69,6 @@ const TECHS = [
   },
   {
     cat: "이벤트",
-    name: "stopPropagation (버블링)",
-    where: "관리자 달력 팝업",
-    link: "../admin/hideonweb.html"
-  },
-  {
-    cat: "이벤트",
     name: "onchange · checkbox · radio",
     where: "관리자 목표 달성 체크, 미래 기간 필터",
     link: "../future/future.html"

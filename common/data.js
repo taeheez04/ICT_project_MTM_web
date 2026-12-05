@@ -95,21 +95,18 @@ function makeMember(id, name, intro, color) {
         id: "g1",
         term: "단기",
         text: "ICT 기말 과제 A+ 받기",
-        targetDate: "2026-12-20",
         checked: true
       },
       {
         id: "g2",
         term: "중기",
         text: "정보처리기사 취득",
-        targetDate: "2027-06-01",
         checked: false
       },
       {
         id: "g3",
         term: "장기",
         text: "원하는 IT 기업 취업",
-        targetDate: "2028-12-31",
         checked: false
       }
     ],

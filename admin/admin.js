@@ -5,7 +5,6 @@ let currentId = getMemberId();
 let isMaster = false;
 let panelOpen = false;
 let dirty = false;
-let newGoalDate = "";
 let failCount = 0; // 로그인 실패 횟수
 let ownerPassword = ""; // 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
 
@@ -455,7 +454,7 @@ function renderDeep() {
 }
 
 // 13-1 createElement(select·checkbox) + 13-2 onchange: 목표
-// ---------- 목표 체크리스트 (달력으로 날짜 선택) ----------
+// ---------- 목표 체크리스트 ----------
 function renderGoals() {
   const ul = $("goalAdminList");
   ul.innerHTML = "";
@@ -487,35 +486,19 @@ function renderGoals() {
 
     const text = textInput(g, "text", "목표 내용", "goal-text");
     li.appendChild(text);
-    li.appendChild(
-      createDatePicker(g.targetDate, function (v) {
-        g.targetDate = v;
-        markDirty();
-      })
-    );
     li.appendChild(removeBtn(m.goals, g, renderGoals));
     ul.appendChild(li);
   });
-
-  const slot = $("goalDateSlot");
-  slot.innerHTML = "";
-  newGoalDate = "";
-  slot.appendChild(
-    createDatePicker("", function (v) {
-      newGoalDate = v;
-    })
-  );
 }
 
 // 13-2 addEventListener('click') + 배열 push: 목표 추가
 $("goalAdd").addEventListener("click", function () {
   const text = sanitize($("goalText").value);
-  if (!text || !newGoalDate) return alert("목표 내용과 날짜를 입력해 주세요.");
+  if (!text) return alert("목표 내용을 입력해 주세요.");
   data[currentId].goals.push({
     id: "g" + Date.now(),
     term: $("goalTerm").value,
     text: text,
-    targetDate: newGoalDate,
     checked: false
   });
   $("goalText").value = "";
