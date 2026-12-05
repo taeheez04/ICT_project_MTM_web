@@ -34,7 +34,7 @@ const upload = multer({
 app.use(morgan("dev")); // 10장 morgan: 요청 로그
 
 // 10장 body-parser: JSON 본문을 req.body 로
-// 사진 10MB 를 base64 로 바꾸면 약 1.4배가 되므로 여유 있게 15mb
+// JSON 으로 보내는 사진은 편집 창에서 작게 자른 것이라 15mb 면 충분
 app.use(bodyParser.json({ limit: "15mb" }));
 
 // 서버 코드·설치 폴더·설정 파일은 공개하지 않음
