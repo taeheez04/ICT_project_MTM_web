@@ -42,21 +42,8 @@
           <div class="profile-grid">
             <div class="avatar-edit">
               <div class="avatar-preview" id="avatarPreview"></div>
-              <input
-                type="file"
-                id="avatarFile"
-                accept="image/*"
-                class="hidden"
-              />
               <div class="row">
-                <button
-                  class="pixel-btn upload-btn"
-                  id="avatarPick"
-                  type="button"
-                  data-label="사진 올리기"
-                >
-                  사진 올리기
-                </button>
+                <span id="avatarSlot"></span>
                 <button class="pixel-btn" id="avatarClear" type="button">
                   기본으로
                 </button>
@@ -196,26 +183,28 @@
           <ul id="fileList" class="admin-list"></ul>
         </section>
 
-        <!-- 백업: 전체 초기화 전에 내 내용을 파일로 보관 -->
-        <section class="pixel-box admin-sec">
+        <!-- 백업: 글자는 data/content.json, 사진·음악은 uploads/ 로 묶은 zip -->
+        <section class="pixel-box admin-sec hidden" id="backupSec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
-            방명록·비밀번호는 빼고 내 내용만 JSON 파일로 저장해요. 가져온 뒤
-            저장을 눌러야 반영돼요.
+            글자와 파일 경로는
+            <code>data/content.json</code>, 사진·음악은
+            <code>uploads/</code> 폴더에 담겨요. ⚠ 비밀번호 내용은 빠져요 ⚠
           </p>
-          <div class="row">
-            <button class="pixel-btn" id="exportBtn" type="button">
-              내보내기 (.json)
+          <div class="row" id="backupRow">
+            <button class="pixel-btn" id="exportAllBtn" type="button">
+              전체 내보내기 (.zip)
             </button>
             <label class="small"
-              >가져오기 (.json)
+              >전체 가져오기 (.zip)
               <input
                 type="file"
-                id="importFile"
-                accept=".json,application/json"
+                id="importAllFile"
+                accept=".zip,application/zip"
               />
             </label>
           </div>
+          <p class="muted small" id="srvBackupMsg" role="status"></p>
         </section>
       </div>
 
@@ -249,7 +238,7 @@
             <li>소통란 방명록과 답글 전체</li>
           </ul>
           <p class="muted small">
-            서버에 올린 사진·음악 파일은 지워지지 않고 '내 파일'에 남아요.
+            저장하면 서버에 올린 사진·음악 파일도 모두 삭제돼요.
           </p>
           <p class="muted">먼저 "내보내기"로 백업해 두는 걸 권해요.</p>
           <div class="row">

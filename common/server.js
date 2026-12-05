@@ -6,14 +6,6 @@ function serverUrl() {
   return location.origin;
 }
 
-// 서버 대답 처리: 실패면 서버가 보낸 안내 문구로 오류
-function readJSON(res) {
-  return res.json().then(function (body) {
-    if (!res.ok) throw new Error(body.error || "HTTP " + res.status);
-    return body;
-  });
-}
-
 // 방법 1 [body-parser JSON]: 사진을 글자(dataURL)로 보내기
 function uploadDataUrl(member, password, dataUrl) {
   return fetch(serverUrl() + "/api/files", {
@@ -38,14 +30,7 @@ function uploadForm(member, password, file) {
 // [GET] 목록 (query 로 멤버·종류 전달)
 function listFiles(member, kind) {
   const q = "?member=" + member + (kind ? "&kind=" + kind : "");
-  return fetch(serverUrl() + "/api/files" + q)
-    .then(readJSON)
-    .then(function (list) {
-      list.forEach(function (f) {
-        f.src = serverFileSrc(f.url);
-      });
-      return list;
-    });
+  return fetch(serverUrl() + "/api/files" + q).then(readJSON);
 }
 
 // [DELETE] 삭제 (params 로 멤버·파일이름 전달)

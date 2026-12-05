@@ -57,7 +57,7 @@ const TECHS = [
   },
   {
     cat: "이벤트",
-    name: "onkeydown · onkeyup · e.key",
+    name: "onkeydown · oninput · e.key",
     where: "방명록 Enter·글자 수",
     link: "../talk/talk.html"
   },
@@ -142,7 +142,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "FileReader · FormData · JSON.stringify",
-    where: "프로필 사진은 JSON(base64), 스토리 사진·음악은 폼으로 업로드",
+    where: "프로필·좋아하는 것 사진은 JSON(base64), 스토리 사진·음악은 폼으로 업로드",
     link: "../admin/hideonweb.html"
   },
   {

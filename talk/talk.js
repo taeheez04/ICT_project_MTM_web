@@ -89,8 +89,8 @@ function renderComments() {
     });
 }
 
-// 13-2 onkeyup + this.value: 입력할 때마다 글자 수 표시
-contentInput.onkeyup = function () {
+// 13-2 oninput + this.value: 입력할 때마다 글자 수 표시 (마우스 붙여넣기 포함)
+contentInput.oninput = function () {
   document.getElementById("charCount").textContent =
     this.value.length + " / " + this.maxLength;
 };
@@ -153,7 +153,7 @@ form.onsubmit = function (e) {
       localStorage.setItem(LAST_POST_KEY, String(lastPostTime));
       startCooldown();
       contentInput.value = "";
-      contentInput.onkeyup(); // 글자 수 0 으로 갱신
+      contentInput.oninput(); // 글자 수 0 으로 갱신
     })
     .catch(function () {
       lastPostTime = 0;

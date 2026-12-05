@@ -1,7 +1,7 @@
 # MTM 서버 (웹 제공 + 글자 저장 + 사진·음악 + 방명록 실시간 알림)
 
 DB(Firebase)는 쓰지 않습니다.
-글자(소개·목표·편지·방명록 글)는 `server/data/mtmData.json` 한 파일에,
+글자(소개·목표·편지·방명록 글)는 `server/data/content.json` 한 파일에,
 **사진·음악 파일은** `uploads/<멤버번호>/` 폴더에 저장합니다.
 (파일에는 주소 `/uploads/1/...` 만 적힙니다. 두 폴더 모두 git 에는 올라가지 않습니다.)
 기본값(처음 내용)은 `common/data.js` 의 값이고, 저장한 적이 없으면 그 값으로 시작합니다.
@@ -33,7 +33,7 @@ npm start        # → http://localhost:5000
 
 (서버를 켜지 않으면 웹이 연결되지 않습니다. 파일로 직접 열어도 동작하지 않습니다)
 
-시험: `npm test` (파일·글자 저장소·비밀번호 확인, 설치 없이도 실행됨)
+시험: `npm test` (파일·글자 저장소·비밀번호 확인·백업/복구, 설치 없이도 실행됨)
 
 ## 파일 구성
 
@@ -41,10 +41,11 @@ npm start        # → http://localhost:5000
 | --- | --- |
 | `app.js` | Express 서버: 미들웨어, REST API, socket.io |
 | `file-store.js` | 파일 저장·목록·찾기·삭제 (폴더를 읽어서 목록 생성) |
-| `data-store.js` | 글자 데이터를 `data/mtmData.json` 에 저장·읽기 (임시 파일 후 이름 바꾸기) |
+| `data-store.js` | 글자 데이터를 `data/content.json` 에 저장·읽기 (임시 파일 후 이름 바꾸기) |
 | `members.js` | `common/data.js` 의 비밀번호·이름을 그대로 읽어 주인 확인 |
-| `config.js` | 포트(5000), 최대 크기(10MB), 받을 수 있는 파일 종류 |
-| `test-store.js` | 저장소 시험 |
+| `backup.js` | 백업 zip 만들기·검사 후 복구 |
+| `config.js` | 포트(5000), 최대 크기(20MB), 받을 수 있는 파일 종류 |
+| `test-store.js` | 저장소·비밀번호·백업 시험 |
 
 ## REST API
 
@@ -59,14 +60,24 @@ npm start        # → http://localhost:5000
 | PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
 | POST | `/api/data/:id/guestbook` | 방명록 글 하나 추가(수락 대기) + 주인 관리자 화면에 "새 글" 알림 | `req.body` |
 | GET | `/uploads/1/...` | 파일 자체 | express.static |
+| GET | `/api/backup` | 3명 전체 백업 zip (`data/content.json` + `uploads/…`). 마스터만, 헤더 `x-password` | `req.get` |
+| POST | `/api/restore` | 복구: 본문이 백업 zip. JSON 과 uploads 파일이 둘 다 있어야 함. 마스터만 | express.raw |
 
 - 업로드는 **페이지 주인 비밀번호(1111/2222/3333)** 와 **마스터(0000, 모든 페이지)** 가 통과합니다.
 - 관리자에서 등록하는 곳: 프로필 "사진 올리기"(메인 카드), 스토리 단계 "사진 올리기"
   (소개 타임라인), 좋아하는 것 "자료 올리기"(소개 카드의 사진·음악).
 - 프로필·좋아하는 것 사진은 **편집 창**(정사각형 자르기)을 거쳐 JPEG 로, 스토리 사진은 원본 그대로 보냅니다.
-- 서버가 꺼져 있으면 웹이 연결되지 않습니다. 관리자의 올리기 버튼은 서버가 켜진 뒤에 사용합니다.
-- 사진 jpg·png·gif·webp, 음악 mp3·m4a·wav·ogg, 10MB 이하.
-- 응답 코드: 201 업로드 성공, 400 잘못된 값, 403 비밀번호 틀림, 404 없음, 413 너무 큼, 500 서버 오류(처리 중 예상 못 한 오류).
+- 사진 jpg·png·gif·webp, 음악 mp3·m4a·wav·ogg, 20MB 이하.
+- 응답 코드: 201 업로드·방명록 등록 성공, 400 잘못된 값, 403 비밀번호 틀림, 404 없음, 413 너무 큼, 500 서버 오류(처리 중 예상 못 한 오류).
+
+## 백업·복구
+
+- 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다
+  (글자 저장 때 `data:…base64` 가 섞여 있으면 서버가 파일로 빼내 경로로 바꿉니다).
+- 관리자의 "백업 · 내보내기 / 가져오기" 가 이 zip 을 씁니다. **마스터(0000)에게만** 보이며 3명 전체(방명록 포함, 비밀번호 제외)를 다룹니다.
+  서버도 마스터 비밀번호만 받습니다. 가져올 zip 을 고른 뒤 **저장**을 눌러야 서버에 반영되고, 방명록도 백업 시점으로 바뀝니다.
+- 복구는 zip 에 `data/content.json` 이 있고 **JSON 이 가리키는 파일이 `uploads/` 에 모두 있어야** 진행됩니다.
+  하나라도 없으면 400 으로 거절하고 서버 파일은 그대로 둡니다. 예전 `mtmData.json` 은 처음 실행 때 `content.json` 으로 이름이 바뀝니다.
 
 ## socket.io 이벤트 (방명록 글 수락)
 
@@ -76,13 +87,14 @@ npm start        # → http://localhost:5000
 | --- | --- | --- | --- |
 | 소통란·관리자 | `join` `{room}` | 서버 | 방 입장 (`talk-1`, `admin-1` …) |
 | 관리자(수락·저장) | `guestbook:changed` | 서버 → `talk-N` 방 `guestbook:refresh` | 소통란이 새로고침 없이 목록 갱신 |
-| 서버(업로드·삭제) | `files:changed` | `admin-N` 방 | 관리자 파일 목록 갱신 |
+| 서버(업로드·삭제·복구) | `files:changed` | `admin-N` 방 | 관리자 파일 목록 갱신 |
+| 서버(방명록 새 글) | `guestbook:pending` | `admin-N` 방 | 관리자에 "새 글" 알림 |
 
 ## 주의
 
 - 삭제는 요청대로 비밀번호를 묻지 않으므로, 서버 주소를 아는 사람은 삭제 요청을 보낼 수 있습니다.
   발표 PC 안에서만 쓰는 전제입니다. 실제 서비스라면 삭제에도 인증이 필요합니다.
 - 글자 저장(PUT)도 비밀번호 없이 보낼 수 있습니다. 발표 PC 안에서 쓰는 전제입니다.
-- `data/mtmData.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
+- `data/content.json` 을 지우면 `common/data.js` 의 기본값으로 돌아갑니다.
 - `uploads/` 안의 파일은 git 에 올라가지 않습니다(.gitignore). 제출 zip 에 사진을 넣으려면
   `common/assets/` 폴더에 파일을 넣고 경로로 적는 방법도 있습니다.

@@ -1,12 +1,5 @@
-// ===== 관리자 확장 =====
-// admin.js 와 나눠 둔 관리자 추가 기능
-// - 로그인 3회 실패 잠금
-// - 기본 정보(이름·연락처) 수정
-// - 미래 편지 수정
-// - 방명록 답글 개별 삭제
-// - 전체 초기화 실수 방지(마스터 전용, 경고 → 비밀번호), 백업 내보내기·가져오기
-// admin.js 다음에 불러오므로 data, currentId, markDirty 등을 그대로 쓴다.
-// admin.js 와 같은 방식: 고치면 작업본만 바뀌고 "저장"을 눌러야 반영된다.
+// ===== 관리자 확장: 로그인 잠금, 기본 정보·미래 편지, 답글 삭제, 백업, 전체 초기화 =====
+// admin.js 다음에 불러오며, 고친 내용은 admin.js 처럼 "저장"을 눌러야 반영된다.
 
 // 13-3 BOM setTimeout: 3회 실패 시 30초 잠금
 // ---------- 1. 로그인 잠금 ----------
@@ -75,16 +68,11 @@ function renderLetterEdit() {
 function replyList(c) {
   const box = document.createElement("div");
   box.className = "reply-admin";
-  c.replies.forEach(function (r, i) {
+  c.replies.forEach(function (r) {
     const row = document.createElement("div");
     row.textContent = "↳ " + r.author + ": " + r.content + " ";
     row.appendChild(
-      smallBtn("답글 삭제", "danger", function () {
-        if (!confirm("이 답글을 삭제할까요?")) return;
-        c.replies.splice(i, 1);
-        markDirty();
-        renderComments();
-      })
+      removeBtn(c.replies, r, renderComments, "이 답글을 삭제할까요?", "답글 삭제")
     );
     box.appendChild(row);
   });
@@ -129,10 +117,7 @@ function mergeNewPosts() {
     .then(function () {
       return fetch(REMOTE_BASE, { cache: "no-store" });
     })
-    .then(function (res) {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.json();
-    })
+    .then(readJSON)
     .then(function (remote) {
       let count = 0;
       ["1", "2", "3"].forEach(function (id) {
@@ -149,7 +134,7 @@ function mergeNewPosts() {
             return !have.has(c.id) && !seenPosts.has(id + ":" + c.id);
           }
         );
-        data[id].guestbook = data[id].guestbook.concat(fresh);
+        data[id].guestbook.push(...fresh); // 배열은 그대로 (화면의 삭제 버튼이 들고 있음)
         count += fresh.length;
       });
       if (count) {
@@ -161,65 +146,100 @@ function mergeNewPosts() {
 }
 
 // ---------- 6. 백업 내보내기 / 가져오기 ----------
-// 방명록·비밀번호·id 는 빼고 '내가 쓴 내용'만 파일로 만든다.
-const SKIP_KEYS = ["id", "password", "guestbook"];
+// 마스터(0000) 전용: 3명 전체를 zip 1개로 (비밀번호 제외). 가져오기는 저장할 때 반영.
 
-$("exportBtn").addEventListener("click", function () {
-  const out = {};
-  const m = data[currentId];
-  for (const k in m) if (!SKIP_KEYS.includes(k)) out[k] = m[k];
-  const blob = new Blob([JSON.stringify(out, null, 2)], {
-    type: "application/json"
-  });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "member-" + currentId + ".json";
-  a.click();
-  URL.revokeObjectURL(a.href);
-});
-
-// 가져온 값 안의 모든 문자열 정리 (재귀). 업로드 사진은 그대로
-function cleanDeep(v) {
-  if (typeof v === "string") return safeImageSrc(v) ? v : sanitize(v);
-  if (Array.isArray(v)) return v.map(cleanDeep);
-  if (v && typeof v === "object") {
-    const o = {};
-    for (const k in v) o[k] = cleanDeep(v[k]);
-    return o;
-  }
-  return v;
+function backupMsg(text) {
+  $("srvBackupMsg").textContent = text;
 }
 
-$("importFile").onchange = function () {
-  const file = this.files[0];
-  this.value = ""; // 같은 파일을 다시 골라도 동작하도록
+// fetch + Blob 다운로드(수업 외): 서버가 만든 백업 zip 저장
+function downloadBackup() {
+  backupMsg("백업 만드는 중…");
+  const name = "mtm-all-" + nowString().slice(0, 10) + ".zip";
+  fetch("/api/backup", { headers: { "x-password": ownerPassword } })
+    .then(function (res) {
+      return res.ok ? res.blob() : readJSON(res); // 실패면 readJSON 이 오류를 냄
+    })
+    .then(function (blob) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      backupMsg("내려받았어요: " + name + " (data/content.json + uploads/)");
+    })
+    .catch(function (e) {
+      backupMsg("백업 실패: " + e.message + " (서버가 켜져 있어야 해요)");
+    });
+}
+
+let pendingRestore = null; // 골라 둔 백업 파일, 저장할 때 적용
+
+function chooseBackup(file) {
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function () {
-    let c;
-    try {
-      c = JSON.parse(reader.result);
-    } catch (e) {
-      return alert("JSON 파일이 아니에요.");
-    }
-    if (!c || typeof c !== "object" || !c.name || !c.futureVision) {
-      return alert("형식이 맞지 않는 파일이에요.");
-    }
-    if (!confirm("현재 멤버의 내용을 이 파일로 바꿀까요?")) return;
-    c = cleanDeep(c);
-    for (const k of SKIP_KEYS) delete c[k];
-    // data.js 의 normalizeMember 로 빠진 항목을 기본값으로 채움
-    const m = data[currentId];
-    data[currentId] = normalizeMember(Object.assign({}, m, c), currentId);
-    markDirty();
-    renderAll();
-    alert("가져왔어요. 저장을 눌러야 반영돼요.");
-  };
-  reader.readAsText(file);
+  if (!confirm("저장하면 3명 전체의 내용과 사진·음악이 이 백업으로 바뀝니다. 계속할까요?")) return;
+  pendingRestore = file;
+  markDirty();
+  backupMsg("골라 둔 백업: " + file.name + " (저장을 눌러야 반영돼요)");
+}
+
+// 저장할 때 zip 을 서버로 보내 복구: content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
+function applyRestore() {
+  if (!pendingRestore) return;
+  const file = pendingRestore;
+  pendingRestore = null;
+  backupMsg("가져오는 중…");
+  return fetch("/api/restore", {
+    method: "POST",
+    headers: { "x-password": ownerPassword, "Content-Type": "application/zip" },
+    body: file
+  })
+    .then(readJSON)
+    .then(function (b) {
+      backupMsg("가져왔어요 (파일 " + b.files + "개). 화면을 새로고침해요.");
+      setTimeout(function () {
+        location.reload();
+      }, 1200);
+    })
+    .catch(function (e) {
+      backupMsg("가져오기 실패: " + e.message);
+      throw e;
+    });
+}
+
+$("exportAllBtn").addEventListener("click", downloadBackup);
+$("importAllFile").onchange = function () {
+  const f = this.files[0];
+  this.value = ""; // 같은 파일을 다시 골라도 동작하도록
+  chooseBackup(f);
 };
 
 // ---------- 7. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
 let resetFail = 0;
+let wipeFiles = false; // 초기화한 뒤 아직 저장 전
+
+// 초기화를 저장한 다음: 새 내용이 쓰지 않는 서버 사진·음악을 모두 삭제
+function wipeResetFiles() {
+  if (!wipeFiles) return;
+  const used = JSON.stringify(data);
+  return Promise.all(
+    ["1", "2", "3"].map(function (id) {
+      return listFiles(id).then(function (files) {
+        return Promise.all(
+          files
+            .filter(function (f) {
+              return !used.includes(f.name);
+            })
+            .map(function (f) {
+              return deleteFile(id, f.name);
+            })
+        );
+      });
+    })
+  ).then(function () {
+    wipeFiles = false;
+  });
+}
 
 function openResetModal() {
   // 버튼이 숨겨져 있어도 함수는 불릴 수 있으니 여기서 한 번 더 확인
@@ -237,11 +257,6 @@ function closeResetModal() {
   $("resetPw").value = "";
 }
 
-// 전체 초기화는 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
-function isLoginPassword(pw) {
-  return isMaster && pw === MASTER_PASSWORD;
-}
-
 // 13-2 onclick 프로퍼티: 취소 버튼 연결
 $("resetCancel1").onclick = closeResetModal;
 $("resetCancel2").onclick = closeResetModal;
@@ -254,7 +269,8 @@ $("resetNext").onclick = function () {
 // 13-2 onsubmit + preventDefault: 초기화 비밀번호 확인
 $("resetStep2").onsubmit = function (e) {
   e.preventDefault();
-  if (!isLoginPassword($("resetPw").value)) {
+  // 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
+  if (!isMaster || $("resetPw").value !== MASTER_PASSWORD) {
     resetFail++;
     $("resetPw").value = "";
     if (resetFail >= 3) {
@@ -268,6 +284,8 @@ $("resetStep2").onsubmit = function (e) {
   resetFail = 0;
   rememberPosts(); // 지금 있는 글은 초기화 대상
   data = resetData();
+  wipeFiles = true;
+  pendingRestore = null; // 초기화하면 골라 둔 백업은 취소
   closeResetModal();
   markDirty();
   renderAll();
@@ -290,4 +308,6 @@ function renderMore() {
   renderLetterEdit();
   // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
+  $("backupSec").classList.toggle("hidden", !isMaster); // 백업도 마스터만
 }
+

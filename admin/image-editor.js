@@ -79,9 +79,6 @@ function editorKeys(ev) {
 
 function editImage(file, opts) {
   return new Promise(function (resolve, reject) {
-    if (!/^image\//.test(file.type)) {
-      return reject(new Error("사진 파일을 골라 주세요."));
-    }
     if (file.size > 20 * 1024 * 1024) {
       return reject(new Error("20MB 이하의 사진을 골라 주세요."));
     }

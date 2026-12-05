@@ -1,6 +1,5 @@
 // MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
-// 글자 데이터는 server/data/mtmData.json 에, 파일은 uploads 폴더에 저장
-//
+// 글자 데이터는 server/data/content.json 에, 파일은 uploads 폴더에 저장
 
 const express = require("express");
 const http = require("http");
@@ -13,6 +12,7 @@ const config = require("./config");
 const { createMembers } = require("./members");
 const { createFileStore } = require("./file-store");
 const { createDataStore } = require("./data-store");
+const { createBackup } = require("./backup");
 
 // 10장 express() 앱 생성 + http 서버에 socket.io 연결
 const app = express();
@@ -21,6 +21,7 @@ const io = socketIO(server);
 const members = createMembers(config.ROOT);
 const store = createFileStore(config);
 const dataStore = createDataStore(config.DATA_DIR, config.MEMBERS);
+const backup = createBackup(config, dataStore, store);
 
 // multer(수업 외): 파일을 메모리에 받으면 file-store 가 검사해 저장
 const upload = multer({
@@ -32,7 +33,7 @@ const upload = multer({
 app.use(morgan("dev")); // 10장 morgan: 요청 로그
 
 // 10장 body-parser: JSON 본문을 req.body 로
-// 사진 10MB 를 base64 로 바꾸면 약 1.4배가 되므로 여유 있게 15mb
+// JSON 으로 보내는 사진은 편집 창에서 작게 자른 것이라 15mb 면 충분
 app.use(bodyParser.json({ limit: "15mb" }));
 
 // 서버 코드·설치 폴더·설정 파일은 공개하지 않음
@@ -61,8 +62,38 @@ app.get("/api/data/:id", function (req, res) {
   res.json(dataStore.member(req.params.id));
 });
 
+// "data:종류;base64,내용"
+const DATA_URL = /^data:([\w/+.-]+);base64,(.+)$/s;
+
+// 값 안의 "data:image/…;base64,…" 를 uploads 파일로 저장하고 "/uploads/N/이름" 으로 바꿈
+function externalize(value, member) {
+  if (typeof value === "string") {
+    const m = DATA_URL.exec(value);
+    if (!m) return value;
+    const r = store.save(member, m[1], Buffer.from(m[2], "base64"));
+    return r.file ? r.file.url : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(function (v) {
+      return externalize(v, member);
+    });
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    Object.keys(value).forEach(function (k) {
+      out[k] = externalize(value[k], member);
+    });
+    return out;
+  }
+  return value;
+}
+
 // 10장 PUT + req.body: 멤버 1명 통째로 저장
 app.put("/api/data/:id", function (req, res) {
+  // content.json 에는 경로만 남기도록, 글자 안에 섞인 data:… 사진·음악은 파일로 빼냄
+  if (config.MEMBERS.includes(req.params.id)) {
+    req.body = externalize(req.body, req.params.id);
+  }
   if (!dataStore.saveMember(req.params.id, req.body)) {
     return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
   }
@@ -126,7 +157,7 @@ function saveFile(res, member, password, mime, buffer) {
 //   { member, password, data: "data:image/jpeg;base64,..." }
 app.post("/api/files", function (req, res) {
   const b = req.body || {};
-  const match = /^data:([\w/+.-]+);base64,(.+)$/.exec(String(b.data || ""));
+  const match = DATA_URL.exec(String(b.data || ""));
   if (!match) return res.status(400).json({ error: "파일 내용이 없어요." });
   saveFile(
     res,
@@ -153,6 +184,38 @@ app.delete("/api/files/:member/:name", function (req, res) {
   });
   res.json({ deleted: req.params.name });
 });
+
+// 백업·복구는 마스터만: 헤더 x-password
+function masterOnly(req, res) {
+  const ok = members.checkMaster(req.get("x-password"));
+  if (!ok) res.status(403).json({ error: "백업은 마스터 비밀번호가 필요해요." });
+  return ok;
+}
+
+// [GET] 백업 zip: data/content.json(경로만) + uploads/…
+app.get("/api/backup", function (req, res) {
+  if (!masterOnly(req, res)) return;
+  res.type("zip").send(backup.build());
+});
+
+// [POST] 복구: 본문이 백업 zip. content.json 과 uploads 파일이 모두 있어야 함
+app.post(
+  "/api/restore",
+  express.raw({ type: "*/*", limit: "500mb" }),
+  function (req, res) {
+    if (!masterOnly(req, res)) return;
+    if (!Buffer.isBuffer(req.body) || !req.body.length) {
+      return res.status(400).json({ error: "백업 zip 파일을 보내 주세요." });
+    }
+    const r = backup.restore(req.body);
+    if (r.error) return res.status(400).json({ error: r.error });
+    config.MEMBERS.forEach(function (m) {
+      io.to("admin-" + m).emit("files:changed", { member: m });
+      io.to("talk-" + m).emit("guestbook:refresh", { member: m });
+    });
+    res.json(r);
+  }
+);
 
 // 10장 app.use: 없는 API 주소 → 404
 app.use("/api", function (req, res) {

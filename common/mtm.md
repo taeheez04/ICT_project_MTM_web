@@ -1,3 +1,5 @@
+> 초기 기획서이며 실제 구현은 [README](README.md) 참고.
+
 # 🎮 MTM (Member Team Introduction) 동적 웹페이지 기획 및 설계서
 
 > **2026학년도 2학기 ICT융합공학 기말 팀 과제**  

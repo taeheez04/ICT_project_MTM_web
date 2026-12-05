@@ -77,36 +77,6 @@ function adminUpload(file, edit) {
 const EDIT_AVATAR = { title: "프로필 사진 편집", size: 480 };
 const EDIT_FAV = { title: "좋아하는 것 사진 편집", size: 800 };
 
-// 기본문법 객체·배열: 파일이 쓰이는 곳 찾기
-// 이 주소를 지금 쓰고 있는 곳 (삭제할 때 같이 비우기 위해)
-// 예전 방식 전체 주소(http://localhost:5000/uploads/..)도 같은 파일로 봄
-function sameFile(a, b) {
-  return (
-    Boolean(a) &&
-    serverFileSrc(a) !== "" &&
-    serverFileSrc(a) === serverFileSrc(b)
-  );
-}
-function usagesOf(url) {
-  const m = data[currentId];
-  const out = [];
-  if (sameFile(m.avatar, url))
-    out.push({ obj: m, key: "avatar", label: "프로필" });
-  m.story.forEach(function (st) {
-    if (sameFile(st.img, url))
-      out.push({ obj: st, key: "img", label: st.stage });
-  });
-  ["food", "music", "hobby"].forEach(function (cat) {
-    m.favorites[cat].forEach(function (f) {
-      ["img", "audio"].forEach(function (key) {
-        if (sameFile(f[key], url))
-          out.push({ obj: f, key: key, label: f.title });
-      });
-    });
-  });
-  return out;
-}
-
 // 기본문법 조건·산술: 바이트를 KB/MB 로
 function sizeText(bytes) {
   return bytes > 1024 * 1024
@@ -147,28 +117,40 @@ const G_FOOD = 2;
 const G_MUSIC = 3;
 const G_UNUSED = 5;
 
-// 정렬: 묶음별(프로필 → 스토리 → 음식 → 음악 → 취미 → 안 쓰는 파일),
-// 묶음 안에서는 사진 먼저 그다음 음원, 각각 소개 페이지의 위 → 아래 순서.
-// 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음에 모음
-// 반환: [{ file, group }] (group 은 FILE_GROUPS 의 번호)
-function sortFiles(files) {
+// 기본문법 객체·배열: 사진·음악이 들어가는 모든 자리 (소개 페이지의 위 → 아래 순서)
+// 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음
+function fileSlots() {
   const m = data[currentId];
-  const order = [{ url: m.avatar, group: 0 }];
+  const out = [{ obj: m, key: "avatar", label: "프로필", group: 0 }];
   m.story.forEach(function (st) {
-    order.push({ url: st.img, group: 1 });
+    out.push({ obj: st, key: "img", label: st.stage, group: 1 });
   });
   ["food", "music", "hobby"].forEach(function (cat, n) {
     m.favorites[cat].forEach(function (f) {
-      order.push({ url: f.img, group: G_FOOD + n });
-      order.push({ url: f.audio, group: G_MUSIC });
+      out.push({ obj: f, key: "img", label: f.title, group: G_FOOD + n });
+      out.push({ obj: f, key: "audio", label: f.title, group: G_MUSIC });
     });
   });
+  return out;
+}
+
+// 이 주소를 지금 쓰고 있는 곳 (삭제할 때 같이 비우기 위해)
+function usagesOf(url) {
+  return fileSlots().filter(function (s) {
+    return s.obj[s.key] === url;
+  });
+}
+
+// 정렬: 묶음별, 묶음 안에서는 사진 먼저 그다음 음원, 각각 소개 페이지 순서
+// 반환: [{ file, group }] (group 은 FILE_GROUPS 의 번호)
+function sortFiles(files) {
+  const slots = fileSlots();
   return files
     .map(function (f) {
-      const i = order.findIndex(function (o) {
-        return sameFile(o.url, f.url);
+      const i = slots.findIndex(function (s) {
+        return s.obj[s.key] === f.url;
       });
-      return { file: f, group: i === -1 ? G_UNUSED : order[i].group, rank: i };
+      return { file: f, group: i === -1 ? G_UNUSED : slots[i].group, rank: i };
     })
     .sort(function (a, b) {
       return (
@@ -214,19 +196,7 @@ function drawFiles() {
 // 파일 1줄: 미리보기 + 정보 + 쓰는 곳 + 삭제
 function fileItem(f) {
   const li = document.createElement("li");
-  let preview;
-  if (f.kind === "audio") {
-    preview = document.createElement("audio");
-    preview.controls = true;
-    preview.preload = "none";
-    preview.className = "mini-audio";
-  } else {
-    preview = document.createElement("img");
-    preview.className = "thumb";
-    preview.alt = "";
-  }
-  preview.src = f.src;
-  li.appendChild(preview);
+  li.appendChild(previewEl(f.kind, f.url));
 
   const used = usagesOf(f.url);
   const info = document.createElement("span");

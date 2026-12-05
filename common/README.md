@@ -8,7 +8,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 
 | 무엇 | 어디에 저장 |
 | --- | --- |
-| 글자(소개·목표·편지·방명록 글) | 서버 `server/data/mtmData.json` (DB 없음, 기본값은 `common/data.js`) |
+| 글자(소개·목표·편지·방명록 글) | 서버 `server/data/content.json` (DB 없음, 기본값은 `common/data.js`) |
 | 사진·음악 파일 | 서버 `server/uploads/` (글자 데이터에는 주소만) |
 
 ## 폴더 구성
@@ -22,7 +22,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 | dashboard | 발표용 시스템 정보 + 파일 서버 상태 + 강의 기술 현황판 (dashboard.*, guard.js) |
 | common/assets | 공통 이미지 등 자료 |
 | common | 공통 파일(common.css, common.js, data.js, server.js), 폰트(fonts), jQuery(lib), 기획서(mtm.md), 이 README |
-| server | 파일 서버: 사진·음악 업로드 + 방명록 실시간 알림 (Express, socket.io) — `server/README.md` |
+| server | 웹 서버: 웹 제공 + 글자 저장 + 사진·음악 업로드 + 백업·복구 + 방명록 실시간 알림 (Express, socket.io) — `server/README.md` |
 
 관리자 임시 비밀번호: 멤버1 1111 / 멤버2 2222 / 멤버3 3333 / 마스터 0000
 
@@ -30,7 +30,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 
 ## 저장 방식 (DB 없음)
 
-`npm start` 후 **http://localhost:5000** 으로 열면, 저장한 내용이 서버(`server/data/mtmData.json`)에
+`npm start` 후 **http://localhost:5000** 으로 열면, 저장한 내용이 서버(`server/data/content.json`)에
 쌓여 접속한 모든 사람에게 같은 내용이 보입니다. 웹은 서버 주소(http://localhost:5000)로만 열어야 하며, 서버가 꺼져 있으면 연결되지 않습니다.
 
 ## 외부 자료 출처 (과제 안내 6. 유의사항)
