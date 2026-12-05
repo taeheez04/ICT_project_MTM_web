@@ -168,7 +168,7 @@ input[type="color"] {
   color: var(--text);
 }
 .rgb input {
-  width: 64px;
+  width: 75px;
 }
 .rgb.hex input {
   width: 92px;
