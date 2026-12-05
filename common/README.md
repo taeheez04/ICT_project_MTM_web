@@ -1,10 +1,6 @@
 # MTM 프로토타입
 
-`main/main.html` 을 브라우저로 열면 됩니다. 서버 설치 없이도 동작합니다.
-(최상위 `index.html` 을 열어도 main 으로 이동합니다)
-
-사진·음악 파일과 방명록 실시간 알림까지 쓰려면 파일 서버를 켜고
-**http://localhost:5000** 으로 접속합니다. (`server/README.md` 참고)
+서버를 켜고 **http://localhost:5000** 으로 접속합니다. (`server/README.md` 참고)
 
 ```bash
 npm install && npm start     # 프로젝트 맨 위 폴더에서
@@ -12,7 +8,7 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 
 | 무엇 | 어디에 저장 |
 | --- | --- |
-| 글자(소개·목표·편지·방명록 글) | 서버 `server/data/mtmData.json` (DB 없음, 기본값은 `common/data.js`) |
+| 글자(소개·목표·편지·방명록 글) | 서버 `server/data/content.json` (DB 없음, 기본값은 `common/data.js`) |
 | 사진·음악 파일 | 서버 `server/uploads/` (글자 데이터에는 주소만) |
 
 ## 폴더 구성
@@ -30,12 +26,11 @@ npm install && npm start     # 프로젝트 맨 위 폴더에서
 
 관리자 임시 비밀번호: 멤버1 1111 / 멤버2 2222 / 멤버3 3333 / 마스터 0000
 
-데이터는 `common/data.js` 초기값 → 브라우저 localStorage 에 저장됩니다.
 디자인(피그마): https://www.figma.com/design/2af5xZDESxHiZty2qZBW3R
 
 ## 저장 방식 (DB 없음)
 
-`npm start` 후 **http://localhost:5000** 으로 열면, 저장한 내용이 서버(`server/data/mtmData.json`)에
+`npm start` 후 **http://localhost:5000** 으로 열면, 저장한 내용이 서버(`server/data/content.json`)에
 쌓여 접속한 모든 사람에게 같은 내용이 보입니다. 웹은 서버 주소(http://localhost:5000)로만 열어야 하며, 서버가 꺼져 있으면 연결되지 않습니다.
 
 ## 외부 자료 출처 (과제 안내 6. 유의사항)

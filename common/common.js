@@ -1,14 +1,12 @@
 // ===== 공통: URL 파라미터, 헤더/푸터, 네비게이션 =====
 
-// [수업확장] 13-3 location.search + URLSearchParams(수업 외): ?id= 읽기
-// [BOM] location.search 로 ?id= 파싱
+// 13-3 location.search: ?id= 읽기
 function getMemberId() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
   return ["1", "2", "3"].includes(id) ? id : "1";
 }
 
-// [수업외] 정규식 replace(수업 외): 특수문자 치환으로 XSS 방지
 // XSS 방지용 이스케이프
 function escapeHTML(str) {
   return String(str)
@@ -19,7 +17,6 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-// jQuery자료 new Date(): 작성 시각 문자열 만들기
 // 지금 시각 "YYYY-MM-DD HH:MM" (방명록 글·답글 작성 시각)
 function nowString() {
   const d = new Date();
@@ -39,8 +36,7 @@ function nowString() {
   );
 }
 
-// 13-1 innerHTML + 13-2 click + 13-3 location.href: 상단 메뉴
-// 상단 GNB 렌더링 (current: 현재 메뉴 이름)
+// 13-1 innerHTML: 상단 메뉴 (current: 현재 메뉴)
 function renderHeader(member, current) {
   const id = member.id;
   const menus = [
@@ -63,20 +59,14 @@ function renderHeader(member, current) {
   header.className = "gnb";
   header.innerHTML =
     '<div class="gnb-inner">' +
-    '<span class="logo" id="gnbLogo" title="멤버 선택으로 돌아가기">▲ MTM · ' +
+    '<a class="logo" href="../main/main.html?skip=1" title="멤버 선택으로 돌아가기">▲ MTM · ' +
     escapeHTML(member.name) +
-    "</span>" +
+    "</a>" +
     links +
     "</div>";
-
-  // [BOM] location.href: 왼쪽 위 로고 클릭 시 멤버 선택 화면으로 이동 (홈 버튼)
-  document.getElementById("gnbLogo").addEventListener("click", function () {
-    window.location.href = "../main/main.html?skip=1";
-  });
 }
 
-// 13-2 click/dblclick + 13-3 window.open: 하단 영역
-// 하단 푸터 렌더링
+// 13-2 click·dblclick + 13-3 window.open: 푸터
 function renderFooter(member) {
   const c = member.contact;
   const footer = document.getElementById("footer");
@@ -98,7 +88,7 @@ function renderFooter(member) {
     '">Instagram</button>' +
     "</div>";
 
-  // [BOM] window.open() 으로 외부 링크 새 창 열기
+  // 외부 링크는 새 창으로
   const linkBtns = footer.getElementsByClassName("link");
   for (const btn of linkBtns) {
     btn.addEventListener("click", function () {
@@ -114,7 +104,6 @@ function renderFooter(member) {
     });
 }
 
-// [수업확장] 13-1·13-2 초기화 + CSS 변수·localStorage(수업 외)
 // 서브 페이지 공통 초기화
 function initPage(current) {
   const data = loadData();
@@ -127,7 +116,6 @@ function initPage(current) {
   return { data: data, member: member };
 }
 
-// [수업외] 정규식(수업 외): 허용된 사진·음악 주소인지 검사
 // data:image 중 jpeg·png·webp·gif 형식(base64)만 이미지로 인정
 function safeImageSrc(src) {
   return typeof src === "string" &&
@@ -137,7 +125,7 @@ function safeImageSrc(src) {
 }
 
 // 파일 서버에 올린 파일 주소 → 지금 화면에서 열 수 있는 주소
-// 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장 (웹은 서버 주소로 열리므로 경로 그대로 쓰면 됨).
+// 데이터에는 "/uploads/1/a.jpg" 처럼 경로만 저장.
 // 예전에 저장된 "http://localhost:5000/uploads/..." 도 경로로 바꿔서 처리
 function serverFileSrc(src) {
   if (typeof src !== "string") return "";
@@ -154,7 +142,8 @@ function serverFileSrc(src) {
 // 음악 주소: 서버 파일, http(s) 또는 폴더 안 경로(.mp3 등)만 허용
 function audioSrc(src) {
   if (typeof src !== "string") return "";
-  if (serverFileSrc(src)) return serverFileSrc(src);
+  const up = serverFileSrc(src);
+  if (up) return up;
   if (/^https?:\/\//.test(src)) return src;
   if (/^(\.\.?\/)*[\w\-./]+\.(mp3|m4a|wav|ogg)$/i.test(src)) return src;
   return "";
@@ -166,7 +155,8 @@ function audioSrc(src) {
 function imageSrc(src) {
   if (safeImageSrc(src)) return src;
   if (typeof src !== "string") return "";
-  if (serverFileSrc(src)) return serverFileSrc(src); // 파일 서버
+  const up = serverFileSrc(src);
+  if (up) return up; // 파일 서버
   if (/^https?:\/\//.test(src)) return src;
   if (/^(\.\.?\/)*[\w\-./]+\.(png|jpe?g|gif|webp|svg)$/i.test(src)) return src;
   return "";

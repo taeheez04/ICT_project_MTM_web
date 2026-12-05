@@ -32,7 +32,7 @@ select {
   text-decoration: none;
   font-size: 0.85rem;
 }
-/* 간격: 페이지 묶음 사이는 크게(112px), 묶음 안 칸 사이는 작게(56px) */
+
 .admin-page {
   margin-top: 112px;
 }
@@ -58,7 +58,7 @@ select {
 }
 .admin-sec h3 {
   color: var(--member);
-  font-size: 1.4rem; /* 칸 제목 > 음식·음악·취미(1.2) > 버튼(1) */
+  font-size: 1.4rem;
   margin-bottom: 10px;
 }
 .row {
@@ -236,9 +236,6 @@ textarea {
   flex: 1;
   min-width: 160px;
 }
-.goal-add {
-  align-items: center;
-}
 
 /* ----- 달력 ----- */
 .dp {
@@ -387,9 +384,6 @@ textarea:focus-visible {
   padding: 16px;
   z-index: 100;
 }
-.modal-back.hidden {
-  display: none;
-}
 .reset-box {
   width: min(420px, 100%);
   padding: 24px;
@@ -414,10 +408,6 @@ textarea:focus-visible {
 }
 
 /* 파일 서버 · 글 수락 */
-.file-list .file-item {
-  align-items: center;
-  gap: 8px;
-}
 /* 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
 .admin-list li.file-group {
   margin-top: 40px;
@@ -451,9 +441,6 @@ textarea:focus-visible {
   gap: 12px;
   align-items: center;
 }
-.live-banner.hidden {
-  display: none;
-}
 .admin-list li.pending {
   border-left: 4px solid var(--member);
   padding-left: 8px;
@@ -467,7 +454,7 @@ textarea:focus-visible {
   font-size: 0.85rem;
 }
 
-/* 서버가 닫혔거나 주인이 아니면 누를 수 없는 버튼으로 보이게 */
+/* 올리는 중인 버튼 */
 .upload-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;

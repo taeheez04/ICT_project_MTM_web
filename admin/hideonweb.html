@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
@@ -49,7 +49,6 @@
                 class="hidden"
               />
               <div class="row">
-                <!-- upload-btn: 사진 올리기 버튼 (admin-files.js) -->
                 <button
                   class="pixel-btn upload-btn"
                   id="avatarPick"
@@ -109,9 +108,7 @@
         <h2 class="page-title">INTRODUCE · 소개</h2>
         <section class="pixel-box admin-sec">
           <h3>Story · 생애 타임라인</h3>
-          <p class="muted small sec-desc">
-            ▲ ▼ 로 순서를 바꿀 수 있어요.
-          </p>
+          <p class="muted small sec-desc">▲ ▼ 로 순서를 바꿀 수 있어요.</p>
           <div id="storyEdit" class="edit-list"></div>
           <button class="pixel-btn" id="storyAdd" type="button">
             + 단계 추가
@@ -139,9 +136,9 @@
       <div class="admin-page">
         <h2 class="page-title">FUTURE · 미래</h2>
         <section class="pixel-box admin-sec">
-          <h3>Future Quest · 목표 체크리스트</h3>
+          <h3>Future Quest · 목표 리스트</h3>
           <ul id="goalAdminList" class="admin-list"></ul>
-          <div class="row goal-add">
+          <div class="row">
             <select id="goalTerm">
               <option>단기</option>
               <option>중기</option>
@@ -196,7 +193,7 @@
           <h3>내 파일 · 사진 / 음악</h3>
           <p class="muted small sec-desc">여기서 파일들을 삭제할 수 있어요.</p>
           <p class="muted small" id="fileNote"></p>
-          <ul id="fileList" class="admin-list file-list"></ul>
+          <ul id="fileList" class="admin-list"></ul>
         </section>
 
         <!-- 백업: 글자는 data/content.json, 사진·음악은 uploads/ 로 묶은 zip -->
@@ -252,11 +249,12 @@
         <div id="resetStep1">
           <h2 class="danger-title">⚠ 위험: 데이터 초기화</h2>
           <p>
-            되돌릴 수 없어요. 저장하면 아래 내용이 모두 처음 값으로
-            돌아가요.
+            되돌릴 수 없어요. 저장하면 아래 내용이 모두 처음 값으로 돌아가요.
           </p>
           <ul class="reset-list">
-            <li>3명 전원의 소개·사진·좋아하는 것·Personal 특징·미래 편지·목표</li>
+            <li>
+              3명 전원의 소개·사진·좋아하는 것·Personal 특징·미래 편지·목표
+            </li>
             <li>소통란 방명록과 답글 전체</li>
           </ul>
           <p class="muted small">

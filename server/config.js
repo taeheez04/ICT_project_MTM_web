@@ -1,12 +1,11 @@
-// 기본문법 객체 + module.exports: 서버 설정 모음
-// 파일 서버 설정 (숫자·경로를 한곳에 모아 두어 바꾸기 쉽게)
+// 서버 설정 모음
 const path = require("path");
 
 module.exports = {
-  PORT: 5000, // 수업 socket.io 실습과 같은 포트
+  PORT: 5000,
   ROOT: path.join(__dirname, ".."), // 웹 전체(main, introduce …)를 같이 제공
   UPLOAD_DIR: path.join(__dirname, "uploads"), // 올린 파일 저장 폴더
-  DATA_DIR: path.join(__dirname, "data"), // 글자 데이터(mtmData.json) 폴더
+  DATA_DIR: path.join(__dirname, "data"), // 글자 데이터(content.json) 폴더
   MAX_MB: 10, // 파일 1개 최대 크기
   MEMBERS: ["1", "2", "3"],
   // 받을 수 있는 파일 종류 → 저장할 확장자

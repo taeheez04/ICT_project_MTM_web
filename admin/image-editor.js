@@ -11,7 +11,7 @@ function baseScale(e) {
   return EDIT_W / Math.min(e.src.width, e.src.height);
 }
 
-// 기본문법 Math.min/max: 빈 곳이 보이지 않게 위치 제한
+// 사진이 틀 밖으로 나가 빈 곳이 보이지 않게 위치 제한
 function clampOffset(e) {
   const scale = baseScale(e);
   e.x = Math.min(0, Math.max(EDIT_W - e.src.width * scale, e.x));
@@ -38,7 +38,6 @@ function drawEditor() {
   ctx.drawImage(e.src, e.x, e.y, e.src.width * scale, e.src.height * scale);
   // 3분할 안내선
   ctx.strokeStyle = "rgba(255,255,255,0.35)";
-  ctx.lineWidth = 1;
   for (let i = 1; i < 3; i++) {
     const p = (EDIT_W * i) / 3;
     ctx.beginPath();
@@ -65,7 +64,7 @@ function closeEditor(result) {
   document.getElementById("imgEditor").classList.add("hidden");
   document.removeEventListener("keydown", editorKeys);
   if (result) e.resolve(result);
-  else e.reject({ cancel: true, message: "취소" });
+  else e.reject({ cancel: true });
 }
 
 // 13-2 keydown + e.key: Esc 취소, Enter 적용
@@ -142,9 +141,9 @@ function editImage(file, opts) {
   document.getElementById("edCancel").onclick = function () {
     closeEditor(null);
   };
-  // 13-2 click + e.target: 바깥 클릭하면 취소
+  // 13-2 click + e.target: 바깥 어두운 곳을 클릭하면 취소
   document.getElementById("imgEditor").addEventListener("click", function (ev) {
-    if (ev.target === this) closeEditor(null); // 바깥 어두운 곳 클릭 = 취소
+    if (ev.target === this) closeEditor(null);
   });
 
   // 적용: 보이는 틀대로 잘라 JPEG 로

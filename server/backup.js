@@ -126,7 +126,7 @@ function collectPaths(value, found) {
   return found;
 }
 
-// 멤버 내보내기에서 빼는 항목 (방명록·비밀번호·id), 관리자 화면의 SKIP_KEYS 와 같음
+// 멤버 내보내기에서 빼는 항목 (방명록·비밀번호·id)
 const MEMBER_SKIP = ["id", "password", "guestbook"];
 
 function createBackup(config, dataStore, fileStore) {
