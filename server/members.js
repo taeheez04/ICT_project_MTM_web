@@ -40,11 +40,6 @@ function createMembers(root) {
         m.password === pw || (Boolean(loaded.master) && loaded.master === pw)
       );
     },
-    // 그 멤버 본인 비밀번호만 확인 (마스터 비밀번호는 통과 못 함, 백업·복구용)
-    checkSelf: function (id, password) {
-      const m = members[id];
-      return Boolean(m && password) && m.password === String(password);
-    },
     // 마스터 비밀번호만 확인 (백업·복구용)
     checkMaster: function (password) {
       return Boolean(loaded.master) && loaded.master === String(password || "");

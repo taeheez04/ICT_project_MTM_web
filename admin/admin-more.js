@@ -161,19 +161,17 @@ function mergeNewPosts() {
 }
 
 // ---------- 6. 백업 내보내기 / 가져오기 ----------
-// 서버가 zip 1개로 묶어 줌: data/content.json(글자, 사진·음악은 경로만) + uploads/(파일)
-// 내보내기: 방명록·비밀번호·id 는 빼고 '내가 쓴 내용'만. 가져오기: JSON 과 uploads 가 둘 다 있어야 복구.
-// 본인 비밀번호로 들어가면 내 내용만, 마스터로 들어가면 전체 3명(방명록 포함).
+// 마스터(0000) 전용. 서버가 zip 1개로 묶어 줌: data/content.json(글자, 사진·음악은 경로만) + uploads/(파일)
+// 3명 전체(방명록 포함, 비밀번호 제외). 가져오기: JSON 과 uploads 가 둘 다 있어야 복구.
 
 function backupMsg(text) {
   $("srvBackupMsg").textContent = text;
 }
 
 // fetch + Blob 다운로드(수업 외): 서버가 만든 백업 zip 저장
-function downloadBackup(member) {
+function downloadBackup() {
   backupMsg("백업 만드는 중…");
-  const q = member ? "?member=" + member : "";
-  fetch("/api/backup" + q, { headers: { "x-password": ownerPassword } })
+  fetch("/api/backup", { headers: { "x-password": ownerPassword } })
     .then(function (res) {
       if (!res.ok) {
         return res.json().then(function (b) {
@@ -200,15 +198,12 @@ function downloadBackup(member) {
     });
 }
 
-let pendingRestore = null; // 골라 둔 백업 { file, member }, 저장할 때 적용
+let pendingRestore = null; // 골라 둔 백업 파일, 저장할 때 적용
 
-function chooseBackup(file, member) {
+function chooseBackup(file) {
   if (!file) return;
-  const msg = member
-    ? "저장하면 현재 멤버의 내용과 사진·음악이 이 백업으로 바뀝니다. (방명록은 유지) 계속할까요?"
-    : "저장하면 3명 전체의 내용과 사진·음악이 이 백업으로 바뀝니다. 계속할까요?";
-  if (!confirm(msg)) return;
-  pendingRestore = { file: file, member: member };
+  if (!confirm("저장하면 3명 전체의 내용과 사진·음악이 이 백업으로 바뀝니다. 계속할까요?")) return;
+  pendingRestore = file;
   markDirty();
   backupMsg("골라 둔 백업: " + file.name + " (저장을 눌러야 반영돼요)");
 }
@@ -216,11 +211,10 @@ function chooseBackup(file, member) {
 // 저장할 때 zip 을 서버로 보내 복구: content.json 과 uploads 파일이 모두 있어야 서버가 받아 줌
 function applyRestore() {
   if (!pendingRestore) return;
-  const file = pendingRestore.file;
-  const member = pendingRestore.member;
+  const file = pendingRestore;
   pendingRestore = null;
   backupMsg("가져오는 중…");
-  return fetch("/api/restore" + (member ? "?member=" + member : ""), {
+  return fetch("/api/restore", {
     method: "POST",
     headers: { "x-password": ownerPassword, "Content-Type": "application/zip" },
     body: file
@@ -243,21 +237,11 @@ function applyRestore() {
     });
 }
 
-$("exportBtn").addEventListener("click", function () {
-  downloadBackup(currentId);
-});
-$("exportAllBtn").addEventListener("click", function () {
-  downloadBackup("");
-});
-$("importFile").onchange = function () {
-  const f = this.files[0];
-  this.value = ""; // 같은 파일을 다시 골라도 동작하도록
-  chooseBackup(f, currentId);
-};
+$("exportAllBtn").addEventListener("click", downloadBackup);
 $("importAllFile").onchange = function () {
   const f = this.files[0];
-  this.value = "";
-  chooseBackup(f, "");
+  this.value = ""; // 같은 파일을 다시 골라도 동작하도록
+  chooseBackup(f);
 };
 
 // ---------- 7. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
@@ -358,8 +342,6 @@ function renderMore() {
   renderLetterEdit();
   // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
-  // 본인 비밀번호: 내 내용만 / 마스터: 전체 3명 (서버도 같은 규칙으로 검사)
-  $("backupMemberRow").classList.toggle("hidden", isMaster);
-  $("backupAllRow").classList.toggle("hidden", !isMaster);
+  $("backupSec").classList.toggle("hidden", !isMaster); // 백업도 마스터만
 }
 

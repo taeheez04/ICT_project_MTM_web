@@ -183,39 +183,22 @@ app.delete("/api/files/:member/:name", function (req, res) {
   res.json({ deleted: req.params.name });
 });
 
-// 백업·복구: 헤더 x-password
-// ?member=1 → 그 멤버 1명(본인 비밀번호만), member 생략 → 전체 3명(마스터만)
-function backupAuth(req, res) {
-  const member = req.query.member ? String(req.query.member) : "";
-  const pw = req.get("x-password");
-  if (member && !config.MEMBERS.includes(member)) {
-    res.status(400).json({ error: "member=1~3 이어야 해요." });
-    return null;
-  }
-  // 멤버 번호가 있으면 그 멤버 본인만, 없으면(전체 3명) 마스터만
-  const ok = member ? members.checkSelf(member, pw) : members.checkMaster(pw);
-  if (!ok) {
-    res.status(403).json({
-      error: member
-        ? "이 멤버 본인 비밀번호만 쓸 수 있어요. (마스터는 전체 백업을 쓰세요)"
-        : "전체 백업은 마스터 비밀번호가 필요해요."
-    });
-    return null;
-  }
-  return { member: member };
+// 백업·복구는 마스터만: 헤더 x-password
+function masterOnly(req, res) {
+  const ok = members.checkMaster(req.get("x-password"));
+  if (!ok) res.status(403).json({ error: "백업은 마스터 비밀번호가 필요해요." });
+  return ok;
 }
 
 // [GET] 백업 zip: data/content.json(경로만) + uploads/…
 app.get("/api/backup", function (req, res) {
-  const a = backupAuth(req, res);
-  if (!a) return;
-  const stamp = new Date().toISOString().slice(0, 10);
-  const name = "mtm-" + (a.member ? "member" + a.member : "all") + "-" + stamp + ".zip";
+  if (!masterOnly(req, res)) return;
+  const name = "mtm-all-" + new Date().toISOString().slice(0, 10) + ".zip";
   res.set({
     "Content-Type": "application/zip",
     "Content-Disposition": 'attachment; filename="' + name + '"'
   });
-  res.send(backup.build(a.member));
+  res.send(backup.build());
 });
 
 // [POST] 복구: 본문이 백업 zip. content.json 과 uploads 파일이 모두 있어야 함
@@ -223,12 +206,11 @@ app.post(
   "/api/restore",
   express.raw({ type: "*/*", limit: "500mb" }),
   function (req, res) {
-    const a = backupAuth(req, res);
-    if (!a) return;
+    if (!masterOnly(req, res)) return;
     if (!Buffer.isBuffer(req.body) || !req.body.length) {
       return res.status(400).json({ error: "백업 zip 파일을 보내 주세요." });
     }
-    const r = backup.restore(req.body, a.member);
+    const r = backup.restore(req.body);
     if (r.error) return res.status(400).json({ error: r.error });
     config.MEMBERS.forEach(function (m) {
       io.to("admin-" + m).emit("files:changed", { member: m });

@@ -72,8 +72,7 @@ select {
   min-width: 160px;
 }
 /* 백업: 내보내기는 왼쪽 끝, 가져오기는 오른쪽 끝 (가운데 기준 대칭) */
-#backupMemberRow,
-#backupAllRow {
+#backupRow {
   justify-content: space-between;
 }
 .admin-list {

@@ -120,41 +120,23 @@ function collectPaths(value, found) {
     });
   } else if (value && typeof value === "object") {
     Object.keys(value).forEach(function (k) {
-      collectPaths(value[k], found);
+      if (k !== "guestbook") collectPaths(value[k], found); // 방문자 글은 경로로 보지 않음
     });
   }
   return found;
 }
 
-// 멤버 내보내기에서 빼는 항목 (방명록·비밀번호·id)
-const MEMBER_SKIP = ["id", "password", "guestbook"];
-
 function createBackup(config, dataStore, fileStore) {
-  // 백업 만들기: content.json + 그 JSON 이 가리키는 파일
-  // member 가 있으면 그 멤버 1명(방명록 제외), 없으면 전체(방명록 포함)
-  function build(member) {
-    const all = dataStore.all() || {};
-    let content = all;
-    if (member) {
-      const m = Object.assign({}, all[member] || {});
-      MEMBER_SKIP.forEach(function (k) {
-        delete m[k];
-      });
-      content = {};
-      content[member] = m;
-    }
+  // 백업 만들기: 3명 전체의 content.json(방명록 포함) + uploads 폴더의 파일 전부
+  function build() {
     const entries = [
       {
         name: "data/content.json",
-        data: Buffer.from(JSON.stringify(content, null, 2), "utf8")
+        data: Buffer.from(JSON.stringify(dataStore.all() || {}, null, 2), "utf8")
       }
     ];
-    const ids = member ? [member] : config.MEMBERS;
-    const refs = collectPaths(content, new Set());
-    ids.forEach(function (m) {
+    config.MEMBERS.forEach(function (m) {
       fileStore.list(m).forEach(function (f) {
-        // 전체 백업은 폴더의 파일 전부, 멤버 백업은 JSON 이 가리키는 파일만
-        if (member && !refs.has(f.url)) return;
         entries.push({
           name: "uploads/" + m + "/" + f.name,
           data: fs.readFileSync(path.join(config.UPLOAD_DIR, m, f.name))
@@ -165,8 +147,7 @@ function createBackup(config, dataStore, fileStore) {
   }
 
   // 복구: 검사를 모두 통과해야만 서버 파일을 바꿈. 실패하면 { error }
-  // member 가 있으면 그 멤버 1명만 허용 (전체 백업 zip 은 거절)
-  function restore(zipBuf, member) {
+  function restore(zipBuf) {
     let files;
     try {
       files = readZip(zipBuf, 500 * 1024 * 1024);
@@ -187,9 +168,6 @@ function createBackup(config, dataStore, fileStore) {
     const keys = Object.keys(content);
     if (!keys.length || keys.some((k) => !config.MEMBERS.includes(k))) {
       return { error: "content.json 의 멤버 번호가 올바르지 않아요." };
-    }
-    if (member && (keys.length !== 1 || keys[0] !== member)) {
-      return { error: "이 멤버의 백업 파일이 아니에요. (멤버 " + member + " 만 가능)" };
     }
     // 업로드 파일 모으기 (안전한 이름만)
     const uploads = new Map();
@@ -237,7 +215,7 @@ function createBackup(config, dataStore, fileStore) {
       }
     });
     fs.rmSync(tmp, { recursive: true, force: true });
-    // 글자: 백업에 없는 항목(방명록 등)은 현재 값을 유지
+    // 글자: 백업에 없는 항목은 현재 값을 유지
     const next = Object.assign({}, dataStore.all() || {});
     keys.forEach(function (m) {
       const merged = Object.assign({}, next[m] || {}, content[m]);

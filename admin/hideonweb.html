@@ -197,28 +197,14 @@
         </section>
 
         <!-- 백업: 글자는 data/content.json, 사진·음악은 uploads/ 로 묶은 zip -->
-        <section class="pixel-box admin-sec">
+        <section class="pixel-box admin-sec hidden" id="backupSec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
-            글자는
+            글자와 파일 경로는
             <code>data/content.json</code>, 사진·음악은
-            <code>uploads/</code> 폴더에 담겨요. JSON 에는 파일 경로만 들어
-            있어요. 방명록·비밀번호는 빼요.
+            <code>uploads/</code> 폴더에 담겨요. ⚠ 비밀번호 내용은 빠져요 ⚠
           </p>
-          <div class="row" id="backupMemberRow">
-            <button class="pixel-btn" id="exportBtn" type="button">
-              내보내기 (.zip)
-            </button>
-            <label class="small"
-              >가져오기 (.zip)
-              <input
-                type="file"
-                id="importFile"
-                accept=".zip,application/zip"
-              />
-            </label>
-          </div>
-          <div class="row hidden" id="backupAllRow">
+          <div class="row" id="backupRow">
             <button class="pixel-btn" id="exportAllBtn" type="button">
               전체 내보내기 (.zip)
             </button>
