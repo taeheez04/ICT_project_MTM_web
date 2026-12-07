@@ -61,7 +61,7 @@ $("loginForm").onsubmit = function (e) {
   $("panel").classList.remove("hidden");
   panelOpen = true;
   $("modeNote").textContent = "저장하면 모든 방문자에게 반영돼요.";
-  // 마스터(0000)만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
+  // 마스터만 대시보드 링크를 봄. 대시보드 페이지는 이 표시를 확인
   // (sessionStorage: 이 탭을 닫으면 사라짐, 비밀번호는 저장하지 않음)
   $("dashLink").classList.toggle("hidden", !isMaster);
   try {
