@@ -65,35 +65,8 @@ app.get("/api/data/:id", function (req, res) {
 // "data:종류;base64,내용"
 const DATA_URL = /^data:([\w/+.-]+);base64,(.+)$/s;
 
-// 값 안의 "data:image/…;base64,…" 를 uploads 파일로 저장하고 "/uploads/N/이름" 으로 바꿈
-function externalize(value, member) {
-  if (typeof value === "string") {
-    const m = DATA_URL.exec(value);
-    if (!m) return value;
-    const r = store.save(member, m[1], Buffer.from(m[2], "base64"));
-    return r.file ? r.file.url : value;
-  }
-  if (Array.isArray(value)) {
-    return value.map(function (v) {
-      return externalize(v, member);
-    });
-  }
-  if (value && typeof value === "object") {
-    const out = {};
-    Object.keys(value).forEach(function (k) {
-      out[k] = externalize(value[k], member);
-    });
-    return out;
-  }
-  return value;
-}
-
 // 10장 PUT + req.body: 멤버 1명 통째로 저장
 app.put("/api/data/:id", function (req, res) {
-  // content.json 에는 경로만 남기도록, 글자 안에 섞인 data:… 사진·음악은 파일로 빼냄
-  if (config.MEMBERS.includes(req.params.id)) {
-    req.body = externalize(req.body, req.params.id);
-  }
   if (!dataStore.saveMember(req.params.id, req.body)) {
     return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
   }

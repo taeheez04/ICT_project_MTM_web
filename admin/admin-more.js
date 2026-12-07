@@ -137,10 +137,7 @@ function mergeNewPosts() {
         data[id].guestbook.push(...fresh); // 배열은 그대로 (화면의 삭제 버튼이 들고 있음)
         count += fresh.length;
       });
-      if (count) {
-        renderComments();
-        $("liveBanner").classList.add("hidden");
-      }
+      if (count) renderComments();
       return count;
     });
 }

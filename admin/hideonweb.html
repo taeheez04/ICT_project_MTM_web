@@ -160,13 +160,6 @@
           <p class="muted small sec-desc">
             방문자가 쓴 글은 '수락'해야 소통란에 보여요. (수락 후 저장)
           </p>
-          <!-- socket.io 실시간 알림: 새 글이 들어오면 표시 -->
-          <div class="live-banner hidden" id="liveBanner">
-            🔔 새 글이 도착했어요.
-            <button class="pixel-btn" id="liveLoad" type="button">
-              불러오기
-            </button>
-          </div>
           <ul id="commentAdminList" class="admin-list"></ul>
         </section>
       </div>
@@ -295,7 +288,7 @@
     <script src="../common/server.js"></script>
     <script src="image-editor.js"></script>
     <script src="admin.js"></script>
-    <!-- 파일 서버(업로드·목록·삭제) + 새 글 실시간 알림 -->
+    <!-- 파일 서버(업로드·목록·삭제) + 실시간 갱신 -->
     <script src="admin-files.js"></script>
     <!-- 관리자 추가 기능 (잠금·기본 정보·미래 편지·초기화 확인) -->
     <script src="admin-more.js"></script>

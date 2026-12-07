@@ -371,14 +371,6 @@ textarea:focus-visible {
   height: 28px;
   max-width: 220px;
 }
-.live-banner {
-  border: 3px dashed var(--member);
-  padding: 8px 12px;
-  margin: 8px 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
 .admin-list li.pending {
   border-left: 4px solid var(--member);
   padding-left: 8px;

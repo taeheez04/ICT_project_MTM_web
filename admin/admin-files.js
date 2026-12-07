@@ -1,7 +1,7 @@
-// ===== 관리자: 파일 서버 + 새 글 실시간 알림 =====
+// ===== 관리자: 파일 서버 + 실시간 갱신 =====
 // - 사진·음악 업로드는 페이지 주인 계정과 마스터(0000)
 // - 파일은 server/uploads 에, 데이터에는 주소만 저장
-// - socket.io: 새 글 알림 받기 / 저장 후 소통란 화면에 갱신 알리기
+// - socket.io: 파일 목록 갱신 / 저장 후 소통란 화면에 갱신 알리기
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
 let adminSocket = null;
@@ -257,7 +257,6 @@ function joinAdminRoom() {
   const room = "admin-" + currentId;
   if (room === joinedRoom) return;
   joinedRoom = room;
-  $("liveBanner").classList.add("hidden");
   if (adminSocket) {
     adminSocket.emit("join", { room: room });
     return;
@@ -268,34 +267,12 @@ function joinAdminRoom() {
     adminConnecting = false;
     adminSocket = s;
     if (joinedRoom !== room) s.emit("join", { room: joinedRoom });
-    // 서버 emit("guestbook:pending") → 여기 on: 새 글 도착 표시
-    s.on("guestbook:pending", function (d) {
-      if (String(d.member) === String(currentId)) {
-        $("liveBanner").classList.remove("hidden");
-      }
-    });
     // 다른 창에서 파일을 올리거나 지우면 목록 갱신
     s.on("files:changed", function (d) {
       if (String(d.member) === String(currentId)) renderFiles();
     });
   });
 }
-
-// "불러오기": 서버에서 방명록만 새로 받아 작업본에 넣기
-$("liveLoad").addEventListener("click", function () {
-  if (dirty && !confirm("저장하지 않은 방명록 변경은 사라져요. 불러올까요?")) {
-    return;
-  }
-  syncMember(currentId)
-    .then(function (fresh) {
-      data[currentId].guestbook = fresh.guestbook;
-      $("liveBanner").classList.add("hidden");
-      renderComments();
-    })
-    .catch(function (err) {
-      alert("불러오지 못했어요: " + err.message);
-    });
-});
 
 // 저장이 끝나면 소통란 화면들에 "다시 불러와" 알림 (admin.js 에서 호출)
 // (마스터는 여러 멤버를 한 번에 저장할 수 있어 3명 모두에게 알림)

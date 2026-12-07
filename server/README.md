@@ -54,7 +54,7 @@ npm start        # → http://localhost:5000
 | DELETE | `/api/files/:member/:name` | 삭제 (요청에 따라 비밀번호 검사 없음) | `req.params` |
 | GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |
 | PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
-| POST | `/api/data/:id/guestbook` | 방명록 글 하나 추가(수락 대기) + 주인 관리자 화면에 "새 글" 알림 | `req.body` |
+| POST | `/api/data/:id/guestbook` | 방명록 글 하나 추가(수락 대기) + 대시보드에 알림 | `req.body` |
 | GET | `/uploads/1/...` | 파일 자체 | express.static |
 | GET | `/api/backup` | 3명 전체 백업 zip (`data/content.json` + `uploads/…`). 마스터만, 헤더 `x-password` | `req.get` |
 | POST | `/api/restore` | 복구: 본문이 백업 zip. JSON 과 uploads 파일이 둘 다 있어야 함. 마스터만 | express.raw |
@@ -68,8 +68,7 @@ npm start        # → http://localhost:5000
 
 ## 백업·복구
 
-- 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다
-  (글자 저장 때 `data:…base64` 가 섞여 있으면 서버가 파일로 빼내 경로로 바꿉니다).
+- 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다.
 - 관리자의 "백업 · 내보내기 / 가져오기" 가 이 zip 을 씁니다. **마스터(0000)에게만** 보이며 3명 전체(방명록 포함, 비밀번호 제외)를 다룹니다.
   서버도 마스터 비밀번호만 받습니다. 가져올 zip 을 고른 뒤 **저장**을 눌러야 서버에 반영되고, 방명록도 백업 시점으로 바뀝니다.
 - 복구는 zip 에 `data/content.json` 이 있고 **JSON 이 가리키는 파일이 `uploads/` 에 모두 있어야** 진행됩니다.
@@ -84,7 +83,7 @@ npm start        # → http://localhost:5000
 | 소통란·관리자 | `join` `{room}` | 서버 | 방 입장 (`talk-1`, `admin-1` …) |
 | 관리자(수락·저장) | `guestbook:changed` | 서버 → `talk-N` 방 `guestbook:refresh` | 소통란이 새로고침 없이 목록 갱신 |
 | 서버(업로드·삭제·복구) | `files:changed` | `admin-N` 방 | 관리자 파일 목록 갱신 |
-| 서버(방명록 새 글) | `guestbook:pending` | `admin-N` 방 | 관리자에 "새 글" 알림 |
+| 서버(방명록 새 글) | `guestbook:pending` | `admin-N` 방 | 대시보드의 방명록 현황 갱신 |
 
 ## 주의
 
