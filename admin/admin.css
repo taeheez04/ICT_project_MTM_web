@@ -162,16 +162,13 @@ input[type="color"] {
   border: 3px solid var(--line);
   cursor: pointer;
 }
-.rgb {
+.hex {
   display: flex;
   align-items: center;
   gap: 4px;
   color: var(--text);
 }
-.rgb input {
-  width: 75px;
-}
-.rgb.hex input {
+.hex input {
   width: 92px;
 }
 

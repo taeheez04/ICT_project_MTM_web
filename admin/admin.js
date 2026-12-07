@@ -179,21 +179,12 @@ function renderAvatarPreview() {
   }
 }
 
-// 기본문법 Math·toString(16): 숫자를 16진수 색으로
-function toHex(n) {
-  return Math.max(0, Math.min(255, n | 0))
-    .toString(16)
-    .padStart(2, "0");
-}
-// 13-1 value + CSS 변수(수업 외): 대표 색 적용 (typing: 입력 중인 RGB 칸은 덮어쓰지 않음)
-function applyColor(hex, typing) {
+// 13-1 value + CSS 변수(수업 외): 대표 색 적용
+function applyColor(hex) {
   data[currentId].color = hex;
   document.documentElement.style.setProperty("--member", hex);
   $("colorPicker").value = hex;
   $("hexInput").value = hex;
-  ["rgbR", "rgbG", "rgbB"].forEach(function (id, i) {
-    if ($(id) !== typing) $(id).value = parseInt(hex.substr(1 + i * 2, 2), 16);
-  });
   renderAvatarPreview();
 }
 
@@ -220,21 +211,6 @@ function renderProfile() {
     applyColor(this.value);
     markDirty();
   };
-  // 13-2 oninput + forEach: RGB 입력
-  ["rgbR", "rgbG", "rgbB"].forEach(function (id) {
-    $(id).oninput = function () {
-      // 범위를 벗어났을 때만 칸의 값을 바로잡음
-      if (this.value > 255) this.value = 255;
-      if (this.value < 0) this.value = 0;
-      const hex =
-        "#" +
-        toHex($("rgbR").value) +
-        toHex($("rgbG").value) +
-        toHex($("rgbB").value);
-      applyColor(hex, this);
-      markDirty();
-    };
-  });
   // 13-2 oninput + 정규식: HEX 입력
   $("hexInput").oninput = function () {
     let v = this.value.trim();
