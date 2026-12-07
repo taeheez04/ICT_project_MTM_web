@@ -48,7 +48,7 @@ npm start        # → http://localhost:5000
 
 | 메서드 | 주소 | 하는 일 | 쓰는 값 |
 | --- | --- | --- | --- |
-| GET | `/api/files?member=1&kind=audio` | 목록 (kind 생략 시 전체) | `req.query` |
+| GET | `/api/files?member=1` | 파일 목록 | `req.query` |
 | POST | `/api/files/upload` | 업로드: 폼 `member, password, file` (사진·음악) | `req.file` + multer |
 | DELETE | `/api/files/:member/:name` | 삭제 (요청에 따라 비밀번호 검사 없음) | `req.params` |
 | GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |

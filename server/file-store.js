@@ -30,8 +30,8 @@ function createFileStore(config) {
     };
   }
 
-  // 목록: kind 가 있으면 그 종류만 (배열 filter)
-  function list(member, kind) {
+  // 목록: 파일 이름 규칙에 맞는 것만 (배열 filter)
+  function list(member) {
     if (!validMember(member)) return [];
     const dir = dirOf(member);
     if (!fs.existsSync(dir)) return [];
@@ -42,9 +42,6 @@ function createFileStore(config) {
       })
       .map(function (name) {
         return info(member, name);
-      })
-      .filter(function (f) {
-        return !kind || f.kind === kind;
       })
       .sort(function (a, b) {
         return b.uploadedAt.localeCompare(a.uploadedAt); // 최신순
@@ -58,9 +55,6 @@ function createFileStore(config) {
     if (!ext)
       return { error: "사진(jpg·png·gif·webp)이나 음악만 올릴 수 있어요." };
     if (!buffer || !buffer.length) return { error: "빈 파일이에요." };
-    if (buffer.length > config.MAX_MB * 1024 * 1024) {
-      return { error: config.MAX_MB + "MB 이하의 파일만 올릴 수 있어요." };
-    }
     // 같은 이름이 겹치지 않도록 시각 + 무작위 문자
     const name = Date.now() + "-" + crypto.randomBytes(4).toString("hex") + ext;
     fs.mkdirSync(dirOf(member), { recursive: true });

@@ -89,7 +89,7 @@ const TECHS = [
     cat: "BOM",
     name: "setTimeout",
     where: "소개 스크롤 잠금",
-    link: "../admin/hideonweb.html"
+    link: "../introduce/introduce.html"
   },
   {
     cat: "BOM",
@@ -154,7 +154,7 @@ const TECHS = [
   {
     cat: "서버",
     name: "body-parser (json)",
-    where: "JSON 으로 사진 업로드 및 글 저장(PUT)·방명록 등록(POST)",
+    where: "글 저장(PUT)·방명록 등록(POST)",
     link: "#serverBox"
   },
   {
@@ -172,7 +172,7 @@ const TECHS = [
   {
     cat: "서버",
     name: "배열 find · filter",
-    where: "소개 스크롤 칸 찾기, 파일 종류별 목록",
+    where: "소개 스크롤 칸 찾기, 파일 목록 거르기",
     link: "#serverBox"
   },
   {
@@ -196,7 +196,7 @@ const TECHS = [
   },
   {
     cat: "AI 사용",
-    name: "FormData · JSON.stringify",
+    name: "FormData",
     where: "사진·음악을 폼으로 업로드",
     link: "../admin/hideonweb.html"
   },
@@ -209,8 +209,8 @@ const TECHS = [
   {
     cat: "AI 사용",
     name: "localStorage · sessionStorage",
-    where: "글 임시 보관·동기화, 음량 기억, 대시보드 잠금",
-    link: "../talk/talk.html"
+    where: "글 데이터 캐시·동기화, 음량 기억, 대시보드 잠금",
+    link: "../introduce/introduce.html#favorites"
   },
   {
     cat: "AI 사용",
@@ -325,10 +325,8 @@ function renderMembers() {
 }
 
 // socket.io 클라이언트 on(수업 외): 방명록·파일이 바뀌면 해당 칸을 다시 그림
-connectSocket("admin-1").then(function (socket) {
-  ["admin-2", "admin-3", "talk-1", "talk-2", "talk-3"].forEach(function (r) {
-    socket.emit("join", { room: r });
-  });
+const DASH_ROOMS = ["admin-1", "admin-2", "admin-3", "talk-1", "talk-2", "talk-3"];
+connectSocket(DASH_ROOMS).then(function (socket) {
   socket.on("guestbook:pending", renderMembers);
   socket.on("guestbook:refresh", renderMembers);
   socket.on("files:changed", renderServerBox);

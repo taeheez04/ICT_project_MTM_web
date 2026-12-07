@@ -5,16 +5,7 @@
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
 let adminSocket = null;
-let joinedRoom = "";
-let adminConnecting = false; // 연결 중에 또 만들지 않게
 let shownFiles = null; // 서버에서 받은 목록 { member, files }
-
-// 13-1 disabled/textContent: 업로드 버튼 글자를 원래 이름으로 되돌림
-function applyUploadState(btn) {
-  btn.disabled = false;
-  btn.textContent = btn.dataset.label;
-  btn.title = "";
-}
 
 // 13-1 createElement + 13-2 onclick: 올리기 버튼 (숨긴 file 입력)
 // accept: "image/*" 또는 "image/*,audio/*"
@@ -28,7 +19,7 @@ function uploadBtn(label, accept, onDone) {
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "pixel-btn upload-btn";
-  btn.dataset.label = label;
+  btn.textContent = label;
   btn.onclick = function () {
     file.click();
   };
@@ -44,10 +35,10 @@ function uploadBtn(label, accept, onDone) {
         alert(err.message);
       })
       .then(function () {
-        applyUploadState(btn);
+        btn.disabled = false;
+        btn.textContent = label;
       });
   };
-  applyUploadState(btn);
   wrap.appendChild(file);
   wrap.appendChild(btn);
   return wrap;
@@ -74,7 +65,6 @@ function sizeText(bytes) {
 
 // [GET] 서버 파일 목록 그리기 (등록은 각 항목 안의 올리기 버튼에서)
 function renderFiles() {
-  joinAdminRoom();
   const note = $("fileNote");
   const ul = $("fileList");
   ul.innerHTML = "";
@@ -240,27 +230,14 @@ function fileItem(f) {
 }
 
 // ---------- socket.io ----------
-// 관리자 화면이 보고 있는 멤버의 방에 들어가기 (마스터가 멤버를 바꾸면 다시)
-function joinAdminRoom() {
-  const room = "admin-" + currentId;
-  if (room === joinedRoom) return;
-  joinedRoom = room;
-  if (adminSocket) {
-    adminSocket.emit("join", { room: room });
-    return;
-  }
-  if (adminConnecting) return; // 연결되면 마지막으로 고른 방에 들어감
-  adminConnecting = true;
-  connectSocket(room).then(function (s) {
-    adminConnecting = false;
-    adminSocket = s;
-    if (joinedRoom !== room) s.emit("join", { room: joinedRoom });
-    // 다른 창에서 파일을 올리거나 지우면 목록 갱신
-    s.on("files:changed", function (d) {
-      if (String(d.member) === String(currentId)) renderFiles();
-    });
+// 세 멤버의 방에 모두 들어가고, 지금 보는 멤버의 알림만 처리
+connectSocket(["admin-1", "admin-2", "admin-3"]).then(function (s) {
+  adminSocket = s;
+  // 다른 창에서 파일을 올리거나 지우면 목록 갱신
+  s.on("files:changed", function (d) {
+    if (String(d.member) === String(currentId)) renderFiles();
   });
-}
+});
 
 // 저장이 끝나면 소통란 화면들에 "다시 불러와" 알림 (admin.js 에서 호출)
 // (마스터는 여러 멤버를 한 번에 저장할 수 있어 3명 모두에게 알림)

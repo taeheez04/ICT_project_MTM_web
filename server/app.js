@@ -70,7 +70,7 @@ app.put("/api/data/:id", function (req, res) {
   res.json({ ok: true });
 });
 
-// 10장 POST + req.body: 방명록 글 하나만 추가(대기) → 주인 관리자 화면에 socket.emit
+// 10장 POST + req.body: 방명록 글 하나만 추가(대기) → 대시보드에 socket.emit
 app.post("/api/data/:id/guestbook", function (req, res) {
   const id = req.params.id;
   const member = config.MEMBERS.includes(id) && dataStore.member(id);
@@ -92,34 +92,29 @@ app.post("/api/data/:id/guestbook", function (req, res) {
   res.status(201).json({ ok: true });
 });
 
-// 10장 req.query: 파일 목록 (?member=1&kind=audio)
+// 10장 req.query: 파일 목록 (?member=1)
 app.get("/api/files", function (req, res) {
   const member = String(req.query.member || "");
   if (!config.MEMBERS.includes(member)) {
     return res.status(400).json({ error: "member=1~3 을 붙여 주세요." });
   }
-  res.json(store.list(member, req.query.kind));
+  res.json(store.list(member));
 });
 
-// 10장 status().json(): 주인 확인 → 저장 → 201
-function saveFile(res, member, password, mime, buffer) {
-  if (!members.checkOwner(member, password)) {
+// 10장 POST + status().json(): multer 폼 업로드 → 주인 확인 → 저장 → 201
+app.post("/api/files/upload", upload.single("file"), function (req, res) {
+  const b = req.body || {};
+  if (!req.file) return res.status(400).json({ error: "파일을 골라 주세요." });
+  if (!members.checkOwner(b.member, b.password)) {
     return res
       .status(403)
       .json({ error: "페이지 주인(또는 마스터) 비밀번호가 맞지 않아요." });
   }
-  const result = store.save(String(member), mime, buffer);
+  const result = store.save(String(b.member), req.file.mimetype, req.file.buffer);
   if (result.error) return res.status(400).json({ error: result.error });
-  console.log("업로드:", members.name(member), result.file.name);
-  io.to("admin-" + member).emit("files:changed", { member: String(member) });
+  console.log("업로드:", members.name(b.member), result.file.name);
+  io.to("admin-" + b.member).emit("files:changed", { member: String(b.member) });
   res.status(201).json(result.file);
-}
-
-// 10장 POST: multer 폼 업로드 (file, member, password)
-app.post("/api/files/upload", upload.single("file"), function (req, res) {
-  const b = req.body || {};
-  if (!req.file) return res.status(400).json({ error: "파일을 골라 주세요." });
-  saveFile(res, b.member, b.password, req.file.mimetype, req.file.buffer);
 });
 
 // 10장 DELETE: 파일 삭제. 인증이 없어 서버는 주인인지 확인하지 않음

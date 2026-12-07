@@ -32,10 +32,8 @@
 .comment {
   padding: 12px 14px;
 }
-.comment-head {
+.comment .nick {
   font-size: 0.85rem;
-}
-.comment-head .nick {
   color: var(--member);
   font-weight: bold;
 }
