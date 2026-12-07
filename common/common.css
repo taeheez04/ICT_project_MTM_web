@@ -196,9 +196,3 @@ body:has(> #footer) > .container {
 .hidden {
   display: none !important;
 }
-
-@media (max-width: 600px) {
-  .gnb-inner {
-    font-size: 0.8rem;
-  }
-}

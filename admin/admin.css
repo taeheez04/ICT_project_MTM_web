@@ -126,11 +126,6 @@ select {
   gap: 24px;
   align-items: start;
 }
-@media (max-width: 640px) {
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
-}
 .avatar-edit {
   display: flex;
   flex-direction: column;
@@ -167,16 +162,13 @@ input[type="color"] {
   border: 3px solid var(--line);
   cursor: pointer;
 }
-.rgb {
+.hex {
   display: flex;
   align-items: center;
   gap: 4px;
   color: var(--text);
 }
-.rgb input {
-  width: 75px;
-}
-.rgb.hex input {
+.hex input {
   width: 92px;
 }
 
@@ -212,11 +204,6 @@ input[type="color"] {
   display: flex;
   gap: 8px;
   margin-left: auto;
-}
-@media (max-width: 640px) {
-  .edit-item {
-    grid-template-columns: 1fr;
-  }
 }
 textarea {
   background: #000;
@@ -307,11 +294,6 @@ textarea:focus-visible {
   grid-template-columns: repeat(2, 1fr);
   gap: 0 16px;
 }
-@media (max-width: 640px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
-}
 /* 순서 바꾸기 버튼: 끝 칸에서는 흐리게 */
 .move-btn:disabled {
   opacity: 0.4;
@@ -385,14 +367,6 @@ textarea:focus-visible {
 .mini-audio {
   height: 28px;
   max-width: 220px;
-}
-.live-banner {
-  border: 3px dashed var(--member);
-  padding: 8px 12px;
-  margin: 8px 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
 }
 .admin-list li.pending {
   border-left: 4px solid var(--member);

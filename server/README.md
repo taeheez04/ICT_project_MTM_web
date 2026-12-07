@@ -22,7 +22,7 @@ npm start        # → http://localhost:5000
    (안 나오면 Windows `ipconfig` / Mac `ipconfig getifaddr en0` 으로 IPv4 주소 확인)
 2. 처음 실행할 때 Windows 방화벽 창이 뜨면 **"개인 네트워크" 허용**
    (놓쳤다면: Windows 보안 → 방화벽 → 앱 허용에서 Node.js 체크)
-3. 다른 컴퓨터·휴대폰 브라우저에서 `http://192.168.x.x:5000` 접속
+3. 다른 컴퓨터 브라우저에서 `http://192.168.x.x:5000` 접속
 4. 서버 컴퓨터는 켜 둔 채로(절전 끄기), 같은 와이파이에 있어야 합니다.
    학교 와이파이는 기기끼리 접속을 막아 둔 경우가 많아 **휴대폰 핫스팟**에 모두 연결하면 확실합니다.
 
@@ -33,32 +33,28 @@ npm start        # → http://localhost:5000
 
 (서버를 켜지 않으면 웹이 연결되지 않습니다. 파일로 직접 열어도 동작하지 않습니다)
 
-시험: `npm test` (파일·글자 저장소·비밀번호 확인·백업/복구, 설치 없이도 실행됨)
-
 ## 파일 구성
 
 | 파일 | 역할 |
 | --- | --- |
 | `app.js` | Express 서버: 미들웨어, REST API, socket.io |
-| `file-store.js` | 파일 저장·목록·찾기·삭제 (폴더를 읽어서 목록 생성) |
+| `file-store.js` | 파일 저장·목록·삭제 (폴더를 읽어서 목록 생성) |
 | `data-store.js` | 글자 데이터를 `data/content.json` 에 저장·읽기 (임시 파일 후 이름 바꾸기) |
 | `members.js` | `common/data.js` 의 비밀번호·이름을 그대로 읽어 주인 확인 |
 | `backup.js` | 백업 zip 만들기·검사 후 복구 |
 | `config.js` | 포트(5000), 최대 크기(20MB), 받을 수 있는 파일 종류 |
-| `test-store.js` | 저장소·비밀번호·백업 시험 |
 
 ## REST API
 
 | 메서드 | 주소 | 하는 일 | 쓰는 값 |
 | --- | --- | --- | --- |
 | GET | `/api/files?member=1&kind=audio` | 목록 (kind 생략 시 전체) | `req.query` |
-| GET | `/api/files/:member/:name` | 파일 1개 정보 (없으면 404) | `req.params` |
 | POST | `/api/files` | 업로드 방법 1: JSON `{member, password, data}` (프로필·좋아하는 것 사진) | `req.body` + body-parser |
 | POST | `/api/files/upload` | 업로드 방법 2: 폼 `member, password, file` (스토리 사진·음악) | `req.file` + multer |
 | DELETE | `/api/files/:member/:name` | 삭제 (요청에 따라 비밀번호 검사 없음) | `req.params` |
 | GET | `/api/data` · `/api/data/:id` | 저장된 글자 데이터 전체·1명 (없으면 null) | `req.params` |
 | PUT | `/api/data/:id` | 1명의 글자 데이터 통째로 저장 (비밀번호 항목은 버림) | `req.body` |
-| POST | `/api/data/:id/guestbook` | 방명록 글 하나 추가(수락 대기) + 주인 관리자 화면에 "새 글" 알림 | `req.body` |
+| POST | `/api/data/:id/guestbook` | 방명록 글 하나 추가(수락 대기) + 대시보드에 알림 | `req.body` |
 | GET | `/uploads/1/...` | 파일 자체 | express.static |
 | GET | `/api/backup` | 3명 전체 백업 zip (`data/content.json` + `uploads/…`). 마스터만, 헤더 `x-password` | `req.get` |
 | POST | `/api/restore` | 복구: 본문이 백업 zip. JSON 과 uploads 파일이 둘 다 있어야 함. 마스터만 | express.raw |
@@ -72,12 +68,11 @@ npm start        # → http://localhost:5000
 
 ## 백업·복구
 
-- 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다
-  (글자 저장 때 `data:…base64` 가 섞여 있으면 서버가 파일로 빼내 경로로 바꿉니다).
+- 글자는 `data/content.json`, 사진·음악은 `uploads/` 폴더. JSON 에는 `/uploads/1/파일명` **경로만** 들어갑니다.
 - 관리자의 "백업 · 내보내기 / 가져오기" 가 이 zip 을 씁니다. **마스터(0000)에게만** 보이며 3명 전체(방명록 포함, 비밀번호 제외)를 다룹니다.
   서버도 마스터 비밀번호만 받습니다. 가져올 zip 을 고른 뒤 **저장**을 눌러야 서버에 반영되고, 방명록도 백업 시점으로 바뀝니다.
 - 복구는 zip 에 `data/content.json` 이 있고 **JSON 이 가리키는 파일이 `uploads/` 에 모두 있어야** 진행됩니다.
-  하나라도 없으면 400 으로 거절하고 서버 파일은 그대로 둡니다. 예전 `mtmData.json` 은 처음 실행 때 `content.json` 으로 이름이 바뀝니다.
+  하나라도 없으면 400 으로 거절하고 서버 파일은 그대로 둡니다.
 
 ## socket.io 이벤트 (방명록 글 수락)
 
@@ -88,7 +83,7 @@ npm start        # → http://localhost:5000
 | 소통란·관리자 | `join` `{room}` | 서버 | 방 입장 (`talk-1`, `admin-1` …) |
 | 관리자(수락·저장) | `guestbook:changed` | 서버 → `talk-N` 방 `guestbook:refresh` | 소통란이 새로고침 없이 목록 갱신 |
 | 서버(업로드·삭제·복구) | `files:changed` | `admin-N` 방 | 관리자 파일 목록 갱신 |
-| 서버(방명록 새 글) | `guestbook:pending` | `admin-N` 방 | 관리자에 "새 글" 알림 |
+| 서버(방명록 새 글) | `guestbook:pending` | `admin-N` 방 | 대시보드의 방명록 현황 갱신 |
 
 ## 주의
 

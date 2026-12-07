@@ -124,7 +124,7 @@ const TECHS = [
   {
     cat: "통신",
     name: "socket.io 클라이언트 emit · on",
-    where: "새 글 알림, 저장하면 소통란 갱신, 이 대시보드 자동 갱신",
+    where: "저장하면 소통란 갱신, 이 대시보드 자동 갱신",
     link: "../talk/talk.html"
   },
   {
@@ -172,7 +172,7 @@ const TECHS = [
   {
     cat: "서버",
     name: "배열 find · filter",
-    where: "파일 1개 찾기, 종류별 목록",
+    where: "소개 스크롤 칸 찾기, 파일 종류별 목록",
     link: "#serverBox"
   },
   {
