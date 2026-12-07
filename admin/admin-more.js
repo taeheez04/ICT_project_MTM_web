@@ -152,7 +152,7 @@ function backupMsg(text) {
 // fetch + Blob 다운로드(수업 외): 서버가 만든 백업 zip 저장
 function downloadBackup() {
   backupMsg("백업 만드는 중…");
-  const name = "mtm-all-" + nowString().slice(0, 10) + ".zip";
+  const name = "mtm-all-" + new Date().toLocaleDateString("sv") + ".zip";
   fetch("/api/backup", { headers: { "x-password": ownerPassword } })
     .then(function (res) {
       return res.ok ? res.blob() : readJSON(res); // 실패면 readJSON 이 오류를 냄

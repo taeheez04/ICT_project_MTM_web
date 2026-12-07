@@ -43,9 +43,6 @@
 .comment-head .nick {
   color: var(--member);
   font-weight: bold;
-}
-.comment-head .time {
-  color: var(--muted);
   margin-right: auto;
 }
 .comment-body {

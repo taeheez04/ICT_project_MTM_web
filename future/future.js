@@ -1,5 +1,5 @@
 // ===== Future =====
-const member = initPage("future").member;
+const member = initPage("future");
 
 // ---------- 1. 목표 리스트 ----------
 // 13-1 textContent + style.width: 달성한 목표 비율로 EXP 게이지 채우기

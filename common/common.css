@@ -75,17 +75,14 @@ select {
   padding: 8px 14px;
   cursor: pointer;
 }
-.pixel-btn:hover {
+.pixel-btn:hover,
+.pixel-btn.active {
   background: var(--member);
   color: #000;
 }
 .pixel-btn:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 #000;
-}
-.pixel-btn.active {
-  background: var(--member);
-  color: #000;
 }
 
 .container {
