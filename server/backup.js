@@ -229,4 +229,4 @@ function createBackup(config, dataStore, fileStore) {
   return { build, restore };
 }
 
-module.exports = { createBackup, makeZip, readZip };
+module.exports = { createBackup };

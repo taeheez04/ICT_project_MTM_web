@@ -38,6 +38,12 @@ function setStatus(text, kind) {
   el.className = "save-status" + (kind ? " " + kind : "");
 }
 
+// 서버 내용을 못 받은 화면에서 저장하면 옛 내용이 서버를 덮을 수 있어 로그인을 막음
+window.mtmSyncReady.catch(function () {
+  $("loginForm").querySelector("button").disabled = true;
+  $("loginWarn").textContent = "서버에 연결하지 못했어요. 새로고침(F5) 해 주세요.";
+});
+
 // 13-2 onsubmit + preventDefault: 관리자 비밀번호 확인
 $("loginForm").onsubmit = function (e) {
   e.preventDefault();
@@ -251,9 +257,7 @@ function renderStory() {
     item.className = "edit-item";
     item.appendChild(textInput(s, "stage", "시기 (예: 초등학교)"));
     item.appendChild(textInput(s, "year", "연도"));
-    const t = textInput(s, "title", "제목");
-    t.classList.add("wide");
-    item.appendChild(t);
+    item.appendChild(textInput(s, "title", "제목", "wide"));
     const d = areaInput(s, "desc", "내용", "wide");
     item.appendChild(d);
     const act = document.createElement("div");

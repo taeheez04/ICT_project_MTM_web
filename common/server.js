@@ -18,10 +18,9 @@ function uploadForm(member, password, file) {
   }).then(readJSON);
 }
 
-// [GET] 목록 (query 로 멤버·종류 전달)
-function listFiles(member, kind) {
-  const q = "?member=" + member + (kind ? "&kind=" + kind : "");
-  return fetch(serverUrl() + "/api/files" + q).then(readJSON);
+// [GET] 목록 (query 로 멤버 전달)
+function listFiles(member) {
+  return fetch(serverUrl() + "/api/files?member=" + member).then(readJSON);
 }
 
 // [DELETE] 삭제 (params 로 멤버·파일이름 전달)
@@ -34,11 +33,16 @@ function deleteFile(member, name) {
 
 // 13-1 createElement('script') + 13-2 onload·onerror
 // socket.io 클라이언트를 서버에서 받아 연결 → Promise<socket>
-function connectSocket(room) {
+function connectSocket(rooms) {
   return new Promise(function (resolve, reject) {
     function start() {
       const socket = io(serverUrl());
-      socket.emit("join", { room: room }); // 방 입장
+      // 처음 연결될 때와 끊겼다가 다시 연결될 때마다 방 입장
+      socket.on("connect", function () {
+        rooms.forEach(function (room) {
+          socket.emit("join", { room: room });
+        });
+      });
       resolve(socket);
     }
     if (window.io) return start();

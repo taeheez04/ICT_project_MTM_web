@@ -1,4 +1,4 @@
-// ===== 소통란: 방명록 + 방어 기능 =====
+// ===== 소통란: 방명록 =====
 const member = initPage("talk");
 
 // 13-1 getElementById: 입력 요소 찾아두기
@@ -35,18 +35,15 @@ function renderComments() {
       const li = document.createElement("li");
       li.className = "pixel-box comment";
 
-      const head = document.createElement("div");
-      head.className = "comment-head";
-      head.innerHTML =
-        '<span class="nick">' +
-        escapeHTML(c.nickname) +
-        "</span>";
+      const nick = document.createElement("span");
+      nick.className = "nick";
+      nick.textContent = c.nickname;
 
       const body = document.createElement("p");
       body.className = "comment-body" + (c.isHidden ? " hidden-msg" : "");
       body.textContent = c.isHidden ? "숨겨진 메시지예요." : c.content;
 
-      li.appendChild(head);
+      li.appendChild(nick);
       li.appendChild(body);
 
       if (c.replies && c.replies.length && !c.isHidden) {
@@ -82,9 +79,12 @@ contentInput.onkeydown = function (e) {
   }
 };
 
+let sending = false; // 보내는 중인지 (같은 글이 두 번 등록되지 않게)
+
 // 13-2 onsubmit + preventDefault: 기본 전송을 막고 검사 후 서버로 보냄
 form.onsubmit = function (e) {
   e.preventDefault();
+  if (sending) return;
   const nick = nickInput.value.trim();
   const content = contentInput.value.trim();
 
@@ -98,6 +98,7 @@ form.onsubmit = function (e) {
     return;
   }
   const msg = document.getElementById("postMsg");
+  sending = true;
   // fetch(수업 외): 글 하나만 서버에 추가 (승인 전까지는 안 보임)
   fetch(REMOTE_BASE + "/" + member.id + "/guestbook", {
     method: "POST",
@@ -112,6 +113,9 @@ form.onsubmit = function (e) {
     })
     .catch(function () {
       msg.textContent = "⚠️ 등록하지 못했어요. 잠시 후 다시 시도해 주세요.";
+    })
+    .then(function () {
+      sending = false;
     });
 };
 
@@ -119,7 +123,7 @@ renderComments();
 
 // socket.io on 수신(수업) + Promise(수업 외): 수락·숨김·삭제 저장 시 새로고침 없이 갱신
 // 서버 emit("guestbook:refresh") → 여기 on → 서버에서 다시 받아 그림
-connectSocket("talk-" + member.id).then(function (s) {
+connectSocket(["talk-" + member.id]).then(function (s) {
   s.on("guestbook:refresh", function () {
     syncMember(member.id)
       .then(function (fresh) {

@@ -1,7 +1,7 @@
 // ===== 관리자 확장: 기본 정보·미래 편지, 답글 삭제, 백업, 전체 초기화 =====
 // admin.js 다음에 불러오며, 고친 내용은 admin.js 처럼 "저장"을 눌러야 반영된다.
 
-// ---------- 2. 기본 정보 ----------
+// ---------- 1. 기본 정보 ----------
 // [저장 위치(경로 배열), 안내 문구]
 const INFO_FIELDS = [
   [["name"], "이름"],
@@ -34,11 +34,10 @@ function renderInfo() {
   });
 }
 
-// ---------- 3. 미래 편지 ----------
+// ---------- 2. 미래 편지 ----------
 function renderLetterEdit() {
   const fv = data[currentId].futureVision;
 
-  // 편지는 한 칸으로 따로 그림
   const letter = document.createElement("div");
   letter.className = "edit-item";
   letter.appendChild(areaInput(fv, "letterToSelf", "미래의 나에게 편지", "wide"));
@@ -46,7 +45,7 @@ function renderLetterEdit() {
   $("letterEdit").appendChild(letter);
 }
 
-// ---------- 4. 방명록 답글 개별 삭제 ----------
+// ---------- 3. 방명록 답글 개별 삭제 ----------
 // admin.js 의 renderComments 에서 글마다 호출
 function replyList(c) {
   const box = document.createElement("div");
@@ -62,7 +61,7 @@ function replyList(c) {
   return box;
 }
 
-// ---------- 5. 저장 전 입력 검사 (admin.js 저장 버튼에서 호출) ----------
+// ---------- 4. 저장 전 입력 검사 (admin.js 저장 버튼에서 호출) ----------
 // 문제가 있으면 안내 문구, 없으면 빈 문자열
 function validateMore(m) {
   m.name = sanitize(m.name);
@@ -125,7 +124,7 @@ function mergeNewPosts() {
     });
 }
 
-// ---------- 6. 백업 내보내기 / 가져오기 ----------
+// ---------- 5. 백업 내보내기 / 가져오기 ----------
 // 마스터(0000) 전용: 3명 전체를 zip 1개로 (비밀번호 제외). 가져오기는 저장할 때 반영.
 
 function backupMsg(text) {
@@ -194,7 +193,7 @@ $("importAllFile").onchange = function () {
   chooseBackup(f);
 };
 
-// ---------- 7. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
+// ---------- 6. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
 let resetFail = 0;
 let wipeFiles = false; // 초기화한 뒤 아직 저장 전
 
