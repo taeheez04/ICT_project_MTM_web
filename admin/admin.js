@@ -149,7 +149,7 @@ function renderAll() {
   renderGoals();
   renderComments();
   renderMore(); // 기본 정보·미래 편지 (admin-more.js)
-  renderFiles(); // 파일 서버 목록·실시간 알림 (admin-files.js)
+  renderFiles(); // 파일 서버 목록
 }
 
 // ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------

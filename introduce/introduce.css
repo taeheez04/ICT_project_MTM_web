@@ -145,7 +145,7 @@
   background: var(--panel-2);
 }
 
-/* story: 하위 메뉴 (스크롤해도 GNB 아래에 붙어 있게) */
+/* 하위 메뉴 */
 .sub-nav {
   position: sticky;
   top: 0; /* 실제 값은 introduce.js 에서 GNB 높이로 설정 */

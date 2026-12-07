@@ -141,7 +141,7 @@ function setupStepScroll() {
   });
 }
 
-// ===== Favorites 페이지 (탭 + 캐러셀) =====
+// ===== Favorites (탭 + 캐러셀) =====
 let currentCat = "food";
 let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
