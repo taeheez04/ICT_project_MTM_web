@@ -70,7 +70,7 @@ app.put("/api/data/:id", function (req, res) {
   res.json({ ok: true });
 });
 
-// 10장 POST + req.body: 방명록 글 하나만 추가(대기) → 대시보드에 socket.emit
+// 10장 POST + req.body: 방명록 글 하나만 추가(대기)
 app.post("/api/data/:id/guestbook", function (req, res) {
   const id = req.params.id;
   const member = config.MEMBERS.includes(id) && dataStore.member(id);
@@ -88,7 +88,6 @@ app.post("/api/data/:id/guestbook", function (req, res) {
     replies: []
   });
   dataStore.saveMember(id, member);
-  io.to("admin-" + id).emit("guestbook:pending", { member: id });
   res.status(201).json({ ok: true });
 });
 
