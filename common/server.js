@@ -6,16 +6,7 @@ function serverUrl() {
   return location.origin;
 }
 
-// 방법 1 [body-parser JSON]: 사진을 글자(dataURL)로 보내기
-function uploadDataUrl(member, password, dataUrl) {
-  return fetch(serverUrl() + "/api/files", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ member: member, password: password, data: dataUrl })
-  }).then(readJSON);
-}
-
-// 방법 2 [multer FormData]: 음악처럼 큰 파일을 그대로 보내기
+// [multer FormData]: 사진·음악 파일을 그대로 보내기
 function uploadForm(member, password, file) {
   const form = new FormData();
   form.append("member", member);

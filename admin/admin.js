@@ -5,7 +5,6 @@ let currentId = getMemberId();
 let isMaster = false;
 let panelOpen = false;
 let dirty = false;
-let failCount = 0; // 로그인 실패 횟수
 let ownerPassword = ""; // 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
 
 // 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
@@ -46,13 +45,10 @@ $("loginForm").onsubmit = function (e) {
   if (pw === MASTER_PASSWORD) {
     isMaster = true;
   } else if (pw !== data[currentId].password) {
-    failCount++; // 실패 횟수 세기 → 3번이면 잠금 (admin-more.js)
     $("pwInput").value = "";
-    if (failCount >= 3) return lockLogin();
-    $("loginWarn").textContent = "비밀번호가 틀렸어요. (" + failCount + "/3)";
+    $("loginWarn").textContent = "비밀번호가 틀렸어요.";
     return;
   }
-  failCount = 0;
   // 파일 업로드 때 서버가 다시 확인할 비밀번호 (주인 또는 마스터)
   ownerPassword = pw;
   $("loginWrap").classList.add("hidden");
@@ -221,11 +217,11 @@ function renderProfile() {
     }
   };
 
-  // 13-1 appendChild: 프로필 사진 올리기 버튼 (편집 창(1:1)에서 자른 뒤 업로드)
+  // 13-1 appendChild: 프로필 사진 올리기 버튼
   const slot = $("avatarSlot");
   slot.innerHTML = "";
   slot.appendChild(
-    uploadBtn("사진 올리기", "image/*", EDIT_AVATAR, function (up) {
+    uploadBtn("사진 올리기", "image/*", function (up) {
       if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
       data[currentId].avatar = up.url;
       renderAvatarPreview();
@@ -266,7 +262,7 @@ function renderStory() {
     const src = imageSrc(s.img);
     if (src) act.appendChild(previewEl("image", src));
     act.appendChild(
-      uploadBtn("사진 올리기", "image/*", null, function (up) {
+      uploadBtn("사진 올리기", "image/*", function (up) {
         if (up.kind !== "image") throw new Error("사진 파일을 골라 주세요.");
         s.img = up.url;
         markDirty();
@@ -360,7 +356,7 @@ function renderFavorites() {
       if (aSrc) act.appendChild(previewEl("audio", aSrc));
       // 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
-        uploadBtn("자료 올리기", "image/*,audio/*", EDIT_FAV, function (up) {
+        uploadBtn("자료 올리기", "image/*,audio/*", function (up) {
           if (up.kind === "audio") f.audio = up.url;
           else f.img = up.url;
           markDirty();

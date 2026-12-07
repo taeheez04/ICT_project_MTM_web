@@ -392,32 +392,3 @@ textarea:focus-visible {
   box-shadow: none;
   transform: none;
 }
-
-/* 사진 편집 창 */
-.editor-box {
-  width: min(380px, 100%);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-}
-.editor-title {
-  font-size: 1.05rem;
-  color: var(--member);
-}
-.ed-canvas {
-  width: 320px;
-  max-width: 100%;
-  border: 3px solid var(--line);
-  cursor: grab;
-}
-.ed-canvas.dragging {
-  cursor: grabbing;
-}
-.ed-row {
-  width: 100%;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}

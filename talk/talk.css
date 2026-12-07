@@ -31,19 +31,13 @@
 }
 .comment {
   padding: 12px 14px;
-  cursor: pointer;
 }
 .comment-head {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
   font-size: 0.85rem;
 }
 .comment-head .nick {
   color: var(--member);
   font-weight: bold;
-  margin-right: auto;
 }
 .comment-body {
   margin-top: 6px;
@@ -68,7 +62,7 @@
   color: var(--member);
 }
 
-/* 글 승인 안내, 답글 접기 */
+/* 글 승인 안내 */
 .greeting {
   padding: 14px 16px;
   margin-bottom: 14px;
@@ -83,13 +77,6 @@
   margin-top: 12px;
   color: var(--member);
   font-size: 0.85rem;
-}
-.comment .reply-count {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-.replies.closed {
-  display: none;
 }
 #charCount {
   margin-left: auto;

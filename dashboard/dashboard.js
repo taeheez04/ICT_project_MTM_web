@@ -82,13 +82,13 @@ const TECHS = [
   {
     cat: "BOM",
     name: "setInterval · clearInterval",
-    where: "로딩 게이지, 쿨타임, 이 대시보드",
+    where: "로딩 게이지, 이 대시보드",
     link: "../main/main.html"
   },
   {
     cat: "BOM",
     name: "setTimeout",
-    where: "관리자 로그인 잠금, 소개 스크롤 잠금",
+    where: "소개 스크롤 잠금",
     link: "../admin/hideonweb.html"
   },
   {
@@ -118,7 +118,7 @@ const TECHS = [
   {
     cat: "BOM",
     name: "alert · confirm",
-    where: "관리자 삭제·거절 확인, 방명록 도배 방지",
+    where: "관리자 삭제·거절 확인",
     link: "../admin/hideonweb.html"
   },
   {
@@ -196,32 +196,26 @@ const TECHS = [
   },
   {
     cat: "AI 사용",
-    name: "FileReader · FormData · JSON.stringify",
-    where: "프로필·좋아하는 것 사진은 JSON(base64), 스토리 사진·음악은 폼으로 업로드",
+    name: "FormData · JSON.stringify",
+    where: "사진·음악을 폼으로 업로드",
     link: "../admin/hideonweb.html"
   },
   {
     cat: "AI 사용",
     name: "multer (수업 외)",
-    where: "스토리 사진·음악 폼 업로드",
+    where: "사진·음악 폼 업로드",
     link: "#serverBox"
   },
   {
     cat: "AI 사용",
     name: "localStorage · sessionStorage",
-    where: "글 임시 보관·동기화, 방명록 쿨타임, 음량 기억, 대시보드 잠금",
+    where: "글 임시 보관·동기화, 음량 기억, 대시보드 잠금",
     link: "../talk/talk.html"
   },
   {
     cat: "AI 사용",
-    name: "Canvas · 마우스 끌기",
-    where: "관리자 사진 편집 창(정사각형 자르기)",
-    link: "../admin/hideonweb.html"
-  },
-  {
-    cat: "AI 사용",
     name: "<template> 복제 · classList · CSS 변수",
-    where: "타임라인 칸, 로딩 화면 숨기기, 답글 접기, 멤버 대표 색",
+    where: "타임라인 칸, 로딩 화면 숨기기, 멤버 대표 색",
     link: "../introduce/introduce.html"
   },
   {

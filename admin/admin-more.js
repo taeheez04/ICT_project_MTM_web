@@ -1,22 +1,5 @@
-// ===== 관리자 확장: 로그인 잠금, 기본 정보·미래 편지, 답글 삭제, 백업, 전체 초기화 =====
+// ===== 관리자 확장: 기본 정보·미래 편지, 답글 삭제, 백업, 전체 초기화 =====
 // admin.js 다음에 불러오며, 고친 내용은 admin.js 처럼 "저장"을 눌러야 반영된다.
-
-// 13-3 BOM setTimeout: 3회 실패 시 30초 잠금
-// ---------- 1. 로그인 잠금 ----------
-function lockLogin() {
-  const input = $("pwInput");
-  const btn = $("loginForm").querySelector("button");
-  input.disabled = true;
-  btn.disabled = true;
-  $("loginWarn").textContent = "3번 틀려서 30초 동안 잠겨요.";
-  setTimeout(function () {
-    failCount = 0;
-    input.disabled = false;
-    btn.disabled = false;
-    $("loginWarn").textContent = "";
-    input.focus();
-  }, 30000);
-}
 
 // ---------- 2. 기본 정보 ----------
 // [저장 위치(경로 배열), 안내 문구]
