@@ -5,7 +5,5 @@ node_modules/
 
 # 관리자가 올린 사진과 음악이 저장되는 곳
 server/uploads/*
-# gitkeep 파일은 올려서 폴더를 유지해야 하므로 제외하지 않음
-!server/uploads/.gitkeep
 # 관리자가 올린 데이터가 저장되는 곳
 server/data/
