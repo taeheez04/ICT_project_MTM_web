@@ -125,7 +125,7 @@ function mergeNewPosts() {
 }
 
 // ---------- 5. 백업 내보내기 / 가져오기 ----------
-// 마스터(0000) 전용: 3명 전체를 zip 1개로 (비밀번호 제외). 가져오기는 저장할 때 반영.
+// 마스터 전용: 3명 전체를 zip 1개로 (비밀번호 제외). 가져오기는 저장할 때 반영.
 
 function backupMsg(text) {
   $("srvBackupMsg").textContent = text;
@@ -285,7 +285,7 @@ $("resetModal").addEventListener("click", function (e) {
 function renderMore() {
   renderInfo();
   renderLetterEdit();
-  // 전체 초기화 버튼은 마스터(0000)로 로그인했을 때만 보임
+  // 전체 초기화 버튼은 마스터로 로그인했을 때만 보임
   $("resetBtn").classList.toggle("hidden", !isMaster);
   $("backupSec").classList.toggle("hidden", !isMaster); // 백업도 마스터만
 }

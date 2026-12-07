@@ -30,7 +30,7 @@ function createMembers(root) {
   const loaded = loadMembers(root);
   const members = loaded.members;
   return {
-    // 페이지 주인 확인: 멤버 비밀번호 또는 마스터 비밀번호(0000, 모든 권한)
+    // 페이지 주인 확인: 멤버 비밀번호 또는 마스터 비밀번호(모든 권한)
     checkOwner: function (id, password) {
       const m = members[id];
       if (!m || !password) return false;

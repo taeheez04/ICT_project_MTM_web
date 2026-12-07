@@ -11,7 +11,7 @@ function makeMember(id, name, intro, color) {
     avatar: "",
     // 글을 남기러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
     greeting: "",
-    password: String(id).repeat(4), // 1111, 2222, 3333
+    password: ["3053", "3081", "3080"][id - 1], // 멤버 1, 2, 3 순서
     contact: {
       phone: "010-0000-000" + id,
       email: "member" + id + "@example.com",
@@ -142,17 +142,17 @@ const initialMembersData = {
     2,
     "최민준",
     "한 줄 자기소개를 적어주세요.",
-    "#41a6f6"
+    "#a7f070"
   ),
   3: makeMember(
     3,
     "최명준",
     "한 줄 자기소개를 적어주세요.",
-    "#a7f070"
+    "#41a6f6"
   )
 };
 
-const MASTER_PASSWORD = "0000";
+const MASTER_PASSWORD = "2023";
 const STORAGE_KEY = "mtmData";
 
 // ===== 저장소: 서버(server/data/content.json) + localStorage(화면을 빨리 그리는 캐시) =====
