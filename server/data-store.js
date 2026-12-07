@@ -6,11 +6,6 @@ const path = require("path");
 
 function createDataStore(dir, memberIds) {
   const file = path.join(dir, "content.json");
-  // 예전 이름(mtmData.json)으로 저장된 파일이 있으면 content.json 으로 옮김
-  const legacy = path.join(dir, "mtmData.json");
-  try {
-    if (!fs.existsSync(file) && fs.existsSync(legacy)) fs.renameSync(legacy, file);
-  } catch (e) {}
 
   // 파일 전체 읽기. 없거나 깨졌으면 빈 객체
   function readAll() {

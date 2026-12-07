@@ -148,19 +148,6 @@ let currentCat = "food";
 let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
 
-// 13-2 new Image(): 좋아하는 것 사진 미리 불러오기
-function preloadImages() {
-  for (const cat in member.favorites) {
-    member.favorites[cat].forEach(function (item) {
-      const src = imageSrc(item.img); // 안전한 주소만
-      if (src) {
-        const img = new Image();
-        img.src = src;
-      }
-    });
-  }
-}
-
 // Audio·localStorage(수업 외): 재생기 하나를 카드들이 함께 씀
 const player = new Audio();
 player.preload = "metadata"; // 재생 전에도 길이를 알아야 원하는 부분을 고를 수 있음
@@ -389,7 +376,6 @@ function renderDeep() {
 }
 
 renderTimeline();
-preloadImages();
 setupFavorites();
 renderFav();
 renderDeep();

@@ -172,7 +172,7 @@ const TECHS = [
   {
     cat: "서버",
     name: "배열 find · filter",
-    where: "파일 1개 찾기, 종류별 목록",
+    where: "소개 스크롤 칸 찾기, 파일 종류별 목록",
     link: "#serverBox"
   },
   {

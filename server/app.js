@@ -132,13 +132,6 @@ app.get("/api/files", function (req, res) {
   res.json(store.list(member, req.query.kind));
 });
 
-// 10장 req.params 2개: 파일 1개 정보
-app.get("/api/files/:member/:name", function (req, res) {
-  const f = store.find(req.params.member, req.params.name);
-  if (!f) return res.status(404).json({ error: "파일이 없어요." });
-  res.json(f);
-});
-
 // 10장 status().json(): 주인 확인 → 저장 → 201
 function saveFile(res, member, password, mime, buffer) {
   if (!members.checkOwner(member, password)) {

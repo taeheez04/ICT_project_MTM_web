@@ -51,13 +51,6 @@ function createFileStore(config) {
       });
   }
 
-  // 파일 1개 찾기 (배열 find, 없으면 undefined)
-  function find(member, name) {
-    return list(member).find(function (f) {
-      return f.name === name;
-    });
-  }
-
   // 저장: 검사 → 새 이름 → 쓰기. 실패하면 { error } 를 돌려줌
   function save(member, mime, buffer) {
     if (!validMember(member)) return { error: "멤버 번호가 올바르지 않아요." };
@@ -84,7 +77,7 @@ function createFileStore(config) {
     return true;
   }
 
-  return { list, find, save, remove };
+  return { list, save, remove };
 }
 
 module.exports = { createFileStore };

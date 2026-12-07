@@ -4,8 +4,7 @@
   "description": "MTM 웹 서버 (웹 제공 + 글자 데이터 저장 + 사진·음악 업로드 + 방명록 실시간 알림)",
   "main": "server/app.js",
   "scripts": {
-    "start": "node server/app.js",
-    "test": "node server/test-store.js"
+    "start": "node server/app.js"
   },
   "author": "MTM (김태희, 최민준, 최명준)",
   "license": "ISC",

@@ -126,11 +126,6 @@ select {
   gap: 24px;
   align-items: start;
 }
-@media (max-width: 640px) {
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
-}
 .avatar-edit {
   display: flex;
   flex-direction: column;
@@ -212,11 +207,6 @@ input[type="color"] {
   display: flex;
   gap: 8px;
   margin-left: auto;
-}
-@media (max-width: 640px) {
-  .edit-item {
-    grid-template-columns: 1fr;
-  }
 }
 textarea {
   background: #000;
@@ -306,11 +296,6 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 0 16px;
-}
-@media (max-width: 640px) {
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
 }
 /* 순서 바꾸기 버튼: 끝 칸에서는 흐리게 */
 .move-btn:disabled {
