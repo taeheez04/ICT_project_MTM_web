@@ -23,7 +23,6 @@ function renderInfo() {
   const box = $("infoEdit");
   box.innerHTML = "";
   INFO_FIELDS.forEach(function (f) {
-    // admin.js 의 textInput: 입력할 때마다 작업본에 넣고 markDirty
     const key = f[0][f[0].length - 1];
     const input = textInput(parentOf(m, f[0]), key, f[1]);
     const label = document.createElement("label");
@@ -81,8 +80,7 @@ function validateMore(m) {
 }
 
 // ---------- 방명록: 저장할 때 새 글 지키기 ----------
-// 저장은 멤버 데이터를 통째로 덮어쓰므로, 관리자 화면을 연 뒤 방문자가 쓴 글은
-// 서버에서 받아 작업본에 합친 다음 저장한다.
+// 저장은 멤버 데이터를 통째로 덮어쓰므로, 그사이 방문자가 쓴 글을 받아 합친 뒤 저장
 const seenPosts = new Set(); // 작업본에 있던 글 (지운 글은 되살리지 않음)
 
 function rememberPosts() {
@@ -131,7 +129,7 @@ function backupMsg(text) {
   $("srvBackupMsg").textContent = text;
 }
 
-// fetch + Blob 다운로드(수업 외): 서버가 만든 백업 zip 저장
+// 서버가 만든 백업 zip 내려받기
 function downloadBackup() {
   backupMsg("백업 만드는 중…");
   const name = "mtm-all-" + new Date().toLocaleDateString("sv") + ".zip";
@@ -236,7 +234,7 @@ function closeResetModal() {
   $("resetPw").value = "";
 }
 
-// 13-2 onclick 프로퍼티: 취소 버튼 연결
+// 취소 / 다음 단계
 $("resetCancel1").onclick = closeResetModal;
 $("resetCancel2").onclick = closeResetModal;
 $("resetNext").onclick = function () {
@@ -245,7 +243,7 @@ $("resetNext").onclick = function () {
   $("resetPw").focus();
 };
 
-// 13-2 onsubmit + preventDefault: 초기화 비밀번호 확인
+// 마스터 비밀번호 확인 후 초기화 (3번 틀리면 취소)
 $("resetStep2").onsubmit = function (e) {
   e.preventDefault();
   // 3명 전원 데이터를 지우므로 마스터 비밀번호만 인정
@@ -271,7 +269,7 @@ $("resetStep2").onsubmit = function (e) {
   setStatus("초기값으로 되돌렸어요. 저장을 눌러야 반영돼요.", "err");
 };
 
-// 13-2 keydown·click: Esc 또는 바깥 클릭 → 취소
+// Esc 또는 바깥 클릭 → 취소
 document.addEventListener("keydown", function (e) {
   if (e.key === "Escape" && !$("resetModal").classList.contains("hidden")) {
     closeResetModal();

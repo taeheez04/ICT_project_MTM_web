@@ -1,12 +1,11 @@
 // ===== 소통란: 방명록 =====
 const member = initPage("talk");
 
-// 13-1 getElementById: 입력 요소 찾아두기
 const form = document.getElementById("talkForm");
 const nickInput = document.getElementById("nickname");
 const contentInput = document.getElementById("content");
 
-// 13-1 textContent: 관리자 인사말 표시 (비어 있으면 기본 문구)
+// 인사 문구 표시 (비어 있으면 기본 문구)
 function renderGreeting() {
   const custom = (member.greeting || "").trim();
   document.getElementById("greeting").textContent =
@@ -17,11 +16,11 @@ function renderGreeting() {
 }
 renderGreeting();
 
-// 13-1 createElement/appendChild/innerHTML: 방명록 목록 그리기
+// 방명록 목록 그리기 (최신 글이 위)
 function renderComments() {
   const list = document.getElementById("commentList");
   list.innerHTML = "";
-  // 관리자가 승인한 글만 보여 줌 (배열 filter)
+  // 수락된 글만 표시
   const shown = member.guestbook.filter(function (c) {
     return c.status !== "pending";
   });
@@ -64,13 +63,13 @@ function renderComments() {
     });
 }
 
-// 13-2 oninput + this.value: 입력할 때마다 글자 수 표시 (마우스 붙여넣기 포함)
+// 글자 수 표시
 contentInput.oninput = function () {
   document.getElementById("charCount").textContent =
     this.value.length + " / " + this.maxLength;
 };
 
-// 13-2 onkeydown + e.key + preventDefault: Enter 로 등록, Shift+Enter 는 줄바꿈
+// Enter 로 등록, Shift+Enter 는 줄바꿈
 contentInput.onkeydown = function (e) {
   if (e.isComposing) return; // 한글 조합 중 Enter 는 무시
   if (e.key === "Enter" && !e.shiftKey) {
@@ -81,7 +80,7 @@ contentInput.onkeydown = function (e) {
 
 let sending = false; // 보내는 중인지 (같은 글이 두 번 등록되지 않게)
 
-// 13-2 onsubmit + preventDefault: 기본 전송을 막고 검사 후 서버로 보냄
+// 글 등록: 빈 칸 검사 후 서버로 전송
 form.onsubmit = function (e) {
   e.preventDefault();
   if (sending) return;
@@ -99,7 +98,7 @@ form.onsubmit = function (e) {
   }
   const msg = document.getElementById("postMsg");
   sending = true;
-  // fetch(수업 외): 글 하나만 서버에 추가 (승인 전까지는 안 보임)
+  // 서버에 글 추가 (수락 전까지는 안 보임)
   fetch(REMOTE_BASE + "/" + member.id + "/guestbook", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -121,8 +120,7 @@ form.onsubmit = function (e) {
 
 renderComments();
 
-// socket.io on 수신(수업) + Promise(수업 외): 수락·숨김·삭제 저장 시 새로고침 없이 갱신
-// 서버 emit("guestbook:refresh") → 여기 on → 서버에서 다시 받아 그림
+// 관리자가 저장하면 새로고침 없이 목록 갱신
 connectSocket(["talk-" + member.id]).then(function (s) {
   s.on("guestbook:refresh", function () {
     syncMember(member.id)

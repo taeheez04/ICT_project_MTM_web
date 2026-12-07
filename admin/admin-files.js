@@ -1,14 +1,13 @@
 // ===== 관리자: 파일 서버 + 실시간 갱신 =====
 // - 사진·음악 업로드는 페이지 주인 계정과 마스터
 // - 파일은 server/uploads 에, 데이터에는 주소만 저장
-// - socket.io: 파일 목록 갱신 / 저장 후 소통란 화면에 갱신 알리기
+// - 실시간: 파일 목록 갱신, 저장 후 소통란에 알림
 // admin.js 다음에 불러오므로 data, currentId, isMaster, markDirty 등을 쓴다.
 
 let adminSocket = null;
 let shownFiles = null; // 서버에서 받은 목록 { member, files }
 
-// 13-1 createElement + 13-2 onclick: 올리기 버튼 (숨긴 file 입력)
-// accept: "image/*" 또는 "image/*,audio/*"
+// 올리기 버튼 (숨긴 파일 입력창을 대신 누름)
 // onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
 function uploadBtn(label, accept, onDone) {
   const wrap = document.createElement("span");
@@ -44,8 +43,7 @@ function uploadBtn(label, accept, onDone) {
   return wrap;
 }
 
-// Promise·fetch(수업 외): 업로드 공통 → Promise<{ url, kind }>
-// 사진·음악을 원본 그대로 폼(multer) 으로 전송
+// 사진·음악 업로드 → Promise<{ url, kind }>
 function adminUpload(file) {
   if (!/^(image|audio)\//.test(file.type)) {
     return Promise.reject(new Error("사진이나 음악 파일만 올릴 수 있어요."));
@@ -56,14 +54,14 @@ function adminUpload(file) {
   });
 }
 
-// 기본문법 조건·산술: 바이트를 KB/MB 로
+// 파일 크기를 KB/MB 로 표시
 function sizeText(bytes) {
   return bytes > 1024 * 1024
     ? (bytes / 1024 / 1024).toFixed(1) + "MB"
     : Math.ceil(bytes / 1024) + "KB";
 }
 
-// [GET] 서버 파일 목록 그리기 (등록은 각 항목 안의 올리기 버튼에서)
+// 서버 파일 목록 받아 오기
 function renderFiles() {
   const note = $("fileNote");
   const ul = $("fileList");
@@ -95,7 +93,7 @@ const G_FOOD = 2;
 const G_MUSIC = 3;
 const G_UNUSED = 5;
 
-// 기본문법 객체·배열: 사진·음악이 들어가는 모든 자리 (소개 페이지의 위 → 아래 순서)
+// 사진·음악이 들어가는 모든 자리 (소개 페이지 순서)
 // 좋아하는 것에 붙은 음원은 어느 칸에 있든 "음악" 묶음
 function fileSlots() {
   const m = data[currentId];
@@ -139,7 +137,6 @@ function sortFiles(files) {
     });
 }
 
-// 목록에 소제목 한 줄 넣기
 function addGroupTitle(ul, text, cls) {
   const li = document.createElement("li");
   li.className = cls;
@@ -193,7 +190,7 @@ function fileItem(f) {
       : "");
   li.appendChild(info);
 
-  // 13-2 onclick + confirm: 삭제 확인
+  // 삭제 (쓰고 있던 자리도 비움)
   li.appendChild(
     smallBtn("삭제", "danger", function () {
       const msg = used.length
@@ -202,8 +199,7 @@ function fileItem(f) {
       if (!confirm(msg)) return;
       deleteFile(currentId, f.name)
         .then(function () {
-          // 13-1 removeChild·parentElement: 지운 파일 줄만 빼기
-          // (실시간 알림으로 목록이 먼저 다시 그려졌으면 이미 빠져 있음)
+          // 지운 줄 빼기 (실시간 알림으로 이미 빠졌을 수 있음)
           if (li.parentElement) li.parentElement.removeChild(li);
           if (shownFiles) {
             shownFiles.files = shownFiles.files.filter(function (x) {
@@ -229,7 +225,7 @@ function fileItem(f) {
   return li;
 }
 
-// ---------- socket.io ----------
+// ---------- 실시간 알림 ----------
 // 세 멤버의 방에 모두 들어가고, 지금 보는 멤버의 알림만 처리
 connectSocket(["admin-1", "admin-2", "admin-3"]).then(function (s) {
   adminSocket = s;

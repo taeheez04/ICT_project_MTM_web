@@ -60,7 +60,7 @@
   color: var(--member);
 }
 
-/* 글 승인 안내 */
+/* 인사 문구 · 승인 안내 · 등록 결과 */
 .greeting {
   padding: 14px 16px;
   margin-bottom: 14px;

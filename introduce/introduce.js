@@ -1,11 +1,10 @@
-// ===== story 페이지 =====
+// ===== Introduce: 스토리 · 좋아하는 것 · 특징 =====
 const member = initPage("introduce");
 
-// 13-1 DOM appendChild + <template>복제(수업 외): 타임라인 칸 생성
 // ---------- 1. 스토리 타임라인 ----------
 function renderTimeline() {
   const ol = document.getElementById("timeline");
-  // HTML 의 <template> 을 복사(cloneNode)해서 한 칸씩 채움
+  // <template> 을 복사해 한 칸씩 채움
   const tpl = document.getElementById("tlTemplate");
   member.story.forEach(function (s) {
     const li = tpl.content.firstElementChild.cloneNode(true);
@@ -32,7 +31,7 @@ function stepOffset() {
   return gnb + nav + 24;
 }
 
-// 13-1 클래스 탐색: 기준선을 지난 칸까지 활성화
+// 기준선을 지난 칸까지 활성화
 function updateTimeline() {
   const nodes = document.getElementsByClassName("tl-node");
   const line = window.scrollY + stepOffset() + 40;
@@ -53,7 +52,7 @@ function updateTimeline() {
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
 let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
 
-// 13-3 BOM setTimeout/clearTimeout: 한 칸 이동 중 입력 잠금
+// 한 칸 이동 중 입력 잠금
 function lockFor(ms) {
   stepLocked = true;
   clearTimeout(lockTimer);
@@ -74,7 +73,7 @@ function stepAnchors() {
   return out;
 }
 
-// 기본문법 배열 map/find/filter: 다음·이전 칸 위치 찾기
+// 다음·이전 칸 위치 찾기
 // dir: 1(아래로) / -1(위로). 이동할 위치를 돌려주고, 평소 스크롤이면 null
 function stepTarget(dir) {
   // 페이지 맨 아래보다 더 내려갈 수 없으므로 그 안으로 맞춤
@@ -99,14 +98,14 @@ function stepTarget(dir) {
   return prev.length ? prev[prev.length - 1] : null;
 }
 
-// 13-3 scrollTo: 목표 칸으로 부드럽게 이동한 뒤 잠깐 잠금
+// 목표 칸으로 부드럽게 이동한 뒤 잠깐 잠금
 function goStep(target) {
   lockFor(400);
   window.scrollTo({ top: target, behavior: "smooth" });
 }
 
 function setupStepScroll() {
-  // 13-2 wheel 이벤트 + preventDefault: 휠 한 번에 한 칸
+  // 휠 한 번에 한 칸
   window.addEventListener(
     "wheel",
     function (e) {
@@ -129,7 +128,7 @@ function setupStepScroll() {
     { passive: false }
   );
 
-  // 13-2 keydown + e.key: 스페이스로 아래로, Shift+스페이스는 위로
+  // 스페이스로 아래로, Shift+스페이스는 위로
   window.addEventListener("keydown", function (e) {
     if (e.key !== " ") return;
     const isDown = !e.shiftKey;
@@ -147,7 +146,7 @@ let currentCat = "food";
 let currentIdx = 0;
 const icons = { food: "🍔", music: "🎵", hobby: "🎮" };
 
-// Audio·localStorage(수업 외): 재생기 하나를 카드들이 함께 씀
+// 재생기 하나를 카드들이 함께 씀
 const player = new Audio();
 player.preload = "metadata"; // 재생 전에도 길이를 알아야 원하는 부분을 고를 수 있음
 
@@ -156,7 +155,7 @@ const VOLUME_KEY = "mtmVolume";
 const savedVolume = parseFloat(localStorage.getItem(VOLUME_KEY));
 player.volume = savedVolume >= 0 && savedVolume <= 1 ? savedVolume : 0.7;
 
-// 13-2 oninput·onclick: 음량 슬라이더와 음소거 버튼
+// 음량 슬라이더와 음소거 버튼
 function setupVolume() {
   const range = document.getElementById("volumeRange");
   const mute = document.getElementById("muteBtn");
@@ -245,7 +244,7 @@ function setupFavAudio(src) {
   player.onpause = showState;
 }
 
-// 13-1 innerHTML/createElement + 13-2 click: 좋아하는 것 카드
+// 좋아하는 것 카드 그리기
 function renderFav() {
   // 다른 카드로 넘어가면 듣던 음악은 멈춤
   player.pause();
@@ -274,7 +273,7 @@ function renderFav() {
   const aSrc = audioSrc(item.audio);
   if (aSrc) setupFavAudio(aSrc);
 
-  // 인디케이터 점 (갯수 표시 점)
+  // 카드 위치 표시 점 (누르면 이동)
   const dots = document.getElementById("dots");
   dots.innerHTML = "";
   list.forEach(function (_, i) {
@@ -288,7 +287,7 @@ function renderFav() {
   });
 }
 
-// 13-2 addEventListener + this: 탭 클릭으로 카테고리 전환
+// 탭으로 카테고리 전환, 이전·다음 버튼
 function setupFavorites() {
   const tabs = document.getElementsByClassName("fav-tab");
   for (const tab of tabs) {
@@ -316,8 +315,7 @@ function moveFav(dir) {
   renderFav();
 }
 
-// 13-2 img.onload: 사진 다 받은 뒤에만 표시
-// (경로가 틀리면 아이콘 표시)
+// 사진을 다 받은 뒤에만 표시 (경로가 틀리면 아이콘 유지)
 function loadFavImage(src) {
   const img = new Image();
   img.alt = "";
@@ -330,7 +328,7 @@ function loadFavImage(src) {
   img.src = src;
 }
 
-// 13-2 click + 13-3 scrollTo: 하위 메뉴를 누르면 해당 섹션으로
+// 하위 메뉴를 누르면 해당 섹션으로 이동
 function setupSubNav() {
   const nav = document.getElementById("subNav");
   const gnbHeight = document.getElementById("gnb").offsetHeight;
@@ -348,7 +346,7 @@ function setupSubNav() {
   }
 }
 
-// ===== Personal 특징 플립 카드 (13-1 DOM, 13-2 onclick·this) =====
+// ===== Personal 특징 플립 카드 =====
 function renderDeep() {
   const grid = document.getElementById("deepGrid");
   member.deep.forEach(function (d) {
@@ -380,6 +378,6 @@ renderFav();
 renderDeep();
 setupSubNav(); 
 setupStepScroll();
-// 13-2 addEventListener('scroll'): 스크롤마다 타임라인 갱신
+// 스크롤할 때마다 타임라인 갱신
 window.addEventListener("scroll", updateTimeline);
 updateTimeline();

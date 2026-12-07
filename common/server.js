@@ -1,12 +1,12 @@
 // ===== 파일 서버 연결 (사진·음악 업로드, 목록, 삭제, 실시간 알림) =====
 // 글자 데이터는 data.js 가 읽고 써서 서버 JSON 에 저장, 파일은 server 폴더의 Express 서버
 
-// 13-3 location.origin: 서버 주소 = 지금 열고 있는 주소
+// 서버 주소 = 지금 열고 있는 주소
 function serverUrl() {
   return location.origin;
 }
 
-// [multer FormData]: 사진·음악 파일을 그대로 보내기
+// 사진·음악 파일 올리기
 function uploadForm(member, password, file) {
   const form = new FormData();
   form.append("member", member);
@@ -18,12 +18,12 @@ function uploadForm(member, password, file) {
   }).then(readJSON);
 }
 
-// [GET] 목록 (query 로 멤버 전달)
+// 멤버의 파일 목록
 function listFiles(member) {
   return fetch(serverUrl() + "/api/files?member=" + member).then(readJSON);
 }
 
-// [DELETE] 삭제 (params 로 멤버·파일이름 전달)
+// 파일 삭제
 function deleteFile(member, name) {
   return fetch(
     serverUrl() + "/api/files/" + member + "/" + encodeURIComponent(name),
@@ -31,7 +31,6 @@ function deleteFile(member, name) {
   ).then(readJSON);
 }
 
-// 13-1 createElement('script') + 13-2 onload·onerror
 // socket.io 클라이언트를 서버에서 받아 연결 → Promise<socket>
 function connectSocket(rooms) {
   return new Promise(function (resolve, reject) {

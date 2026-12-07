@@ -137,7 +137,7 @@ body:has(> #footer) {
   flex-direction: column;
 }
 body:has(> #footer) > .container {
-  flex: 1 0 auto; /* 내용이 짧으면 늘어나 푸터를 아래로 밀고, 길면 푸터 위 여백 유지 */
+  flex: 1 0 auto;
 }
 
 /* 하단 푸터 */

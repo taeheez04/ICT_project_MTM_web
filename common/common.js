@@ -1,6 +1,6 @@
 // ===== 공통: URL 파라미터, 헤더/푸터, 네비게이션 =====
 
-// 13-3 location.search: ?id= 읽기
+// 주소의 ?id= 로 멤버 번호 읽기 (없으면 1)
 function getMemberId() {
   const params = new URLSearchParams(window.location.search);
   const id = params.get("id");
@@ -17,7 +17,7 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-// 13-1 innerHTML: 상단 메뉴 (current: 현재 메뉴)
+// 상단 메뉴 (current: 현재 메뉴)
 function renderHeader(member, current) {
   const id = member.id;
   const menus = [
@@ -47,7 +47,7 @@ function renderHeader(member, current) {
     "</div>";
 }
 
-// 13-2 click·dblclick + 13-3 window.open: 푸터
+// 푸터: 연락처, 외부 링크, 관리자 진입
 function renderFooter(member) {
   const c = member.contact;
   const footer = document.getElementById("footer");

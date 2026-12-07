@@ -2,7 +2,7 @@
 
 let loadTimer = null;
 
-// 13-2 window.onload: 문서 로딩 후 초기화
+// 카드 생성 후 로딩 화면 시작
 window.onload = function () {
   const data = loadData();
   renderCards(data);
@@ -16,7 +16,7 @@ window.onload = function () {
 };
 
 // ----- [로딩 화면] -----
-// 13-3 BOM setInterval + 13-1 style.width: 0.1초마다 게이지 증가
+// 0.1초마다 로딩 게이지 증가
 function startLoading() {
   let percent = 0;
   const fill = document.getElementById("loadFill");
@@ -30,7 +30,7 @@ function startLoading() {
 }
 
 // ----- [전환] -----
-// 13-3 clearInterval + classList(수업 외): 로딩 화면 숨기기
+// 로딩 화면 숨기고 메인 표시
 function showMain() {
   clearInterval(loadTimer);
   document.getElementById("loading").classList.add("hidden");
@@ -38,7 +38,7 @@ function showMain() {
 }
 
 // ----- [멤버 선택 화면] -----
-// 13-1 DOM createElement/appendChild/innerHTML: 카드 3장 생성
+// 멤버 카드 3장 생성
 function renderCards(data) {
   const row = document.getElementById("cardRow");
   for (const id of ["1", "2", "3"]) {
@@ -71,7 +71,7 @@ function renderCards(data) {
     row.appendChild(card);
   }
 
-  // 13-2 mouseenter/mouseleave + this: 올린 카드 확대, 나머지 흐림
+  // 마우스를 올린 카드는 확대, 나머지는 흐림
   const cards = document.getElementsByClassName("hero-card");
   for (const card of cards) {
     card.addEventListener("mouseenter", function () {
@@ -90,7 +90,7 @@ function avatarInner(m) {
   return '<img src="' + escapeHTML(src) + '" alt="' + escapeHTML(m.name) + ' 프로필 사진">';
 }
 
-// 13-1 getElementsByClassName + style 변경: 선택 카드만 강조
+// 선택한 카드만 강조
 function focusCard(target) {
   const cards = document.getElementsByClassName("hero-card");
   for (const other of cards) {
@@ -106,7 +106,7 @@ function focusCard(target) {
   }
 }
 
-// 13-1 style 값 초기화: 모든 카드 원래 모양으로
+// 모든 카드 원래 모양으로
 function clearFocus() {
   const cards = document.getElementsByClassName("hero-card");
   for (const other of cards) {

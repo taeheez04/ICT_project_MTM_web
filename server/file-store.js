@@ -30,7 +30,7 @@ function createFileStore(config) {
     };
   }
 
-  // 목록: 파일 이름 규칙에 맞는 것만 (배열 filter)
+  // 목록: 파일 이름 규칙에 맞는 것만
   function list(member) {
     if (!validMember(member)) return [];
     const dir = dirOf(member);

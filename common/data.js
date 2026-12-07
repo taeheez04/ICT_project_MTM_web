@@ -1,7 +1,7 @@
 // ===== 팀원 3명 초기 데이터 + LocalStorage 유틸 =====
 // 기본값입니다. 관리자 페이지에서 저장하면 서버 내용이 대신 쓰입니다.
 
-// 기본문법 함수·객체·배열: 멤버 1명 기본 데이터
+// 멤버 1명 기본 데이터
 function makeMember(id, name, intro, color) {
   return {
     id: id,
@@ -9,7 +9,7 @@ function makeMember(id, name, intro, color) {
     oneLineIntro: intro,
     color: color,
     avatar: "",
-    // 글을 남기러 온 방문자에게 보이는 인사 문구 (관리자에서 수정, 비면 기본 문구)
+    // 소통란 인사 문구 (비면 기본 문구)
     greeting: "",
     password: ["3053", "3081", "3080"][id - 1], // 멤버 1, 2, 3 순서
     contact: {
@@ -130,7 +130,7 @@ function makeMember(id, name, intro, color) {
   };
 }
 
-// 기본문법 객체 리터럴: 멤버 3명 기본값
+// 멤버 3명 기본값
 const initialMembersData = {
   1: makeMember(
     1,
@@ -161,7 +161,7 @@ let syncedSnapshot = {}; // 서버와 마지막으로 맞춘 멤버별 JSON
 let syncDone = false; // 첫 동기화가 끝났는지
 let seeding = false; // 서버가 비어 있어 처음 채우는 중
 
-// 재귀·JSON.stringify: 키 순서와 상관없이 비교할 수 있는 문자열
+// 키 순서와 상관없이 비교할 수 있는 JSON 문자열
 function stableStringify(v) {
   if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
   if (v && typeof v === "object") {
@@ -218,7 +218,7 @@ function normalizeAll(d) {
   return out;
 }
 
-// localStorage: 브라우저에서 데이터 읽기
+// 브라우저에 저장된 데이터 읽기 (없으면 기본값)
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) return normalizeAll(JSON.parse(saved));

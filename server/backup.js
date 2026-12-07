@@ -2,7 +2,7 @@
 // - 백업 = zip 1개 안에 data/content.json + uploads/<멤버>/<파일> 을 함께 담음
 // - content.json 에는 파일 내용이 아니라 "/uploads/1/파일명" 경로만 들어감
 // - 복구 = content.json 이 가리키는 파일이 zip 의 uploads/ 에 전부 있어야 진행
-// 외부 라이브러리 없이 zlib 만 쓰는 간단한 zip 읽기·쓰기 (수업 외)
+// 외부 라이브러리 없이 zlib 만으로 zip 읽기·쓰기
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");

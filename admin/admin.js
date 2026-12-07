@@ -1,5 +1,5 @@
-// ===== 숨은 관리자 페이지: 인증 + Sanitize + 편집 + 저장 =====
-// data 는 "작업본"입니다. 저장 버튼을 눌러야 localStorage 와 공유 서버에 반영됩니다.
+// ===== 관리자 페이지: 로그인, 편집, 저장 =====
+// data 는 작업본: 저장을 눌러야 서버에 반영됨
 let data = loadData();
 let currentId = getMemberId();
 let isMaster = false;
@@ -7,12 +7,11 @@ let panelOpen = false;
 let dirty = false;
 let ownerPassword = ""; // 파일 업로드용 (페이지 주인 또는 마스터 비밀번호)
 
-// 로그인 후에는 서버 변경으로 화면이 새로고침되어 작업 중인 내용이 사라지지 않도록 막음
+// 편집 중에는 서버 동기화로 새로고침되어 작업 내용이 사라지지 않게 막음
 window.mtmCanReload = function () {
   return !panelOpen;
 };
 
-// 13-1 getElementById 를 줄인 $ 함수
 const $ = function (id) {
   return document.getElementById(id);
 };
@@ -25,13 +24,13 @@ function sanitize(str) {
   return String(str).trim();
 }
 
-// 13-1 getElementById + classList(수업 외): 저장 안 됨 표시
+// 저장하지 않은 변경 표시
 function markDirty() {
   dirty = true;
   $("saveBtn").classList.add("dirty");
   setStatus("저장하지 않은 변경사항이 있어요.", "");
 }
-// 13-1 textContent/className: 상태 문구와 색 바꾸기
+// 저장 상태 문구 표시
 function setStatus(text, kind) {
   const el = $("saveStatus");
   el.textContent = text;
@@ -44,7 +43,7 @@ window.mtmSyncReady.catch(function () {
   $("loginWarn").textContent = "서버에 연결하지 못했어요. 새로고침(F5) 해 주세요.";
 });
 
-// 13-2 onsubmit + preventDefault: 관리자 비밀번호 확인
+// 로그인: 멤버 또는 마스터 비밀번호 확인
 $("loginForm").onsubmit = function (e) {
   e.preventDefault();
   const pw = $("pwInput").value;
@@ -55,7 +54,6 @@ $("loginForm").onsubmit = function (e) {
     $("loginWarn").textContent = "비밀번호가 틀렸어요.";
     return;
   }
-  // 파일 업로드 때 서버가 다시 확인할 비밀번호 (주인 또는 마스터)
   ownerPassword = pw;
   $("loginWrap").classList.add("hidden");
   $("panel").classList.remove("hidden");
@@ -65,8 +63,7 @@ $("loginForm").onsubmit = function (e) {
   renderAll();
 };
 
-// 13-1 createElement(option) + 13-2 select onchange: 멤버 선택
-// 마스터 로그인 시 멤버 전환 가능
+// 마스터 로그인 시 멤버 전환 선택창
 function setupMemberSelect() {
   if (!isMaster) return;
   const sel = $("memberSelect");
@@ -84,7 +81,6 @@ function setupMemberSelect() {
   };
 }
 
-// 13-1 createElement/setAttribute + 13-2 oninput: 입력칸 만들기
 // ---------- 공통 입력 헬퍼 ----------
 function makeField(tag, obj, key, placeholder, cls) {
   const el = document.createElement(tag);
@@ -107,7 +103,6 @@ function textInput(obj, key, placeholder, cls) {
 function areaInput(obj, key, placeholder, cls) {
   return makeField("textarea", obj, key, placeholder, cls);
 }
-// 13-1 createElement + 13-2 onclick: 버튼 만드는 함수
 function smallBtn(label, cls, onclick) {
   const b = document.createElement("button");
   b.type = "button";
@@ -117,7 +112,7 @@ function smallBtn(label, cls, onclick) {
   return b;
 }
 
-// 13-1 createElement: 미리보기 (사진은 작은 그림, 음악은 재생 막대)
+// 미리보기: 사진은 작은 그림, 음악은 재생 막대
 function previewEl(kind, src) {
   const el = document.createElement(kind === "audio" ? "audio" : "img");
   if (kind === "audio") {
@@ -131,7 +126,7 @@ function previewEl(kind, src) {
   el.src = src;
   return el;
 }
-// 13-2 onclick + splice: 목록에서 하나를 지우고 다시 그리는 버튼 (ask: 확인 문구)
+// 삭제 버튼: 목록에서 빼고 다시 그림 (ask 가 있으면 확인)
 function removeBtn(list, item, redraw, ask, label) {
   return smallBtn(label || "삭제", "danger", function () {
     if (ask && !confirm(ask)) return;
@@ -146,7 +141,6 @@ function renderAll() {
   const m = data[currentId];
   document.documentElement.style.setProperty("--member", m.color);
   $("adminName").textContent = m.name + (isMaster ? " (MASTER)" : "");
-  // 현재 선택한 멤버의 소개 창
   $("introLink").href = "../introduce/introduce.html?id=" + currentId;
   renderProfile();
   renderStory();
@@ -158,12 +152,12 @@ function renderAll() {
   renderFiles(); // 파일 서버 목록·실시간 알림 (admin-files.js)
 }
 
-// ---------- 프로필: 한 줄 소개 / 배경색 / 사진 (13-1 innerHTML) ----------
+// ---------- 프로필: 한 줄 소개 / 배경색 / 사진 ----------
 function renderAvatarPreview() {
   const m = data[currentId];
   const box = $("avatarPreview");
   box.innerHTML = "";
-  const src = imageSrc(m.avatar); // 서버에 올린 사진 주소도 허용
+  const src = imageSrc(m.avatar);
   if (src) {
     const img = document.createElement("img");
     img.src = src;
@@ -174,7 +168,7 @@ function renderAvatarPreview() {
   }
 }
 
-// 13-1 value + CSS 변수(수업 외): 대표 색 적용
+// 대표 색 적용
 function applyColor(hex) {
   data[currentId].color = hex;
   document.documentElement.style.setProperty("--member", hex);
@@ -192,7 +186,7 @@ function renderProfile() {
     markDirty();
   };
 
-  // 소통란 인사 문구 (소통란 맨 위에 표시)
+  // 소통란 인사 문구
   const greeting = $("greetingInput");
   greeting.value = m.greeting || "";
   greeting.oninput = function () {
@@ -201,12 +195,12 @@ function renderProfile() {
   };
 
   applyColor(m.color);
-  // 13-2 oninput + this.value: 색 선택창 값 반영
+  // 색 선택창
   $("colorPicker").oninput = function () {
     applyColor(this.value);
     markDirty();
   };
-  // 13-2 oninput + 정규식: HEX 입력
+  // HEX 직접 입력 (#rrggbb 일 때만 반영)
   $("hexInput").oninput = function () {
     let v = this.value.trim();
     if (v[0] !== "#") v = "#" + v;
@@ -216,7 +210,7 @@ function renderProfile() {
     }
   };
 
-  // 13-1 appendChild: 프로필 사진 올리기 버튼
+  // 프로필 사진 올리기
   const slot = $("avatarSlot");
   slot.innerHTML = "";
   slot.appendChild(
@@ -229,7 +223,7 @@ function renderProfile() {
       markDirty();
     })
   );
-  // 13-2 onclick + textContent: 프로필 사진 빼기
+  // 프로필 사진 빼기 (이름 첫 글자로 표시)
   $("avatarClear").onclick = function () {
     data[currentId].avatar = "";
     renderAvatarPreview();
@@ -239,7 +233,6 @@ function renderProfile() {
   };
 }
 
-// 13-1 createElement/appendChild + 13-2 onclick: 스토리 목록
 // ---------- Introduce: 스토리 ----------
 function renderStory() {
   const box = $("storyEdit");
@@ -255,7 +248,7 @@ function renderStory() {
     item.appendChild(d);
     const act = document.createElement("div");
     act.className = "item-actions";
-    // 스토리 사진 (각 단계마다): 미리보기 + 올리기 + 빼기
+    // 단계별 사진: 미리보기 + 올리기 + 빼기
     const src = imageSrc(s.img);
     if (src) act.appendChild(previewEl("image", src));
     act.appendChild(
@@ -296,14 +289,14 @@ function renderStory() {
     box.appendChild(item);
   });
   drawFiles(); // 파일 목록도 같은 순서로 (admin-files.js)
-  // 13-2 onclick + 배열 push: 스토리 단계 추가
+  // 스토리 단계 추가
   $("storyAdd").onclick = function () {
     list.push({
       stage: "새 단계",
       year: String(new Date().getFullYear()),
       title: "",
       desc: "",
-      img: "", // 스토리 사진
+      img: "",
     });
     markDirty();
     renderStory();
@@ -328,7 +321,6 @@ function moveStory(i, dir) {
 
 // ---------- Introduce: 좋아하는 것 ----------
 const FAV_LABEL = { food: "🍔 음식", music: "🎵 음악", hobby: "🎮 취미" };
-// 13-1 createElement/innerHTML: 좋아하는 것 입력 그룹
 function renderFavorites() {
   const box = $("favEdit");
   box.innerHTML = "";
@@ -347,9 +339,9 @@ function renderFavorites() {
 
       const act = document.createElement("div");
       act.className = "item-actions";
-      const src = imageSrc(f.img); // 폴더 경로 사진도 미리보기
+      const src = imageSrc(f.img);
       if (src) act.appendChild(previewEl("image", src));
-      const aSrc = audioSrc(f.audio); // 음악 미리듣기
+      const aSrc = audioSrc(f.audio);
       if (aSrc) act.appendChild(previewEl("audio", aSrc));
       // 자료 올리기: 사진은 img, 음악은 audio 에 서버 주소 저장
       act.appendChild(
@@ -386,7 +378,6 @@ function renderFavorites() {
   drawFiles(); // 파일 목록도 같은 순서로 (admin-files.js)
 }
 
-// 13-1 createElement + 13-2 onclick: 특징 카드 목록
 // ---------- Introduce: Personal 특징 카드 ----------
 function renderDeep() {
   const box = $("deepEdit");
@@ -402,14 +393,13 @@ function renderDeep() {
     item.appendChild(textInput(d, "backTitle", "뒷면 제목"));
     item.appendChild(areaInput(d, "frontText", "앞면 내용"));
     item.appendChild(areaInput(d, "backText", "뒷면 내용"));
-    // 카드 삭제 (스토리·좋아하는 것과 같은 방식)
     const act = document.createElement("div");
     act.className = "row";
     act.appendChild(removeBtn(list, d, renderDeep));
     item.appendChild(act);
     box.appendChild(item);
   });
-  // 13-2 onclick + 배열 push: 특징 카드 추가
+  // 특징 카드 추가
   $("deepAdd").onclick = function () {
     list.push({
       frontTitle: "새 카드",
@@ -422,7 +412,6 @@ function renderDeep() {
   };
 }
 
-// 13-1 createElement(select·checkbox) + 13-2 onchange: 목표
 // ---------- 목표 체크리스트 ----------
 function renderGoals() {
   const ul = $("goalAdminList");
@@ -460,7 +449,7 @@ function renderGoals() {
   });
 }
 
-// 13-2 addEventListener('click') + 배열 push: 목표 추가
+// 목표 추가
 $("goalAdd").addEventListener("click", function () {
   const text = sanitize($("goalText").value);
   if (!text) return alert("목표 내용을 입력해 주세요.");
@@ -475,13 +464,13 @@ $("goalAdd").addEventListener("click", function () {
   renderGoals();
 });
 
-// ---------- 방명록: 수락 / 답글 / 삭제 (13-1 innerHTML, 배열 filter) ----------
+// ---------- 방명록: 수락 / 답글 / 삭제 ----------
 function renderComments() {
   const ul = $("commentAdminList");
   ul.innerHTML = "";
   const m = data[currentId];
   rememberPosts(); // 화면에서 본 글 (admin-more.js)
-  // 수락 대기 글을 먼저 보여 주고 개수 표시 (배열 filter)
+  // 수락 대기 글을 먼저 보여 주고 개수 표시
   const waiting = m.guestbook.filter(function (c) {
     return c.status === "pending";
   });
@@ -515,7 +504,7 @@ function renderComments() {
       ")</small></span>";
     li.appendChild(replyList(c)); // 답글 개별 삭제 (admin-more.js)
 
-    // 13-2 onclick + confirm: 글 수락·거절
+    // 수락 대기 글: 수락·거절
     if (c.status === "pending") {
       li.appendChild(
         smallBtn("수락", "", function () {
@@ -530,7 +519,7 @@ function renderComments() {
       return; // 수락 전 글에는 답글·숨기기 버튼을 두지 않음
     }
 
-    // 13-2 onclick + 배열 push: 답글·숨기기·삭제
+    // 답글·숨기기·삭제
     const replyInput = document.createElement("input");
     replyInput.placeholder = "답글";
     li.appendChild(replyInput);
@@ -560,7 +549,7 @@ function renderComments() {
   });
 }
 
-// ---------- 저장 / 초기화 (13-2 addEventListener) ----------
+// ---------- 저장 / 초기화 ----------
 $("saveBtn").addEventListener("click", function () {
   // 마스터는 여러 멤버를 고칠 수 있으니 3명 모두 검사
   for (const id of isMaster ? ["1", "2", "3"] : [currentId]) {
@@ -597,7 +586,6 @@ $("saveBtn").addEventListener("click", function () {
       );
     })
     .catch(function (err) {
-      // 로컬 저장은 이미 끝난 상태. 서버만 실패한 경우를 알려줌
       setStatus(
         "저장하지 못했어요 (" + err.message + "). 다시 눌러 주세요.",
         "err"
@@ -613,7 +601,7 @@ $("resetBtn").addEventListener("click", function () {
   openResetModal();
 });
 
-// 13-2 beforeunload: 저장하지 않고 나갈 때 경고
+// 저장하지 않고 나갈 때 경고
 window.addEventListener("beforeunload", function (e) {
   if (dirty) {
     e.preventDefault();

@@ -14,7 +14,7 @@ const { createFileStore } = require("./file-store");
 const { createDataStore } = require("./data-store");
 const { createBackup } = require("./backup");
 
-// 10장 express() 앱 생성 + http 서버에 socket.io 연결
+// Express 앱 + socket.io 서버
 const app = express();
 const server = http.createServer(app);
 const io = socketIO(server);
@@ -23,16 +23,15 @@ const store = createFileStore(config);
 const dataStore = createDataStore(config.DATA_DIR, config.MEMBERS);
 const backup = createBackup(config, dataStore, store);
 
-// multer(수업 외): 파일을 메모리에 받으면 file-store 가 검사해 저장
+// 업로드 파일은 메모리로 받아 file-store 가 검사 후 저장
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: config.MAX_MB * 1024 * 1024 }
 });
 
 // ---------- 미들웨어 ----------
-app.use(morgan("dev")); // 10장 morgan: 요청 로그
+app.use(morgan("dev")); // 요청 로그
 
-// 10장 body-parser: JSON 본문을 req.body 로
 // 글 데이터 저장(PUT)이 기본 한도(100kb)를 넘을 수 있어 늘려 둠
 app.use(bodyParser.json({ limit: "15mb" }));
 
@@ -43,18 +42,18 @@ app.use(["/server", "/node_modules", "/package.json", "/package-lock.json"], fun
 ) {
   res.status(404).json({ error: "찾을 수 없어요." });
 });
-// 10장 express.static: 올린 파일 + 웹 전체 공개
+// 올린 파일 + 웹 전체 공개
 app.use("/uploads", express.static(config.UPLOAD_DIR));
 app.use(express.static(config.ROOT));
 
 // ---------- REST API ----------
 
-// 10장 GET: 전체 글자 데이터 (저장된 게 없으면 null)
+// 전체 글자 데이터 (저장된 게 없으면 null)
 app.get("/api/data", function (req, res) {
   res.json(dataStore.all());
 });
 
-// 10장 req.params(:id): 멤버 1명
+// 멤버 1명 데이터
 app.get("/api/data/:id", function (req, res) {
   if (!config.MEMBERS.includes(req.params.id)) {
     return res.status(400).json({ error: "id=1~3 이어야 해요." });
@@ -62,7 +61,7 @@ app.get("/api/data/:id", function (req, res) {
   res.json(dataStore.member(req.params.id));
 });
 
-// 10장 PUT + req.body: 멤버 1명 통째로 저장
+// 멤버 1명 통째로 저장
 app.put("/api/data/:id", function (req, res) {
   if (!dataStore.saveMember(req.params.id, req.body)) {
     return res.status(400).json({ error: "저장할 수 없는 데이터예요." });
@@ -70,7 +69,7 @@ app.put("/api/data/:id", function (req, res) {
   res.json({ ok: true });
 });
 
-// 10장 POST + req.body: 방명록 글 하나만 추가(대기)
+// 방명록 글 하나 추가 (수락 대기)
 app.post("/api/data/:id/guestbook", function (req, res) {
   const id = req.params.id;
   const member = config.MEMBERS.includes(id) && dataStore.member(id);
@@ -91,7 +90,7 @@ app.post("/api/data/:id/guestbook", function (req, res) {
   res.status(201).json({ ok: true });
 });
 
-// 10장 req.query: 파일 목록 (?member=1)
+// 파일 목록 (?member=1)
 app.get("/api/files", function (req, res) {
   const member = String(req.query.member || "");
   if (!config.MEMBERS.includes(member)) {
@@ -100,7 +99,7 @@ app.get("/api/files", function (req, res) {
   res.json(store.list(member));
 });
 
-// 10장 POST + status().json(): multer 폼 업로드 → 주인 확인 → 저장 → 201
+// 파일 업로드: 주인 비밀번호 확인 후 저장
 app.post("/api/files/upload", upload.single("file"), function (req, res) {
   const b = req.body || {};
   if (!req.file) return res.status(400).json({ error: "파일을 골라 주세요." });
@@ -116,7 +115,7 @@ app.post("/api/files/upload", upload.single("file"), function (req, res) {
   res.status(201).json(result.file);
 });
 
-// 10장 DELETE: 파일 삭제. 인증이 없어 서버는 주인인지 확인하지 않음
+// 파일 삭제 (서버에서 주인 확인은 하지 않음)
 app.delete("/api/files/:member/:name", function (req, res) {
   const ok = store.remove(req.params.member, req.params.name);
   if (!ok) return res.status(404).json({ error: "파일이 없어요." });
@@ -133,13 +132,13 @@ function masterOnly(req, res) {
   return ok;
 }
 
-// [GET] 백업 zip: data/content.json(경로만) + uploads/…
+// 백업 zip 내려받기
 app.get("/api/backup", function (req, res) {
   if (!masterOnly(req, res)) return;
   res.type("zip").send(backup.build());
 });
 
-// [POST] 복구: 본문이 백업 zip. content.json 과 uploads 파일이 모두 있어야 함
+// 백업 zip 으로 복구
 app.post(
   "/api/restore",
   express.raw({ type: "*/*", limit: "500mb" }),
@@ -158,12 +157,12 @@ app.post(
   }
 );
 
-// 10장 app.use: 없는 API 주소 → 404
+// 없는 API 주소 → 404
 app.use("/api", function (req, res) {
   res.status(404).json({ error: "없는 주소예요." });
 });
 
-// 오류 처리 미들웨어 (인자 4개): 너무 큰 파일 등
+// 오류 처리: 잘못된 JSON, 너무 큰 파일 등
 app.use(function (err, req, res, next) {
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "잘못된 데이터예요." });
@@ -214,7 +213,7 @@ if (require.main === module) {
   });
 }
 
-// os 모듈(수업 외): 이 컴퓨터의 IPv4 주소 목록
+// 이 컴퓨터의 IPv4 주소 목록 (접속 안내용)
 function lanAddresses() {
   const nets = require("os").networkInterfaces();
   const out = [];

@@ -283,7 +283,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* 기본 정보 · 미래 계획 · 답글 삭제 */
+/* 기본 정보 · 순서 버튼 · 답글 삭제 */
 .info-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -367,7 +367,7 @@ textarea:focus-visible {
   border-left: 4px solid var(--member);
   padding-left: 8px;
 }
-/* 수락 대기 표시. flex: .admin-list li span 의 flex: 1 대신 글자 크기만큼만 */
+/* 수락 대기 표시 (글자 크기만큼만 차지) */
 .admin-list li .pending-badge {
   flex: 0 0 auto;
   border: 2px solid var(--member);

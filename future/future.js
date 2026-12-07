@@ -2,7 +2,7 @@
 const member = initPage("future");
 
 // ---------- 1. 목표 리스트 ----------
-// 13-1 textContent + style.width: 달성한 목표 비율로 EXP 게이지 채우기
+// 달성한 목표 비율로 EXP 게이지 채우기
 function updateExp() {
   const total = member.goals.length;
   const checked = member.goals.filter(function (g) {
@@ -13,7 +13,7 @@ function updateExp() {
   document.getElementById("expFill").style.width = percent + "%";
 }
 
-// 13-1 createElement/innerHTML/appendChild: 목표 목록 그리기
+// 목표 목록 그리기
 function renderGoals() {
   const ul = document.getElementById("goalList");
   member.goals.forEach(function (g) {
@@ -32,7 +32,7 @@ function renderGoals() {
   updateExp();
 }
 
-// 13-2 라디오 onchange + getElementsByName: 기간 필터 연결
+// 기간 필터 연결
 function setupTermFilter() {
   const radios = document.getElementsByName("term");
   for (const r of radios) {
@@ -40,7 +40,7 @@ function setupTermFilter() {
   }
 }
 
-// 13-2 라디오 checked + 13-1 style.display: 기간 밖 목표 숨김
+// 고른 기간 밖의 목표 숨기기
 function applyTermFilter() {
   let selected = "전체";
   const radios = document.getElementsByName("term");
@@ -55,7 +55,7 @@ function applyTermFilter() {
 }
 
 // ---------- 2. 나에게 편지 ----------
-// 13-1 getElementById + textContent: 편지 내용 채우기
+// 편지 내용 채우기
 function renderLetter() {
   const text = member.futureVision.letterToSelf;
   document.getElementById("letterText").textContent = text;
