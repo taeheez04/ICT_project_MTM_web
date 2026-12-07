@@ -48,3 +48,6 @@
   color: var(--ok);
   white-space: nowrap;
 }
+.tech-table a {
+  white-space: nowrap;
+}
