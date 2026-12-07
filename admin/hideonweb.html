@@ -249,36 +249,13 @@
       </div>
     </div>
 
-    <!-- 사진 편집 창: 프로필·좋아하는 것 사진 자르기 -->
-    <div class="modal-back hidden" id="imgEditor">
-      <div class="pixel-box editor-box">
-        <h2 class="editor-title" id="edTitle">사진 편집</h2>
-        <canvas
-          id="edCanvas"
-          class="ed-canvas"
-          width="320"
-          height="320"
-        ></canvas>
-        <div class="row ed-row">
-          <span class="muted small" id="edInfo"></span>
-        </div>
-        <div class="row ed-row">
-          <button class="pixel-btn" id="edCancel" type="button">취소</button>
-          <button class="pixel-btn" id="edApply" type="button">
-            적용해서 올리기 ▶
-          </button>
-        </div>
-      </div>
-    </div>
-
     <script src="../common/data.js"></script>
     <script src="../common/common.js"></script>
     <script src="../common/server.js"></script>
-    <script src="image-editor.js"></script>
     <script src="admin.js"></script>
     <!-- 파일 서버(업로드·목록·삭제) + 실시간 갱신 -->
     <script src="admin-files.js"></script>
-    <!-- 관리자 추가 기능 (잠금·기본 정보·미래 편지·초기화 확인) -->
+    <!-- 관리자 추가 기능 (기본 정보·미래 편지·초기화 확인) -->
     <script src="admin-more.js"></script>
   </body>
 </html>

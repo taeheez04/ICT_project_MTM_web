@@ -18,9 +18,8 @@ function applyUploadState(btn) {
 
 // 13-1 createElement + 13-2 onclick: 올리기 버튼 (숨긴 file 입력)
 // accept: "image/*" 또는 "image/*,audio/*"
-// edit : 사진 편집 창 설정 { title, size }, null 이면 원본 그대로 올림
 // onDone(up): 올리기에 성공하면 { url, kind } 를 받아 화면 데이터에 넣음
-function uploadBtn(label, accept, edit, onDone) {
+function uploadBtn(label, accept, onDone) {
   const wrap = document.createElement("span");
   const file = document.createElement("input");
   file.type = "file";
@@ -39,10 +38,10 @@ function uploadBtn(label, accept, edit, onDone) {
     if (!fl) return;
     btn.disabled = true;
     btn.textContent = "올리는 중…";
-    adminUpload(fl, edit)
+    adminUpload(fl)
       .then(onDone)
       .catch(function (err) {
-        if (!err.cancel) alert(err.message); // 편집 창 '취소'는 조용히
+        alert(err.message);
       })
       .then(function () {
         applyUploadState(btn);
@@ -54,28 +53,17 @@ function uploadBtn(label, accept, edit, onDone) {
   return wrap;
 }
 
-// Promise·FileReader·fetch(수업 외): 업로드 공통 → Promise<{ url, kind }>
-// 편집 설정이 있는 사진: 편집 창에서 자른 뒤 JSON(body-parser) 으로 전송
-// 스토리 사진·음악: 원본 그대로 폼(multer) 으로 전송
-function adminUpload(file, edit) {
+// Promise·fetch(수업 외): 업로드 공통 → Promise<{ url, kind }>
+// 사진·음악을 원본 그대로 폼(multer) 으로 전송
+function adminUpload(file) {
   if (!/^(image|audio)\//.test(file.type)) {
     return Promise.reject(new Error("사진이나 음악 파일만 올릴 수 있어요."));
   }
-  const job =
-    edit && /^image\//.test(file.type)
-      ? editImage(file, edit).then(function (dataUrl) {
-          return uploadDataUrl(currentId, ownerPassword, dataUrl);
-        })
-      : uploadForm(currentId, ownerPassword, file);
-  return job.then(function (f) {
+  return uploadForm(currentId, ownerPassword, file).then(function (f) {
     renderFiles();
     return f;
   });
 }
-
-// 사진 편집 창 설정 (둘 다 정사각형, 크기만 다름)
-const EDIT_AVATAR = { title: "프로필 사진 편집", size: 480 };
-const EDIT_FAV = { title: "좋아하는 것 사진 편집", size: 800 };
 
 // 기본문법 조건·산술: 바이트를 KB/MB 로
 function sizeText(bytes) {

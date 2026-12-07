@@ -33,7 +33,7 @@ const upload = multer({
 app.use(morgan("dev")); // 10장 morgan: 요청 로그
 
 // 10장 body-parser: JSON 본문을 req.body 로
-// JSON 으로 보내는 사진은 편집 창에서 작게 자른 것이라 15mb 면 충분
+// 글 데이터 저장(PUT)이 기본 한도(100kb)를 넘을 수 있어 늘려 둠
 app.use(bodyParser.json({ limit: "15mb" }));
 
 // 서버 코드·설치 폴더·설정 파일은 공개하지 않음
@@ -61,9 +61,6 @@ app.get("/api/data/:id", function (req, res) {
   }
   res.json(dataStore.member(req.params.id));
 });
-
-// "data:종류;base64,내용"
-const DATA_URL = /^data:([\w/+.-]+);base64,(.+)$/s;
 
 // 10장 PUT + req.body: 멤버 1명 통째로 저장
 app.put("/api/data/:id", function (req, res) {
@@ -118,22 +115,7 @@ function saveFile(res, member, password, mime, buffer) {
   res.status(201).json(result.file);
 }
 
-// 10장 POST 방법 1: JSON 본문의 base64 사진
-//   { member, password, data: "data:image/jpeg;base64,..." }
-app.post("/api/files", function (req, res) {
-  const b = req.body || {};
-  const match = DATA_URL.exec(String(b.data || ""));
-  if (!match) return res.status(400).json({ error: "파일 내용이 없어요." });
-  saveFile(
-    res,
-    b.member,
-    b.password,
-    match[1],
-    Buffer.from(match[2], "base64")
-  );
-});
-
-// POST 방법 2: multer 폼 업로드 (file, member, password)
+// 10장 POST: multer 폼 업로드 (file, member, password)
 app.post("/api/files/upload", upload.single("file"), function (req, res) {
   const b = req.body || {};
   if (!req.file) return res.status(400).json({ error: "파일을 골라 주세요." });
