@@ -1,6 +1,5 @@
 // ===== story 페이지 =====
-const page = initPage("introduce");
-const member = page.member;
+const member = initPage("introduce");
 
 // 13-1 DOM appendChild + <template>복제(수업 외): 타임라인 칸 생성
 // ---------- 1. 스토리 타임라인 ----------

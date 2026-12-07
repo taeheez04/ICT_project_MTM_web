@@ -118,13 +118,11 @@ function makeMember(id, name, intro, color) {
         id: "c1",
         nickname: "Guest1",
         content: "웹사이트 게임 같아서 너무 재밌어요!",
-        createdAt: "2026-11-29 12:00",
         isHidden: false,
         replies: [
           {
             author: name,
-            content: "방문해 주셔서 감사합니다!",
-            createdAt: "2026-11-29 12:05"
+            content: "방문해 주셔서 감사합니다!"
           }
         ]
       }

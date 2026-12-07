@@ -17,25 +17,6 @@ function escapeHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-// 지금 시각 "YYYY-MM-DD HH:MM" (방명록 글·답글 작성 시각)
-function nowString() {
-  const d = new Date();
-  const p = function (n) {
-    return String(n).padStart(2, "0");
-  };
-  return (
-    d.getFullYear() +
-    "-" +
-    p(d.getMonth() + 1) +
-    "-" +
-    p(d.getDate()) +
-    " " +
-    p(d.getHours()) +
-    ":" +
-    p(d.getMinutes())
-  );
-}
-
 // 13-1 innerHTML: 상단 메뉴 (current: 현재 메뉴)
 function renderHeader(member, current) {
   const id = member.id;
@@ -113,7 +94,7 @@ function initPage(current) {
   document.title = "MTM · " + member.name + " · " + label;
   renderHeader(member, current);
   renderFooter(member);
-  return { data: data, member: member };
+  return member;
 }
 
 // 화면에 쓸 파일 주소 고르기: http(s), 또는 ext 확장자의 서버(/uploads/..)·폴더 경로

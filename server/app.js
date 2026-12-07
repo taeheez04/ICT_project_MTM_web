@@ -86,7 +86,6 @@ app.post("/api/data/:id/guestbook", function (req, res) {
     id: "c" + Date.now(),
     nickname: nickname,
     content: content,
-    createdAt: String(req.body.createdAt || "").slice(0, 16),
     isHidden: false,
     status: "pending",
     replies: []

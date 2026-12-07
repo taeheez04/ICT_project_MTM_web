@@ -516,9 +516,8 @@ function renderComments() {
       "</b>: " +
       escapeHTML(c.content) +
       " <small class='muted'>(" +
-      escapeHTML(c.createdAt || "") +
-      (c.isHidden ? " · 숨김" : "") +
-      " · 답글 " +
+      (c.isHidden ? "숨김 · " : "") +
+      "답글 " +
       c.replies.length +
       ")</small></span>";
     li.appendChild(replyList(c)); // 답글 개별 삭제 (admin-more.js)
@@ -548,8 +547,7 @@ function renderComments() {
         if (!v) return;
         c.replies.push({
           author: m.name,
-          content: v,
-          createdAt: nowString()
+          content: v
         });
         markDirty();
         renderComments();

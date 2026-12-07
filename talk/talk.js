@@ -1,6 +1,5 @@
 // ===== 소통란: 방명록 + 방어 기능 =====
-const page = initPage("talk");
-const member = page.member;
+const member = initPage("talk");
 
 // 도배 방지 쿨타임(초)
 const COOLDOWN_SEC = 10;
@@ -48,9 +47,6 @@ function renderComments() {
       head.innerHTML =
         '<span class="nick">' +
         escapeHTML(c.nickname) +
-        "</span>" +
-        '<span class="time">' +
-        escapeHTML(c.createdAt) +
         "</span>";
 
       const body = document.createElement("p");
@@ -145,7 +141,7 @@ form.onsubmit = function (e) {
   fetch(REMOTE_BASE + "/" + member.id + "/guestbook", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ nickname: nick, content: content, createdAt: nowString() })
+    body: JSON.stringify({ nickname: nick, content: content })
   })
     .then(readJSON)
     .then(function () {
