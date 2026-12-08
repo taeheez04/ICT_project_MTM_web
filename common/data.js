@@ -95,7 +95,7 @@ function makeMember(id, name, intro, color) {
         id: "g1",
         term: "단기",
         text: "ICT 기말 과제 A+ 받기",
-        checked: true
+        checked: false
       },
       {
         id: "g2",
@@ -113,20 +113,7 @@ function makeMember(id, name, intro, color) {
     futureVision: {
       letterToSelf: "미래의 나에게 보내는 편지 내용..."
     },
-    guestbook: [
-      {
-        id: "c1",
-        nickname: "Guest1",
-        content: "웹사이트 게임 같아서 너무 재밌어요!",
-        isHidden: false,
-        replies: [
-          {
-            author: name,
-            content: "방문해 주셔서 감사합니다!"
-          }
-        ]
-      }
-    ]
+    guestbook: []
   };
 }
 
@@ -202,7 +189,7 @@ function normalizeMember(m, id) {
   });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];
-    // 글 수락: "pending"(대기)만 따로 표시, 예전 글은 수락된 것으로
+    // 글 상태: "pending"(대기)이 아니면 수락된 글
     c.status = c.status === "pending" ? "pending" : "approved";
   });
   // 색은 #rrggbb 만 (화면의 style 에 그대로 들어감)

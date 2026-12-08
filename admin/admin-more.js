@@ -191,7 +191,7 @@ $("importAllFile").onchange = function () {
   chooseBackup(f);
 };
 
-// ---------- 6. 전체 초기화 실수 방지 (경고 → 재확인 → 비밀번호) ----------
+// ---------- 6. 전체 초기화 실수 방지 (경고 → 비밀번호) ----------
 let resetFail = 0;
 let wipeFiles = false; // 초기화한 뒤 아직 저장 전
 
