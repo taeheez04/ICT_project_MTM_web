@@ -151,7 +151,7 @@ function renderAll() {
   renderProfile();
   renderStory();
   renderFavorites();
-  renderDeep();
+  renderPersonal();
   renderGoals();
   renderComments();
   renderMore(); // 기본 정보·미래 편지 (admin-more.js)
@@ -388,10 +388,10 @@ function renderFavorites() {
 
 // 13-1 createElement + 13-2 onclick: 특징 카드 목록
 // ---------- Introduce: Personal 특징 카드 ----------
-function renderDeep() {
-  const box = $("deepEdit");
+function renderPersonal() {
+  const box = $("personalEdit");
   box.innerHTML = "";
-  const list = data[currentId].deep;
+  const list = data[currentId].personal;
   if (!list.length) {
     box.innerHTML = '<p class="muted small">카드가 없어요. 아래에서 추가하세요.</p>';
   }
@@ -405,12 +405,12 @@ function renderDeep() {
     // 카드 삭제 (스토리·좋아하는 것과 같은 방식)
     const act = document.createElement("div");
     act.className = "row";
-    act.appendChild(removeBtn(list, d, renderDeep));
+    act.appendChild(removeBtn(list, d, renderPersonal));
     item.appendChild(act);
     box.appendChild(item);
   });
   // 13-2 onclick + 배열 push: 특징 카드 추가
-  $("deepAdd").onclick = function () {
+  $("personalAdd").onclick = function () {
     list.push({
       frontTitle: "새 카드",
       frontText: "",
@@ -418,7 +418,7 @@ function renderDeep() {
       backText: ""
     });
     markDirty();
-    renderDeep();
+    renderPersonal();
   };
 }
 
