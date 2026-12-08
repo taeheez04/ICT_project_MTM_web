@@ -347,9 +347,9 @@ function setupSubNav() {
 }
 
 // ===== Personal 특징 플립 카드 =====
-function renderDeep() {
-  const grid = document.getElementById("deepGrid");
-  member.deep.forEach(function (d) {
+function renderPersonal() {
+  const grid = document.getElementById("personalGrid");
+  member.personal.forEach(function (d) {
     const card = document.createElement("div");
     card.className = "flip-card";
     card.innerHTML =
@@ -375,7 +375,7 @@ function renderDeep() {
 renderTimeline();
 setupFavorites();
 renderFav();
-renderDeep();
+renderPersonal();
 setupSubNav(); 
 setupStepScroll();
 // 스크롤할 때마다 타임라인 갱신

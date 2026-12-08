@@ -64,7 +64,7 @@ function makeMember(id, name, intro, color) {
         { title: "취미 2", desc: "좋아하는 취미 설명", img: "" }
       ]
     },
-    deep: [
+    personal: [
       {
         frontTitle: "MBTI",
         frontText: "????",
@@ -184,7 +184,7 @@ function normalizeMember(m, id) {
   const base = initialMembersData[id];
   const out = Object.assign({}, base, m);
   out.contact = Object.assign({}, base.contact, m.contact || {});
-  ["story", "deep", "goals", "guestbook"].forEach(function (k) {
+  ["story", "personal", "goals", "guestbook"].forEach(function (k) {
     out[k] = Array.isArray(m[k])
       ? m[k].filter(Boolean)
       : m[k] === undefined
