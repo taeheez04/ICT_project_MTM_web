@@ -145,18 +145,6 @@
   background: var(--panel-2);
 }
 
-/* 하위 메뉴 */
-.sub-nav {
-  position: sticky;
-  top: 0; /* 실제 값은 introduce.js 에서 GNB 높이로 설정 */
-  z-index: 40;
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 8px 0;
-  background: var(--bg);
-}
-
 /* favorites: 음악 재생 */
 .fav-audio {
   display: flex;

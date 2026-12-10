@@ -24,11 +24,10 @@ function renderTimeline() {
   });
 }
 
-// 타임라인 한 칸을 화면 위쪽(GNB·하위 메뉴 바로 아래)에 맞추는 위치
+// 타임라인 한 칸을 화면 위쪽(GNB 바로 아래)에 맞추는 위치
 function stepOffset() {
   const gnb = document.getElementById("gnb").offsetHeight;
-  const nav = document.getElementById("subNav").offsetHeight;
-  return gnb + nav + 24;
+  return gnb + 24;
 }
 
 // 기준선을 지난 칸까지 활성화
@@ -328,24 +327,6 @@ function loadFavImage(src) {
   img.src = src;
 }
 
-// 하위 메뉴를 누르면 해당 섹션으로 이동
-function setupSubNav() {
-  const nav = document.getElementById("subNav");
-  const gnbHeight = document.getElementById("gnb").offsetHeight;
-  nav.style.top = gnbHeight + "px"; // GNB 바로 아래에 붙이기
-  const buttons = nav.getElementsByTagName("button");
-  for (const btn of buttons) {
-    btn.addEventListener("click", function () {
-      const target = document.getElementById(this.dataset.target);
-      // GNB + 하위 메뉴 높이만큼 덜 내려가야 제목이 가려지지 않음
-      const offset = gnbHeight + nav.offsetHeight + 8;
-      const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      lockFor(500); // 이동하는 동안 한 칸 스크롤이 끼어들지 않게
-      window.scrollTo({ top: top, behavior: "smooth" });
-    });
-  }
-}
-
 // ===== Personal 특징 플립 카드 =====
 function renderPersonal() {
   const grid = document.getElementById("personalGrid");
@@ -376,7 +357,6 @@ renderTimeline();
 setupFavorites();
 renderFav();
 renderPersonal();
-setupSubNav(); 
 setupStepScroll();
 // 스크롤할 때마다 타임라인 갱신
 window.addEventListener("scroll", updateTimeline);
