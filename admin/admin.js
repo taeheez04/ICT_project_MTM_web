@@ -457,13 +457,13 @@ $("goalAdd").addEventListener("click", function () {
   renderGoals();
 });
 
-// ---------- 방명록: 수락 / 답글 / 삭제 ----------
+// ---------- 방명록: 승인 / 답글 / 삭제 ----------
 function renderComments() {
   const ul = $("commentAdminList");
   ul.innerHTML = "";
   const m = data[currentId];
   rememberPosts(); // 화면에서 본 글 (admin-more.js)
-  // 수락 대기 글을 먼저 보여 주고 개수 표시
+  // 승인 대기 글을 먼저 보여 주고 개수 표시
   const waiting = m.guestbook.filter(function (c) {
     return c.status === "pending";
   });
@@ -484,7 +484,7 @@ function renderComments() {
     if (c.status === "pending") li.className = "pending";
     li.innerHTML =
       (c.status === "pending"
-        ? '<span class="pending-badge">수락 대기</span> '
+        ? '<span class="pending-badge">승인 대기</span> '
         : "") +
       "<span><b>" +
       escapeHTML(c.nickname) +
@@ -497,10 +497,10 @@ function renderComments() {
       ")</small></span>";
     li.appendChild(replyList(c)); // 답글 개별 삭제 (admin-more.js)
 
-    // 수락 대기 글: 수락·거절
+    // 승인 대기 글: 승인·거절
     if (c.status === "pending") {
       li.appendChild(
-        smallBtn("수락", "", function () {
+        smallBtn("승인", "", function () {
           c.status = "approved";
           markDirty();
           renderComments();
@@ -509,7 +509,7 @@ function renderComments() {
       const ask = "이 글을 거절할까요? (저장하면 삭제돼요)";
       li.appendChild(removeBtn(m.guestbook, c, renderComments, ask, "거절"));
       ul.appendChild(li);
-      return; // 수락 전 글에는 답글·숨기기 버튼을 두지 않음
+      return; // 승인 전 글에는 답글·숨기기 버튼을 두지 않음
     }
 
     // 답글·숨기기·삭제
@@ -571,7 +571,7 @@ $("saveBtn").addEventListener("click", function () {
       notifyGuestbook(); // 소통란 화면들에 실시간 반영 (admin-files.js)
       setStatus(
         "저장했어요. 모든 방문자에게 반영돼요." +
-          (added ? " 새 글 " + added + "건이 수락 대기에 있어요." : ""),
+          (added ? " 새 글 " + added + "건이 승인 대기에 있어요." : ""),
         "ok"
       );
     })

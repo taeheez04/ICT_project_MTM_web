@@ -20,7 +20,7 @@ renderGreeting();
 function renderComments() {
   const list = document.getElementById("commentList");
   list.innerHTML = "";
-  // 수락된 글만 표시
+  // 승인된 글만 표시
   const shown = member.guestbook.filter(function (c) {
     return c.status !== "pending";
   });
@@ -98,7 +98,7 @@ form.onsubmit = function (e) {
   }
   const msg = document.getElementById("postMsg");
   sending = true;
-  // 서버에 글 추가 (수락 전까지는 안 보임)
+  // 서버에 글 추가 (승인 전까지는 안 보임)
   fetch(REMOTE_BASE + "/" + member.id + "/guestbook", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

@@ -66,7 +66,7 @@ app.put("/api/data/:id", function (req, res) {
   res.json({ ok: true });
 });
 
-// 방명록 글 하나 추가 (수락 대기)
+// 방명록 글 하나 추가 (승인 대기)
 app.post("/api/data/:id/guestbook", function (req, res) {
   const id = req.params.id;
   const member = config.MEMBERS.includes(id) && dataStore.member(id);
@@ -192,7 +192,7 @@ io.on("connection", function (socket) {
     if (ROOMS.includes(room)) socket.join(room);
   });
 
-  // 주인이 수락·숨김·삭제를 저장 → 소통란 화면들이 새 목록을 다시 불러옴
+  // 주인이 승인·숨김·삭제를 저장 → 소통란 화면들이 새 목록을 다시 불러옴
   socket.on("guestbook:changed", function (data) {
     const m = memberOf(data);
     if (m) io.to("talk-" + m).emit("guestbook:refresh", { member: m });

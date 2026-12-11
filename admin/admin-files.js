@@ -80,10 +80,10 @@ function renderFiles() {
 }
 
 // 목록의 묶음 (위에서부터 이 순서). sub 는 좋아하는 것 안의 작은 소제목
-const FAV_TITLE = "Favorites · 좋아하는 것";
+const FAV_TITLE = "FAVORITES · 좋아하는 것";
 const FILE_GROUPS = [
   { title: "프로필" },
-  { title: "Story · 생애 타임라인" },
+  { title: "STORY · 생애 스토리" },
   { title: FAV_TITLE, sub: "🍔 음식" },
   { title: FAV_TITLE, sub: "🎵 음악" },
   { title: FAV_TITLE, sub: "🎮 취미" },

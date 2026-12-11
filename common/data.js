@@ -159,7 +159,7 @@ function normalizeMember(m, id) {
   });
   out.guestbook.forEach(function (c) {
     c.replies = Array.isArray(c.replies) ? c.replies.filter(Boolean) : [];
-    // 글 상태: "pending"(대기)이 아니면 수락된 글
+    // 글 상태: "pending"(대기)이 아니면 승인된 글
     c.status = c.status === "pending" ? "pending" : "approved";
   });
   // 색은 #rrggbb 만 (화면의 style 에 그대로 들어감)

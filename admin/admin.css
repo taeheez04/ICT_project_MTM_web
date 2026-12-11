@@ -327,7 +327,7 @@ textarea:focus-visible {
   color: var(--danger);
 }
 
-/* 파일 서버 · 글 수락 */
+/* 파일 서버 · 글 승인 */
 /* 파일 목록의 묶음 소제목: 묶음 사이를 띄워 구별 */
 .admin-list li.file-group {
   margin-top: 40px;
@@ -357,7 +357,7 @@ textarea:focus-visible {
   border-left: 4px solid var(--member);
   padding-left: 8px;
 }
-/* 수락 대기 표시 (글자 크기만큼만 차지) */
+/* 승인 대기 표시 (글자 크기만큼만 차지) */
 .admin-list li .pending-badge {
   flex: 0 0 auto;
   border: 2px solid var(--member);
