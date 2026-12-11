@@ -45,7 +45,7 @@ function renderComments() {
       li.appendChild(nick);
       li.appendChild(body);
 
-      if (c.replies && c.replies.length && !c.isHidden) {
+      if (c.replies.length && !c.isHidden) {
         const ul = document.createElement("ul");
         ul.className = "replies";
         c.replies.forEach(function (r) {

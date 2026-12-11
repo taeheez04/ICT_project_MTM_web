@@ -91,24 +91,9 @@ function makeMember(id, name, intro, color) {
       }
     ],
     goals: [
-      {
-        id: "g1",
-        term: "단기",
-        text: "ICT 기말 과제 A+ 받기",
-        checked: false
-      },
-      {
-        id: "g2",
-        term: "중기",
-        text: "정보처리기사 취득",
-        checked: false
-      },
-      {
-        id: "g3",
-        term: "장기",
-        text: "원하는 IT 기업 취업",
-        checked: false
-      }
+      { id: "g1", term: "단기", text: "ICT 기말 과제 A+ 받기", checked: false },
+      { id: "g2", term: "중기", text: "정보처리기사 취득", checked: false },
+      { id: "g3", term: "장기", text: "원하는 IT 기업 취업", checked: false }
     ],
     futureVision: {
       letterToSelf: "미래의 나에게 보내는 편지 내용..."
@@ -119,24 +104,9 @@ function makeMember(id, name, intro, color) {
 
 // 멤버 3명 기본값
 const initialMembersData = {
-  1: makeMember(
-    1,
-    "김태희",
-    "한 줄 자기소개를 적어주세요.",
-    "#ef7d57"
-  ),
-  2: makeMember(
-    2,
-    "최민준",
-    "한 줄 자기소개를 적어주세요.",
-    "#a7f070"
-  ),
-  3: makeMember(
-    3,
-    "최명준",
-    "한 줄 자기소개를 적어주세요.",
-    "#41a6f6"
-  )
+  1: makeMember(1, "김태희", "한 줄 자기소개를 적어주세요.", "#ef7d57"),
+  2: makeMember(2, "최민준", "한 줄 자기소개를 적어주세요.", "#a7f070"),
+  3: makeMember(3, "최명준", "한 줄 자기소개를 적어주세요.", "#41a6f6")
 };
 
 const MASTER_PASSWORD = "2023";

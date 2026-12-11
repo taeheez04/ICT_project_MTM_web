@@ -36,7 +36,6 @@ function renderInfo() {
 // ---------- 2. 미래 편지 ----------
 function renderLetterEdit() {
   const fv = data[currentId].futureVision;
-
   const letter = document.createElement("div");
   letter.className = "edit-item";
   letter.appendChild(areaInput(fv, "letterToSelf", "미래의 나에게 편지", "wide"));
@@ -126,7 +125,7 @@ function mergeNewPosts() {
 // 마스터 전용: 3명 전체를 zip 1개로 (비밀번호 제외). 가져오기는 저장할 때 반영.
 
 function backupMsg(text) {
-  $("srvBackupMsg").textContent = text;
+  $("backupMsg").textContent = text;
 }
 
 // 서버가 만든 백업 zip 내려받기
@@ -287,4 +286,3 @@ function renderMore() {
   $("resetBtn").classList.toggle("hidden", !isMaster);
   $("backupSec").classList.toggle("hidden", !isMaster); // 백업도 마스터만
 }
-

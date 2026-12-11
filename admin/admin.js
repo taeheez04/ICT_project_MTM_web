@@ -244,8 +244,7 @@ function renderStory() {
     item.appendChild(textInput(s, "stage", "시기 (예: 초등학교)"));
     item.appendChild(textInput(s, "year", "연도"));
     item.appendChild(textInput(s, "title", "제목", "wide"));
-    const d = areaInput(s, "desc", "내용", "wide");
-    item.appendChild(d);
+    item.appendChild(areaInput(s, "desc", "내용", "wide"));
     const act = document.createElement("div");
     act.className = "item-actions";
     // 단계별 사진: 미리보기 + 올리기 + 빼기
@@ -296,7 +295,7 @@ function renderStory() {
       year: String(new Date().getFullYear()),
       title: "",
       desc: "",
-      img: "",
+      img: ""
     });
     markDirty();
     renderStory();
@@ -401,12 +400,7 @@ function renderPersonal() {
   });
   // 특징 카드 추가
   $("personalAdd").onclick = function () {
-    list.push({
-      frontTitle: "새 카드",
-      frontText: "",
-      backTitle: "",
-      backText: ""
-    });
+    list.push({ frontTitle: "새 카드", frontText: "", backTitle: "", backText: "" });
     markDirty();
     renderPersonal();
   };
@@ -442,8 +436,7 @@ function renderGoals() {
     li.appendChild(check);
     li.appendChild(term);
 
-    const text = textInput(g, "text", "목표 내용", "goal-text");
-    li.appendChild(text);
+    li.appendChild(textInput(g, "text", "목표 내용", "goal-text"));
     li.appendChild(removeBtn(m.goals, g, renderGoals));
     ul.appendChild(li);
   });
@@ -527,10 +520,7 @@ function renderComments() {
       smallBtn("답글", "", function () {
         const v = sanitize(replyInput.value);
         if (!v) return;
-        c.replies.push({
-          author: m.name,
-          content: v
-        });
+        c.replies.push({ author: m.name, content: v });
         markDirty();
         renderComments();
       })

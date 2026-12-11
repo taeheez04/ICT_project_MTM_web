@@ -55,10 +55,8 @@ function applyTermFilter() {
 }
 
 // ---------- 2. 나에게 편지 ----------
-// 편지 내용 채우기
 function renderLetter() {
-  const text = member.futureVision.letterToSelf;
-  document.getElementById("letterText").textContent = text;
+  document.getElementById("letterText").textContent = member.futureVision.letterToSelf;
 }
 
 renderGoals();

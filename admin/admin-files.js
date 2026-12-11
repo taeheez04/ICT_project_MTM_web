@@ -201,11 +201,9 @@ function fileItem(f) {
         .then(function () {
           // 지운 줄 빼기 (실시간 알림으로 이미 빠졌을 수 있음)
           if (li.parentElement) li.parentElement.removeChild(li);
-          if (shownFiles) {
-            shownFiles.files = shownFiles.files.filter(function (x) {
-              return x.name !== f.name;
-            });
-          }
+          shownFiles.files = shownFiles.files.filter(function (x) {
+            return x.name !== f.name;
+          });
           if (used.length) {
             used.forEach(function (u) {
               u.obj[u.key] = "";

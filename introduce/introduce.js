@@ -26,8 +26,7 @@ function renderTimeline() {
 
 // 타임라인 한 칸을 화면 위쪽(GNB 바로 아래)에 맞추는 위치
 function stepOffset() {
-  const gnb = document.getElementById("gnb").offsetHeight;
-  return gnb + 24;
+  return document.getElementById("gnb").offsetHeight + 24;
 }
 
 // 기준선을 지난 칸까지 활성화
@@ -51,7 +50,6 @@ function updateTimeline() {
 let stepLocked = false; // 한 칸 이동 중에는 다른 입력을 받지 않음
 let lockTimer = null; // 잠금을 푸는 타이머 (하나만 유지)
 
-// 한 칸 이동 중 입력 잠금
 function lockFor(ms) {
   stepLocked = true;
   clearTimeout(lockTimer);

@@ -42,7 +42,7 @@
               </div>
               <p class="muted small" id="avatarMsg"></p>
             </div>
-            <div class="profile-fields">
+            <div>
               <label class="field"
                 >한 줄 소개
                 <input type="text" id="introInput" />
@@ -61,7 +61,6 @@
           </div>
         </section>
 
-        <!-- 기본 정보 (이름 → 메인 카드, 연락처 → 푸터) -->
         <section class="pixel-box admin-sec">
           <h3>기본 정보 · 연락처</h3>
           <p class="muted small sec-desc">
@@ -124,7 +123,6 @@
 
       <div class="admin-page">
         <h2 class="page-title">TALK · 소통란</h2>
-        <!-- 글을 남기러 온 방문자에게 소통란 맨 위에 보이는 인사 -->
         <section class="pixel-box admin-sec">
           <h3>소통란 인사 문구</h3>
           <p class="muted small sec-desc">
@@ -155,7 +153,6 @@
           <ul id="fileList" class="admin-list"></ul>
         </section>
 
-        <!-- 백업: 글자는 data/content.json, 사진·음악은 uploads/ 로 묶은 zip -->
         <section class="pixel-box admin-sec hidden" id="backupSec">
           <h3>백업 · 내보내기 / 가져오기</h3>
           <p class="muted small sec-desc">
@@ -176,7 +173,7 @@
               />
             </label>
           </div>
-          <p class="muted small" id="srvBackupMsg" role="status"></p>
+          <p class="muted small" id="backupMsg" role="status"></p>
         </section>
       </div>
 
@@ -248,7 +245,7 @@
     <script src="admin.js"></script>
     <!-- 파일 서버(업로드·목록·삭제) + 실시간 갱신 -->
     <script src="admin-files.js"></script>
-    <!-- 관리자 추가 기능 (기본 정보·미래 편지·초기화 확인) -->
+    <!-- 관리자 추가 기능 (기본 정보·미래 편지·답글 삭제·백업·초기화) -->
     <script src="admin-more.js"></script>
   </body>
 </html>

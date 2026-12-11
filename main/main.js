@@ -4,8 +4,7 @@ let loadTimer = null;
 
 // 카드 생성 후 로딩 화면 시작
 window.onload = function () {
-  const data = loadData();
-  renderCards(data);
+  renderCards(loadData());
 
   // 다른 페이지에서 왼쪽 위 로고(?skip=1)로 돌아온 경우 로딩 생략
   if (new URLSearchParams(location.search).get("skip") === "1") {
@@ -77,9 +76,7 @@ function renderCards(data) {
     card.addEventListener("mouseenter", function () {
       focusCard(this);
     });
-    card.addEventListener("mouseleave", function () {
-      clearFocus();
-    });
+    card.addEventListener("mouseleave", clearFocus);
   }
 }
 

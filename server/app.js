@@ -1,4 +1,4 @@
-// MTM 파일 서버 (사진·음악 주고받기 + 방명록 실시간 알림)
+// MTM 서버 (웹 제공 + 글자 데이터 저장 + 사진·음악 업로드 + 방명록 실시간 알림)
 // 글자 데이터는 server/data/content.json 에, 파일은 uploads 폴더에 저장
 
 const express = require("express");
@@ -36,10 +36,7 @@ app.use(morgan("dev")); // 요청 로그
 app.use(bodyParser.json({ limit: "15mb" }));
 
 // 서버 코드·설치 폴더·설정 파일은 공개하지 않음
-app.use(["/server", "/node_modules", "/package.json", "/package-lock.json"], function (
-  req,
-  res
-) {
+app.use(["/server", "/node_modules", "/package.json", "/package-lock.json"], function (req, res) {
   res.status(404).json({ error: "찾을 수 없어요." });
 });
 // 올린 파일 + 웹 전체 공개
